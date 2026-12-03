@@ -839,7 +839,7 @@ CHECK.y8.push(
  {type:'article', outlet:'Riverbend Gazette', head:'Teen raises £2,000 for hospice with sponsored swim', by:'By Priya Nandra · 18 March', text:'Fourteen-year-old Sam Ortiz swam 200 lengths at Riverbend Leisure Centre. The hospice\'s fundraising manager thanked Sam, and the fundraising page is linked in the article.',
   answer:0, why:'Genuine. Named reporter, date, a quote from the organisation, and a link to the fundraising page you can check.',
   clues:[['A named reporter and date',1],['A quote from the hospice itself',1],['A link to the fundraising page',1],['It is a feel-good story',0,'Happy stories can be real or fake. Check the evidence.']]},
- {type:'post', who:'DailyWisdomQuotes', ini:'DW', age:'Account created 1 year ago', when:'3d', text:'"The only failure is never trying." — Dr Helen Marsh, Nobel Prize winner. (shown over a sunset photo)', stats:'25k likes',
+ {ph:'photo', type:'post', who:'DailyWisdomQuotes', ini:'DW', age:'Account created 1 year ago', when:'3d', text:'"The only failure is never trying." — Dr Helen Marsh, Nobel Prize winner. (shown over a sunset photo)', stats:'25k likes',
   answer:1, why:'Made up: no Nobel Prize winner called Dr Helen Marsh exists. Fake quotes are often given an important-sounding name to make them seem true.',
   clues:[['The person cannot be found on the Nobel Prize list',1],['The same quote appears with different names elsewhere',1],['No source for where it was said',1],['It has a nice sunset photo',0,'A pretty picture tells you nothing about whether the quote is real.']]},
  {type:'chart', chart:{title:'Our cafe is BOOMING! (Jan–Mar)', bars:[['Jan',40],['Feb',45],['Mar',52]], base:0, top:60}, text:'Posted by a cafe advertising for investors.',
@@ -851,16 +851,16 @@ CHECK.y8.push(
   clues:[['You never entered a survey',1],['It asks for your address and date of birth',1],['The sender is a random website',1],['It says "Congratulations"',0,'Polite or exciting wording proves nothing.']]}
 );
 CHECK.y9.push(
- {type:'post', who:'ClipsDaily', ini:'CD', age:'Account created last week', when:'6h', text:'VIDEO: TV presenter Jordan Vale says "school should be optional" in a shocking interview! (30-second clip, only shared by this account)', stats:'40k views',
+ {ph:'video', type:'post', who:'ClipsDaily', ini:'CD', age:'Account created last week', when:'6h', text:'VIDEO: TV presenter Jordan Vale says "school should be optional" in a shocking interview! (30-second clip, only shared by this account)', stats:'40k views',
   answer:2, why:'Likely a deepfake. The lip movements do not match the words, no news outlet has the interview, and it comes from a brand-new account.',
   clues:[['Lip movements do not match the words',1],['No news outlet has the full interview',1],['Shared only by a new account',1],['It has lots of views',0,'Views measure attention, not truth.']]},
  {type:'article', outlet:'The Daily Spoof', head:'Government to replace homework with compulsory naps', by:'Satire · 1 April', text:'In a bold move, ministers announced that from September all homework will be replaced with a 45-minute nap. (Shared by a friend with the caption "FINALLY!! It\'s official!")',
   answer:3, why:'The article is real satire, a joke, but shared as if it were news. The site labels itself as satire and the date is 1 April.',
   clues:[['The site says it is satire',1],['The date is 1 April',1],['No official government source says this',1],['Your friend believed it',0,'Someone else believing it does not make it news.']]},
- {type:'text', label:'Screenshot shared in a group chat', text:'"Leaked messages from the head teacher: \'We are cancelling the school trip because the pupils don\'t deserve it.\'" The screenshot shows the time as 25:14, and nobody can find the original.',
+ {ph:'screen', type:'text', label:'Screenshot shared in a group chat', text:'"Leaked messages from the head teacher: \'We are cancelling the school trip because the pupils don\'t deserve it.\'" The screenshot shows the time as 25:14, and nobody can find the original.',
   answer:1, why:'Fake. Screenshots are very easy to make up, there is no original, and 25:14 is not a real time.',
   clues:[['The time shown (25:14) is impossible',1],['Nobody can find the original messages',1],['Screenshots are easy to fake',1],['It is in a group chat with friends',0,'Being shared by friends does not make it true.']]},
- {type:'text', label:'Poster in a corridor: "Favourite subjects"', text:'Computing 45% · Art 35% · PE 30% · Maths 20%. "Computing is the favourite subject!"',
+ {ph:'document', type:'text', label:'Poster in a corridor: "Favourite subjects"', text:'Computing 45% · Art 35% · PE 30% · Maths 20%. "Computing is the favourite subject!"',
   answer:3, why:'The numbers add up to 130%, so something is wrong. Maybe pupils could pick more than one, which the poster does not say. Always check that percentages make sense.',
   clues:[['The percentages add up to more than 100%',1],['It does not say how many pupils were asked',1],['It does not say if pupils could pick more than one',1],['Computing is at the top',0,'The order is not the problem. The maths is.']]},
  {type:'text', label:'Answer from a chatbot', text:'"Yes, Millbrook Bridge was built in 1854. Source: Millbrook Times, \'Our historic bridge\', 12 May 2019 (link)." The link goes to a "page not found" error, and the Millbrook Times archive has no such article.',
@@ -893,7 +893,7 @@ CHECK.y7.push(
  {type:'post', who:'Millbrook Libraries', ini:'ML', age:'Council library page since 2012', when:'Tue', text:'Our Summer Reading Challenge starts on 12 July! Sign up for free at any Millbrook library or on the library website. Read 6 books to get a medal.', stats:'210 likes',
   answer:0, why:'Genuine. It comes from the library\'s long-running page, asks for nothing personal, and sends you to the library or its own website.',
   clues:[['A long-running official page',1],['Sends you to the library or its own website',1],['Asks for no personal details',1],['It offers a free medal',0,'Free things are not always scams. Look at what it asks you to do.']]},
- {type:'post', who:'WowPics', ini:'WP', age:'Account created 3 weeks ago', when:'2h', text:'This cat in Millbrook is 3 metres long!!! (photo shows a giant cat next to a bus; the writing on the bus is jumbled letters)', stats:'31k likes',
+ {ph:'photo', type:'post', who:'WowPics', ini:'WP', age:'Account created 3 weeks ago', when:'2h', text:'This cat in Millbrook is 3 metres long!!! (photo shows a giant cat next to a bus; the writing on the bus is jumbled letters)', stats:'31k likes',
   answer:2, why:'AI-generated. No cat is 3 metres long, and AI image tools often make jumbled writing because they copy the look of letters without understanding them.',
   clues:[['The size is impossible',1],['The writing on the bus is jumbled letters',1],['No other photos or news of it exist',1],['Lots of people liked it',0,'Likes do not check facts.']]},
  {type:'post', who:'ShareForGood', ini:'SG', age:'Account created 1 week ago', when:'1d', text:'For every share this post gets, a big toy company will donate £1 to a children\'s hospital! Let\'s get to 1 million shares!', stats:'560k shares',
@@ -905,7 +905,7 @@ CHECK.y7.push(
  {type:'article', outlet:'HealthBuzz', head:'Scientists say chocolate is GOOD for you!', by:'No author · no date', text:'A study found a chemical from cocoa beans helped mice run further. "So go ahead and enjoy that chocolate bar!" the article says.',
   answer:3, why:'Real study, misleading headline. The study used a cocoa chemical on mice, not chocolate bars on people.',
   clues:[['The study was on mice, not people',1],['It tested one chemical, not chocolate bars',1],['No author or date',1],['It mentions scientists',0,'Saying "scientists" does not mean the claim is fair.']]},
- {type:'text', label:'Pop-up on a website', text:'WARNING! Your phone has 13 viruses! Tap CLEAN NOW to remove them before your photos are deleted. (A countdown timer is shown.)',
+ {ph:'screen', type:'text', label:'Pop-up on a website', text:'WARNING! Your phone has 13 viruses! Tap CLEAN NOW to remove them before your photos are deleted. (A countdown timer is shown.)',
   answer:1, why:'A scam pop-up. A website cannot scan your phone for viruses. The countdown is there to panic you into tapping.',
   clues:[['A website cannot see viruses on your phone',1],['A countdown timer to rush you',1],['It threatens to delete your photos',1],['It uses the word WARNING',0,'Anyone can type "warning".']]},
  {type:'text', label:'Answer from a homework chatbot', text:'"The capital city of Australia is Sydney. It is the largest city in the country and home to the famous Opera House."',
@@ -914,7 +914,7 @@ CHECK.y7.push(
  {type:'email', from:'Millbrook Academy <office@millbrookacademy.sch.uk>', subject:'Dinner money reminder', text:'Your child\'s dinner money balance is low. Please top up through the school payments app as usual. If you have any questions, call the school office.',
   answer:0, why:'Genuine. It comes from the school\'s own address, has no link, and tells you to use the app you already use.',
   clues:[['It comes from the school\'s own address',1],['It has no link to click',1],['It tells you to use the usual app',1],['It is about money',0,'Real emails can be about money. Check how they ask you to pay.']]},
- {type:'post', who:'NewsFlashNow', ini:'NF', age:'Account created 2 months ago', when:'4h', text:'Shops have run out of bread EVERYWHERE! Stock up now!! (photo of one empty bread shelf)', stats:'18k shares',
+ {ph:'photo', type:'post', who:'NewsFlashNow', ini:'NF', age:'Account created 2 months ago', when:'4h', text:'Shops have run out of bread EVERYWHERE! Stock up now!! (photo of one empty bread shelf)', stats:'18k shares',
   answer:3, why:'Real photo, misleading claim. It shows one shelf in one shop, probably at closing time. One picture cannot prove something is happening everywhere.',
   clues:[['It shows only one shelf in one shop',1],['No news reports of bread running out',1],['It tells you to stock up now',1],['The photo is real',0,'Real photos can still be used to mislead.']]},
  {type:'text', label:'Message forwarded in a chat app', text:'"From tomorrow this app will delete inactive accounts!! Forward this to 10 people to prove you are active or your account will be deleted. This is real, my cousin works there."',
@@ -925,13 +925,13 @@ CHECK.y7.push(
   clues:[['It contains "As an AI language model"',1],['The style changes suddenly in the middle',1],['It is very short for a competition story',0,'Short stories can be genuine.'],['It is about a dragon',0,'The topic is not a clue.']]}
 );
 CHECK.y8.push(
- {type:'post', who:'Friend request: Jess_M_2011', ini:'JM', age:'Account created yesterday · 0 posts', when:'now', text:'Hi! I\'m new to your school, want to be friends? (Profile picture: a smiling girl with one gold and one silver earring, a blurry background and slightly melted-looking hair.)',
+ {ph:'profile', type:'post', who:'Friend request: Jess_M_2011', ini:'JM', age:'Account created yesterday · 0 posts', when:'now', text:'Hi! I\'m new to your school, want to be friends? (Profile picture: a smiling girl with one gold and one silver earring, a blurry background and slightly melted-looking hair.)',
   answer:2, why:'Likely a fake account with an AI-generated face. Mismatched earrings, melted hair and a blurry background are common AI image errors. Never accept requests from people you have not met.',
   clues:[['Mismatched earrings and odd hair',1],['A brand-new account with no posts',1],['Nobody you know has met this person',1],['The picture is smiling',0,'Friendly pictures prove nothing.']]},
  {type:'article', outlet:'Riverbend Gazette', head:'Riverbend Rovers promoted after 3-1 win', by:'By Dan Okoye, sports reporter · 26 April', text:'Two late goals sealed promotion on Saturday. "This is for the fans," club chair Lisa Grant said. The full league table is on the league\'s website.',
   answer:0, why:'Genuine. A named sports reporter, a date, a quote from the club, and a source you can check.',
   clues:[['A named reporter and date',1],['A quote from the club',1],['You can check the league table',1],['It is about football',0,'The topic is not a clue.']]},
- {type:'post', who:'MillbrookNewsNow', ini:'MN', age:'Account created 5 days ago', when:'1h', text:'HUGE fight at Millbrook shopping centre RIGHT NOW!! (video) — A reverse search finds the same video from 2021, filmed in a different city.',
+ {ph:'video', type:'post', who:'MillbrookNewsNow', ini:'MN', age:'Account created 5 days ago', when:'1h', text:'HUGE fight at Millbrook shopping centre RIGHT NOW!! (video) — A reverse search finds the same video from 2021, filmed in a different city.',
   answer:3, why:'Real video, wrong place and time. Old videos are often reposted as "breaking news" to get views.',
   clues:[['The same video exists from 2021',1],['It was filmed in a different city',1],['A brand-new account',1],['The video is shaky',0,'Shaky videos can be real.']]},
  {type:'post', who:'EasyMoneyJobs', ini:'EJ', age:'Account created 2 weeks ago', when:'6h', text:'WE\'RE HIRING! Earn £500 a DAY from your phone! Age 13+. Just pay a £20 joining fee to get started.',
@@ -988,10 +988,10 @@ CHECK.y9.push(
  {type:'post', who:'TicketSwap_Jay', ini:'TJ', age:'Account created 6 days ago', when:'3h', text:'Selling 2 tickets for Saturday\'s sold-out concert, face value! Bank transfer only, sorry, can\'t meet up or use the ticket site\'s resale page.',
   answer:1, why:'A common ticket scam. Bank transfers cannot be reversed, and refusing the official resale page is a big warning sign.',
   clues:[['Bank transfer only',1],['Refuses the official resale page',1],['A new account',1],['Face value price',0,'A fair price is used to make the scam look honest.']]},
- {type:'text', label:'Map in a news story: "Litter by town"', text:'Millbrook is shown bright red as "WORST for litter". The key shows red for anything above 10% of streets with litter. Millbrook is 10.2%; the next town, shown green, is 9.9%.',
+ {ph:'map', type:'text', label:'Map in a news story: "Litter by town"', text:'Millbrook is shown bright red as "WORST for litter". The key shows red for anything above 10% of streets with litter. Millbrook is 10.2%; the next town, shown green, is 9.9%.',
   answer:3, why:'Misleading design. A tiny difference (10.2% vs 9.9%) is shown as red vs green, making the towns look very different.',
   clues:[['A tiny difference shown as red vs green',1],['The cut-off at 10% is chosen to make it look bad',1],['The actual numbers are almost the same',1],['It is a map',0,'Maps can be fair or misleading. Check the key.']]},
- {type:'post', who:'VisitMillbrook_Pics', ini:'VP', age:'Account created 1 month ago', when:'5h', text:'Beautiful Millbrook clock tower at sunset! (In the photo, a tourist waving has six fingers, and the sign on the tower reads "MLLBOROKK".)',
+ {ph:'photo', type:'post', who:'VisitMillbrook_Pics', ini:'VP', age:'Account created 1 month ago', when:'5h', text:'Beautiful Millbrook clock tower at sunset! (In the photo, a tourist waving has six fingers, and the sign on the tower reads "MLLBOROKK".)',
   answer:2, why:'AI-generated. Extra fingers and misspelt signs are classic AI image mistakes.',
   clues:[['A hand with six fingers',1],['The sign is misspelt',1],['A new account sharing "photos"',1],['The colours are very pretty',0,'Real photos can be pretty too.']]},
  {type:'post', who:'MillbrookPolice_Offical', ini:'MP', age:'Account created 2 days ago', when:'1h', text:'From Monday, anyone under 16 out after 8pm will be fined £200. Share to warn others!',
@@ -1011,13 +1011,13 @@ CHECK.gcse.push(
  {type:'article', outlet:'Office for National Data (statistics release)', head:'Household internet access: 2026', by:'Official statistics · methodology and confidence intervals published', text:'96% of households had internet access (95% confidence interval: 95.4% to 96.6%). Survey of 15,000 households. Full data tables can be downloaded.',
   answer:0, why:'Genuine. Official statistics with methodology, sample size, confidence intervals and downloadable data are about as reliable as data gets.',
   clues:[['Methodology is published',1],['Confidence intervals show the uncertainty',1],['A large sample with downloadable data',1],['It is a government body',0,'Official sources are usually reliable, but the published methods are what let you check.']]},
- {type:'text', label:'"Leaked government document" (PDF shared online)', text:'Claims a secret plan to scrap GCSEs next year. The letterhead logo is blurry, the document metadata says it was created yesterday by "user", and no newspaper has a copy.',
+ {ph:'document', type:'text', label:'"Leaked government document" (PDF shared online)', text:'Claims a secret plan to scrap GCSEs next year. The letterhead logo is blurry, the document metadata says it was created yesterday by "user", and no newspaper has a copy.',
   answer:1, why:'A forgery. Blurry logos, metadata that does not fit, and no other source having it all point to a fake.',
   clues:[['Metadata shows it was made yesterday by "user"',1],['The logo is blurry and low quality',1],['No journalist has verified it',1],['It is a PDF',0,'PDFs can be real or fake.']]},
  {type:'post', who:'HustleMindset', ini:'HM', age:'Motivation page', when:'1w', text:'"Every billionaire tech founder in this list dropped out of university. Drop out and follow your dreams!" (list of 6 founders)',
   answer:3, why:'Survivorship bias. It only shows people who succeeded, not the many who dropped out and did not. Most successful founders actually finished degrees.',
   clues:[['It only shows the people who succeeded',1],['It ignores all the dropouts who did not',1],['A tiny, hand-picked list',1],['The founders are real',0,'Real examples can still be cherry-picked.']]},
- {type:'post', who:'Dr Morgan Ellis, PhD (professional profile)', ini:'ME', age:'Profile created last month', when:'—', text:'"Award-winning AI researcher, 40 publications." The headshot has an oddly smooth, symmetrical face, and none of the listed papers can be found in any journal database.',
+ {ph:'profile', type:'post', who:'Dr Morgan Ellis, PhD (professional profile)', ini:'ME', age:'Profile created last month', when:'—', text:'"Award-winning AI researcher, 40 publications." The headshot has an oddly smooth, symmetrical face, and none of the listed papers can be found in any journal database.',
   answer:2, why:'A fake profile with an AI-generated headshot and invented publications, often used for scams or fake endorsements.',
   clues:[['Papers that cannot be found anywhere',1],['An unnaturally smooth, symmetrical face',1],['A brand-new profile with big claims',1],['It uses the title "Dr"',0,'Titles are easy to type.']]},
  {type:'article', outlet:'Daily Shock', head:'Towns with more libraries have MORE CRIME', by:'No author', text:'Analysis of 50 towns found that towns with more libraries also had more reported crimes.',
@@ -1029,7 +1029,7 @@ CHECK.gcse.push(
  {type:'text', label:'Search result: "Download Python free"', text:'Top advert links to pyth0n-download.org (with a zero instead of the letter o) offering "Python_Setup_FULL.exe".',
   answer:1, why:'A typosquatting site: a look-alike address used to spread malware. Always download software from the official site.',
   clues:[['The address uses a zero instead of the letter o',1],['It is not the official website',1],['It is a paid advert, not the official result',1],['It offers a free download',0,'Python really is free. The fake site uses that.']]},
- {type:'post', who:'WorldUpdate Channel', ini:'WU', age:'Channel created last month · 300 videos uploaded on one day', when:'—', text:'News videos with a monotone narrator, no named presenters or journalists, stock footage that does not match the story, and no sources.',
+ {ph:'video', type:'post', who:'WorldUpdate Channel', ini:'WU', age:'Channel created last month · 300 videos uploaded on one day', when:'—', text:'News videos with a monotone narrator, no named presenters or journalists, stock footage that does not match the story, and no sources.',
   answer:2, why:'An AI-generated "news" channel: synthetic voice, mass uploads and no named people or sources. These channels earn money from views.',
   clues:[['300 videos uploaded in one day',1],['No named presenters or journalists',1],['Footage that does not match the story',1],['It looks like a news channel',0,'Looking official is easy to fake.']]},
  {type:'article', outlet:'Commuter Times', head:'Cycling accidents up 300% on Mill Lane!', by:'By Tom Avery · 4 June', text:'Accidents rose from 1 last year to 4 this year.',
@@ -2201,7 +2201,15 @@ function render(){
   if (v === 'exam' && S.year !== 'gcse') v = 'check';
   clearInterval(examTimer);
   $('#app').onclick = null; $('#app').onchange = null;
-  ({lab:renderLab, check:renderCheck, explain:renderExplain, train:renderTrain, exam:renderExam, privacy:renderPrivacy, teacher:renderTeacher})[v]();
+  try {
+    ({lab:renderLab, check:renderCheck, explain:renderExplain, train:renderTrain, exam:renderExam, privacy:renderPrivacy, teacher:renderTeacher})[v]();
+  } catch (err) {
+    console.error(err);
+    const keys = {train:['tr','tc'], explain:['ex','ei'], check:['checks','ci','order'], lab:['tasks','cur'], exam:['exam']}[v] || [];
+    $('#app').onclick = null;
+    $('#app').innerHTML = `<div class="card"><h2>This section couldn't load</h2><p>Saved progress from an older version of Spot the Bot may be getting in the way. Resetting clears your saved progress for this section on this device only.</p><div class="row"><button class="pri" id="fixreset">Reset this section</button></div></div>`;
+    $('#fixreset').onclick = () => { keys.forEach(k => delete S[k]); save(); location.reload(); };
+  }
   pyStat();
 }
 addEventListener('hashchange', render);
@@ -2516,10 +2524,19 @@ function renderExam(){
 }
 
 /* ---------------- real or fake ---------------- */
+const PH_ICON = {
+ photo:'<circle cx="250" cy="70" r="16" fill="#c9c3e6"/><path d="M130 150 l45-55 30 35 25-25 45 45 z" fill="#b3abd9"/>',
+ video:'<rect x="150" y="55" width="100" height="70" rx="12" fill="#b3abd9"/><path d="M188 72 v36 l30-18 z" fill="#fff"/>',
+ profile:'<circle cx="200" cy="72" r="24" fill="#b3abd9"/><path d="M152 140 q48-58 96 0 z" fill="#b3abd9"/>',
+ screen:'<rect x="170" y="40" width="60" height="105" rx="10" fill="none" stroke="#b3abd9" stroke-width="6"/><rect x="180" y="62" width="40" height="30" rx="4" fill="#c9c3e6"/>',
+ document:'<path d="M165 40 h52 l18 18 v87 h-70 z" fill="none" stroke="#b3abd9" stroke-width="6"/><path d="M178 75 h44 M178 92 h44 M178 109 h30" stroke="#c9c3e6" stroke-width="6"/>',
+ map:'<path d="M140 55 l40-12 40 12 40-12 v90 l-40 12-40-12-40 12 z" fill="#c9c3e6" stroke="#b3abd9" stroke-width="5"/><path d="M180 43 v90 M220 55 v90" stroke="#b3abd9" stroke-width="5"/>'};
+const PH_WORD = {photo:'photo', video:'video', profile:'profile picture', screen:'screenshot', document:'document', map:'map'};
+const phBlock = it => it.ph ? `<div class="fig ph" style="margin-bottom:10px"><svg viewBox="0 0 400 190" role="img" aria-label="Placeholder for the ${PH_WORD[it.ph]}"><rect width="400" height="190" rx="10" fill="#efecfb"/>${PH_ICON[it.ph]}<text x="200" y="176" text-anchor="middle" font-size="12" fill="#5d5873" font-family="system-ui">Placeholder: real ${PH_WORD[it.ph]} to come</text></svg><span class="phtag">Placeholder image</span></div>` : '';
 function itemHTML(it){
-  if (it.type === 'post') return `<div class="post"><div class="who"><div class="av" aria-hidden="true">${esc(it.ini)}</div><div><strong>${esc(it.who)}</strong><div class="meta">${esc(it.age)} · ${esc(it.when)}</div></div></div><p>${esc(it.text)}</p><div class="meta">${esc(it.stats)}</div></div>`;
-  if (it.type === 'article') return `<div class="post"><div class="meta">${esc(it.outlet)}</div><h3 style="margin:.3em 0">${esc(it.head)}</h3><div class="meta">${esc(it.by)}</div><p>${esc(it.text)}</p></div>`;
-  if (it.type === 'text') return `<div class="post"><div class="meta">${esc(it.label)}</div><p>${esc(it.text)}</p></div>`;
+  if (it.type === 'post') return `<div class="post">${phBlock(it)}<div class="who"><div class="av" aria-hidden="true">${esc(it.ini)}</div><div><strong>${esc(it.who)}</strong><div class="meta">${esc(it.age)} · ${esc(it.when)}</div></div></div><p>${esc(it.text)}</p><div class="meta">${esc(it.stats)}</div></div>`;
+  if (it.type === 'article') return `<div class="post">${phBlock(it)}<div class="meta">${esc(it.outlet)}</div><h3 style="margin:.3em 0">${esc(it.head)}</h3><div class="meta">${esc(it.by)}</div><p>${esc(it.text)}</p></div>`;
+  if (it.type === 'text') return `<div class="post">${phBlock(it)}<div class="meta">${esc(it.label)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'chart') return `<div class="post"><div class="fig" style="color:var(--ink)">${it.chart ? chartSVG(it.chart) : barSVG(false)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'email') return `<div class="post"><div class="kv"><span class="muted">From</span><span class="mono" style="font-size:14px">${esc(it.from)}</span><span class="muted">Subject</span><strong>${esc(it.subject)}</strong></div><hr style="border:0;border-top:1px solid var(--soft);margin:10px 0"><p>${esc(it.text)}</p></div>`;
   if (it.type === 'image') return `<div class="post"><div class="fig ph">${SVG[it.img]}<span class="phtag">Placeholder image</span></div><p><strong>${esc(it.caption)}</strong></p><div class="kv">${it.details.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`;
@@ -2781,9 +2798,9 @@ const CARD_MISSIONS = {
  ]};
 
 function renderCards(){
-  S.tr ||= {};
+  S.tc ||= {};
   const y = S.year, set = CARDSETS[y], ms = CARD_MISSIONS[y];
-  const T = (S.tr[y] ||= {m:0, st:{}}), mi = Math.min(T.m, ms.length - 1), M = ms[mi];
+  const T = (S.tc[y] ||= {m:0, st:{}}), mi = Math.min(T.m, ms.length - 1), M = ms[mi];
   const st = (T.st[mi] ||= {lab:{}, train: M.preset ? M.preset.map(p => p.slice()) : [], tested:false, ans:null, done:false, pick:null, spare:{}});
   if (M.type === 'teach') st.train = M.train.map((id, j) => st.lab[j] ? [id, st.lab[j]] : null).filter(Boolean);
   const res = st.tested && st.train.length ? M.test.map(id => ({id, ...cardPredict(set, st.train, id), truth: set.truth(set.parse(id)) ? 'A' : 'B'})).map(r => ({...r, ok: r.label === r.truth})) : null;
