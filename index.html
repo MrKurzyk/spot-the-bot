@@ -78,10 +78,14 @@ pre.code{margin:0;padding:12px 14px;background:var(--paper);border:2px solid var
 .warn{border-color:var(--you);background:light-dark(#fff1ec,#2e1a1a)}
 .checks{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-size:15px}
 .checks li::before{content:"○ ";color:var(--mute)}.checks li.y::before{content:"● ";color:var(--bot)}
-.parsons{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
-.parsons li{display:flex;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--soft);border-radius:10px;padding:4px 6px 4px 12px}
-.parsons pre{margin:0;flex:1;font-size:14px;overflow-x:auto}
-.parsons button{min-height:40px;min-width:44px;padding:4px 8px;box-shadow:none}
+.lines{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.lines button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;box-shadow:none;border-color:var(--soft);background:var(--paper);font-weight:400;min-height:44px}
+.lines button:hover:not(:disabled){border-color:var(--ink)}
+.lines button.hit{border-color:var(--you);background:light-dark(#fff1ec,#2e1a1a);opacity:1}
+.lines button.miss{border-color:var(--bot);opacity:.55}
+.lines button:disabled{opacity:1}
+.lines code{white-space:pre;font-size:14px}
+.lines .ln{color:var(--mute);font:700 13px ui-monospace,Menlo,monospace;min-width:1.5em;text-align:right}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--soft);padding:7px 8px;text-align:left;vertical-align:top}
 th{font-weight:700}
@@ -132,12 +136,12 @@ td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 {
 /* ---------------- content ---------------- */
 const YEARS = {
-  y7:{label:'Year 7', mid:'parsons', predict:'mc', blurb:'Printing, variables and input. The AI writes a tiny program; you predict it, rebuild it, then find and fix its mistake.'},
+  y7:{label:'Year 7', mid:'spot', predict:'mc', blurb:'Printing, variables and input. The AI writes a tiny program; you predict it, spot the line that\'s wrong, then fix it.'},
   y8:{label:'Year 8', mid:'trace', predict:'text', blurb:'Simple loops and totals. Predict what the AI\'s program does, trace the variables, then test and fix it.'},
   y9:{label:'Year 9', mid:'tests', predict:'text', blurb:'Your first functions. Write your own tests, including a boundary test. Can you catch the AI\'s bug before the hidden tests do?'},
   gcse:{label:'GCSE', mid:'tests', predict:'text', blurb:'GCSE-style algorithms. Test, debug and improve AI code, then practise the on-screen exam with AI switched off.'}
 };
-const STAGE_NAMES = {prompt:'Ask', predict:'Predict', parsons:'Rebuild', trace:'Trace', tests:'Your tests', fix:'Test & fix', reflect:'Reflect'};
+const STAGE_NAMES = {prompt:'Ask', predict:'Predict', spot:'Spot the line', trace:'Trace', tests:'Your tests', fix:'Test & fix', reflect:'Reflect'};
 const C = (label, re) => ({label, re});
 const TASKS = {
 y7:[
@@ -1133,11 +1137,13 @@ $('#years').addEventListener('click', e => { const b = e.target.closest('[data-y
 
 /* ---------------- lab ---------------- */
 const tState = id => (S.tasks[id] ||= {stage:'prompt', prompt:'', ai:'', code:'', runs:0, fails:0, own:[], guess:'', trace:null, reflect:{}, done:false});
-function stagesFor(task){ const y = YEARS[S.year]; const s = ['prompt','predict']; if (y.mid !== 'trace' || task.trace) s.push(y.mid); s.push('fix','reflect'); return s; }
+function stagesFor(task){ const y = YEARS[S.year]; const s = ['prompt','predict']; s.push(y.mid === 'trace' && !task.trace ? 'spot' : y.mid); s.push('fix','reflect'); return s; }
+function bugLines(st, task){ const pool = {}; task.correct.split('\n').forEach(l => { const k = l.trimEnd(); pool[k] = (pool[k] || 0) + 1; }); const out = []; (st.ai || '').split('\n').forEach((l, i) => { const k = l.trimEnd(); if (pool[k]) pool[k]--; else if (k.trim()) out.push(i); }); return out; }
 function curTask(){ const list = labList(); return list.find(t => t.id === S.cur[S.year]) || list[0]; }
 
 function renderLab(){
   const list = labList(), task = curTask(), st = tState(task.id), stages = stagesFor(task), y = YEARS[S.year];
+  if (!stages.includes(st.stage)) { st.stage = stages.includes('spot') ? 'spot' : 'fix'; save(); }
   const si = stages.indexOf(st.stage);
   $('#app').innerHTML = `
   <div class="hero"><div><h1>${esc(y.label)}: code with an AI partner</h1><p>${esc(y.blurb)}</p></div>
@@ -1152,7 +1158,7 @@ function renderLab(){
    </section>
   </div>`;
   $('.tasks').addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (!b) return; S.cur[S.year] = b.dataset.task; save(); renderLab(); pyStat(); });
-  ({prompt:stPrompt, predict:stPredict, parsons:stParsons, trace:stTrace, tests:stTests, fix:stFix, reflect:stReflect})[st.stage](task, st);
+  ({prompt:stPrompt, predict:stPredict, spot:stSpot, trace:stTrace, tests:stTests, fix:stFix, reflect:stReflect})[st.stage](task, st);
   if (st.stage !== 'prompt') Py.start().catch(() => {});
 }
 function go(task, st, stage){ st.stage = stage; save(); renderLab(); pyStat(); }
@@ -1213,25 +1219,29 @@ function stPredict(task, st){
   };
 }
 
-function stParsons(task, st){
-  const lines = st.ai.split('\n');
-  if (!st.order || st.order.length !== lines.length) { st.order = lines.map((_, i) => i); for (let i = st.order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [st.order[i], st.order[j]] = [st.order[j], st.order[i]]; } save(); }
-  const el = $('#stage');
+function stSpot(task, st){
+  const el = $('#stage'), lines = st.ai.split('\n'), bugs = bugLines(st, task);
+  st.spot ||= {tries:[], found:false}; const sp = st.spot;
+  if (!bugs.length) {
+    el.innerHTML = `<p class="big">The bot's code matches the task this time.</p><p>Flawed AI mode is off, so there may be no mistake. You still need to prove it works with tests.</p><div class="row"><button class="pri" id="nx">Next: test it</button></div>`;
+    $('#nx').onclick = () => next(task, st); return;
+  }
   const draw = () => {
-    el.innerHTML = `<p class="big">The AI's lines got jumbled. Put them back in order.</p><p class="muted">Use the arrows to move a line. Indentation (the spaces at the start) is a clue.</p>
-    <ol class="parsons">${st.order.map((k, i) => `<li><pre class="mono">${esc(lines[k])}</pre><button data-up="${i}" aria-label="Move line up" ${i ? '' : 'disabled'}>↑</button><button data-dn="${i}" aria-label="Move line down" ${i < st.order.length - 1 ? '' : 'disabled'}>↓</button></li>`).join('')}</ol>
-    <div class="row"><button class="pri" id="chk">Check order</button></div><div id="out"></div>`;
-    el.querySelector('.parsons').onclick = e => {
-      const u = e.target.closest('[data-up]'), d = e.target.closest('[data-dn]');
-      const i = u ? +u.dataset.up : d ? +d.dataset.dn : -1; if (i < 0) return;
-      const j = u ? i - 1 : i + 1; [st.order[i], st.order[j]] = [st.order[j], st.order[i]]; save(); draw();
-      el.querySelector(`[data-${u ? 'up' : 'dn'}="${j}"]`)?.focus();
+    const reveal = !sp.found && sp.tries.length >= 3;
+    el.innerHTML = `<p class="big">Spot the line where the bot went wrong.</p><p class="muted">Your prediction showed something is off. Click the line you think is wrong.</p>
+    <ol class="lines" aria-label="The bot's code, one button per line">${lines.map((l, i) => {
+      const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = (sp.found || reveal) && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
+      return `<li><button data-l="${i}" class="${cls}" ${sp.found ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
+    <div id="out">${sp.found ? `<p class="note"><strong>Spotted it!</strong> ${bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is'} where the bot went wrong. ${esc(task.hint)}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
+      : reveal ? `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
+      : sp.tries.length ? `<p class="note warn">That line is fine. Look again: compare each line with what the task asked for.</p>` : ''}</div>`;
+    el.querySelector('.lines').onclick = e => {
+      const b = e.target.closest('[data-l]'); if (!b || sp.found) return;
+      const i = +b.dataset.l;
+      if (bugs.includes(i)) sp.found = true; else if (!sp.tries.includes(i)) sp.tries.push(i);
+      save(); draw(); el.querySelector(`[data-l="${i}"]`)?.focus();
     };
-    $('#chk').onclick = () => {
-      const ok = st.order.map(k => lines[k]).join('\n') === st.ai;
-      $('#out').innerHTML = ok ? `<p class="note">Correct order. Now you know how the program is built.</p><div class="row"><button class="pri" id="nx">Next: test and fix</button></div>` : `<p class="note warn">Not yet. Hint: the input line comes first, and indented lines belong under the line ending with a colon.</p>`;
-      if (ok) $('#nx').onclick = () => next(task, st);
-    };
+    $('#nx')?.addEventListener('click', () => next(task, st));
   };
   draw();
 }
@@ -1483,8 +1493,8 @@ function renderTeacher(){
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
    <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
    <section class="panel"><h3>Year group design</h3><div class="kv">
-    <strong>Year 7</strong><span>Print, variables, input, one if/else. Predict (multiple choice) → rebuild jumbled lines → test and fix. Bugs: missing speech mark, quoted variable, text not converted to a number, wrong comparison.</span>
-    <strong>Year 8</strong><span>Simple for loops and running totals. Predict (typed) → trace table → test and fix. Bugs: range stop value, off-by-one, total replaced instead of added.</span>
+    <strong>Year 7</strong><span>Print, variables, input, one if/else. Predict (multiple choice) → spot the wrong line → test and fix. Bugs: missing speech mark, quoted variable, text not converted to a number, wrong comparison.</span>
+    <strong>Year 8</strong><span>Simple for loops and running totals. Predict (typed) → trace table (or spot the wrong line) → test and fix. Bugs: range stop value, off-by-one, total replaced instead of added.</span>
     <strong>Year 9</strong><span>First one-line and short functions. Predict → own normal, boundary and invalid tests → test and fix. Bugs: wrong operator, &gt; instead of &gt;=, return inside the loop.</span>
     <strong>GCSE</strong><span>As Year 9 with GCSE algorithms, plus timed on-screen exam practice with the AI off.</span></div>
     <p class="muted" style="margin-top:12px">Every task ends with a reflection and a "Copy my work" summary showing the prompt, the AI's draft, the final code and how many lines the pupil wrote or changed.</p></section></div>`;

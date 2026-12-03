@@ -2,7 +2,7 @@
 
 A school-safe AI pair-programming lab and content authenticity trainer for ages 11 to 16 (Year 7, Year 8, Year 9 and GCSE), built around England's draft computing curriculum (consultation published 30 November 2026).
 
-It opens on **Real or fake?**, where pupils judge posts, emails, articles, images and data claims and pick the clues they would use to check them. In **Code with AI**, pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, rebuild or trace it, test it, find the deliberate bug and fix it.
+It opens on **Real or fake?**, where pupils judge posts, emails, articles, images and data claims and pick the clues they would use to check them. In **Code with AI**, pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, spot the line that's wrong or trace it, test it and fix it.
 
 Each year group has 20 Real or fake items and 8 coding tasks. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
 
@@ -12,8 +12,8 @@ Each year group has 20 Real or fake items and 8 coding tasks. Coding tasks alway
 
 | Year group | Focus | Stages |
 | --- | --- | --- |
-| Year 7 | print, variables, input, one if/else | Ask → Predict (multiple choice) → Rebuild jumbled lines → Test & fix → Reflect |
-| Year 8 | simple for loops, running totals | Ask → Predict → Trace table → Test & fix → Reflect |
+| Year 7 | print, variables, input, one if/else | Ask → Predict (multiple choice) → Spot the line → Test & fix → Reflect |
+| Year 8 | simple for loops, running totals | Ask → Predict → Trace table (or Spot the line) → Test & fix → Reflect |
 | Year 9 | first short functions | Ask → Predict → Write your own tests (normal, boundary, invalid) → Test & fix → Reflect |
 | GCSE | searching, sorting, 2D lists | As Year 9, plus timed on-screen exam practice with the AI switched off |
 
