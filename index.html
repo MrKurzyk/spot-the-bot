@@ -132,6 +132,8 @@ button.tcard{box-shadow:none;font-weight:400;cursor:pointer}button.tcard[aria-pr
 .msg{text-align:left;font-size:13.5px;max-width:210px;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px 12px 12px 3px;padding:8px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.chips span{font-size:11px;font-weight:700;border:1.5px solid var(--soft);border-radius:999px;padding:1px 6px;background:var(--bg);white-space:nowrap}
 .msgfrom{font-size:12px;color:var(--mute);margin-bottom:4px}.msgtext{overflow-wrap:anywhere}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.chiprow button{box-shadow:none;border-color:var(--soft);min-height:40px;font-weight:600}.chiprow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details summary{cursor:pointer;font-weight:600;margin:4px 0}
 .botsays{display:flex;align-items:center;gap:10px;font-weight:700;margin:6px 0 4px}
 .botface{width:34px;height:34px;flex:none}
 .claims{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px;counter-reset:cl}
@@ -2078,6 +2080,43 @@ while n >= 0:
 };
 for (const y of Object.keys(TASKS)) for (const t of TASKS[y]) if (VAGUE[t.id]) t.vague = VAGUE[t.id];
 
+/* ---------------- Real or fake: rebalancing items ---------------- */
+CHECK.y7.push(
+ {ph:'photo', type:'post', who:'CuteAnimalWorld', ini:'CA', age:'Account created 2 weeks ago', when:'1h', text:'Scientists have discovered a RABBIT-CAT! (photo: a fluffy animal with rabbit ears and cat whiskers; its paws blur into the grass and the fence behind it bends in a strange wavy line)', stats:'48k likes',
+  answer:2, why:'AI-generated. There is no such animal, and AI images often blur edges together and bend straight lines like fences.',
+  clues:[['Paws that blur into the grass',1],['A straight fence that bends strangely',1],['No science website reports it',1],['It is very cute',0,'Cute pictures can be real or fake.']]},
+ {ph:'video', type:'post', who:'FactBlast Kids (video channel)', ini:'FB', age:'Channel posts 10 videos every day', when:'today', text:'"10 Facts About Volcanoes!" The voice is flat and robotic, says "lay-va" instead of lava, and one fact says volcanoes are found on the Moon\'s oceans.',
+  answer:2, why:'AI-generated video. A robotic voice that mispronounces words, a huge number of uploads, and made-up "facts" are signs of a channel run by AI.',
+  clues:[['A flat, robotic voice that mispronounces words',1],['10 new videos every single day',1],['A fact that is clearly wrong',1],['It is about science',0,'The topic is not a clue.']]},
+ {type:'text', label:'Toothpaste advert', text:'"Loved by 90% of users!" Small print: 10 people were asked, and all of them were given the toothpaste for free.',
+  answer:3, why:'Real survey, misleading claim. 10 people is tiny, and people given something free are more likely to say nice things.',
+  clues:[['Only 10 people were asked',1],['They all got it for free',1],['The important part is in the small print',1],['It uses a percentage',0,'Percentages are fine. Check what they are based on.']]}
+);
+CHECK.y8.push(
+ {type:'article', outlet:'TeenScreen News', head:'Gamers sleep 3 HOURS less than everyone else!', by:'No author · 2 March', text:'Based on a sleep diary kept by 8 pupils during one week at a gaming summer camp.',
+  answer:3, why:'Misleading. 8 pupils at a gaming camp, where people stay up late on purpose, tell you nothing about gamers in general.',
+  clues:[['Only 8 pupils took part',1],['They were all at a gaming camp',1],['It turns one week into a claim about all gamers',1],['The headline uses capital letters',0,'Style is not the main problem. The tiny, unusual sample is.']]}
+);
+CHECK.y9.push(
+ {type:'post', who:'Millbrook Academy', ini:'MA', age:'School page since 2015', when:'Thu', text:'The Year 11 mock exam timetable is now on the school website under "Exams". Please check your child\'s seat number on the school app.', stats:'64 likes',
+  answer:0, why:'Genuine. The school\'s long-running page points you to its own website and app, and asks for nothing.',
+  clues:[['It points to the school\'s own website and app',1],['It comes from the school\'s long-running page',1],['It asks for no personal information',1],['It is about exams',0,'The topic is not a clue.']]},
+ {ph:'photo', type:'article', outlet:'Northfield Record', head:'Firefighters rescue swan from frozen lake', by:'By Hannah Lowe · 2 December · Photo: Northfield Fire Service', text:'A reverse image search finds the photo only on the fire service\'s own page and in today\'s news reports. The fire service confirmed the rescue on its website.',
+  answer:0, why:'Genuine. The photo is credited, a reverse search finds it only from today, and the fire service confirms the story.',
+  clues:[['The photo is credited to the fire service',1],['A reverse search only finds it from today',1],['The fire service confirms it',1],['It is an unusual story',0,'Unusual things do happen. Check the evidence.']]},
+ {type:'email', from:'IT Support <helpdesk@millbrook-academy-support.com>', subject:'Your school password expires TODAY', text:'Your school account password expires in 2 hours. Log in at the link below with your current password to keep your account, or you will lose all your work.',
+  answer:1, why:'A phishing email. The address is not the school\'s real one, it rushes you, and it asks for your password through a link. Real IT teams never ask for your password.',
+  clues:[['The sender address is not the school\'s real address',1],['It asks for your password through a link',1],['It threatens you will lose your work',1],['It says IT Support',0,'Anyone can call themselves IT Support.']]}
+);
+CHECK.gcse.push(
+ {type:'article', outlet:'Department for Learning (official website)', head:'Consultation: draft computing curriculum', by:'Published 30 November · closes 7 February', text:'The page sets out how to respond, links to the full documents as PDFs, gives a contact address on the same official website, and matches announcements from teaching unions and subject associations.',
+  answer:0, why:'Genuine. It is on the official site, with dates, documents to check, and the same information reported independently by other organisations.',
+  clues:[['It is on the official website, with documents to read',1],['Clear dates and a contact on the same site',1],['Other organisations report the same thing',1],['It is long and formal',0,'Formal writing can be faked. Check where it is published.']]},
+ {ph:'photo', type:'text', label:'Sticker on a parking meter', text:'A shiny sticker saying "Scan to pay quickly!" with a QR code has been stuck over the meter\'s printed code. Scanning it opens millbrook-parking-pay.net, which asks for your card details straight away.',
+  answer:1, why:'A scam (sometimes called "quishing"). Fake QR codes stuck over real ones send you to a copycat payment site. Check the address before paying, or use the official app.',
+  clues:[['A sticker on top of the original printed code',1],['The web address is not the council\'s official site',1],['It asks for card details straight away',1],['It is a QR code',0,'QR codes are not bad in themselves. Check where they lead.']]}
+);
+
 /* ---------------- helpers & storage ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2456,28 +2495,29 @@ function stFix(task, st){
 }
 
 function summary(task, st){
-  const p = provenance(st.code, st.ai).filter(Boolean), me = p.filter(x => x === 'me').length;
+  const p = provenance(st.code, st.ai).filter(Boolean), me = p.filter(x => x === 'me').length, r = st.reflect || {};
   return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, st.missed ? `My prompt didn't cover: ${st.missed}, so the bot guessed.` : 'My prompt covered the key detail.', '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
     `Lines I wrote or changed: ${me} of ${p.length}`, `Test runs: ${st.runs}`, st.caught != null ? `My own tests caught the bug: ${st.caught ? 'yes' : 'no'}` : '',
-    '', "What was wrong with the AI's draft:", st.reflect.wrong || '', '', 'How I found it:', st.reflect.how || '', '', 'How much I checked line by line: ' + (st.reflect.checked || '')].filter(x => x !== null).join('\n');
+    `What helped me find the problem: ${Array.isArray(r.how) && r.how.length ? r.how.join(', ') : 'not recorded'}`, `How sure I am that my code is right: ${r.sure || 'not recorded'}`, r.note ? `Note: ${r.note}` : ''].filter(x => x !== '').join('\n');
 }
 function stReflect(task, st){
-  const el = $('#stage'), r = st.reflect;
-  el.innerHTML = `<p class="big">Reflect on working with the AI.</p>
-   <label for="w"><strong>What was wrong with the AI's first draft?</strong></label><textarea id="w" rows="3" style="width:100%">${esc(r.wrong)}</textarea>
-   <label for="h"><strong>How did you find it?</strong> (prediction, rebuilding, trace, tests…)</label><textarea id="h" rows="3" style="width:100%">${esc(r.how)}</textarea>
-   <label for="c"><strong>How much of the final code did you check line by line?</strong></label>
-   <select id="c"><option value="">Choose…</option>${['All of it','Most of it','Some of it','None of it'].map(o => `<option ${r.checked === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
-   <div class="row"><button class="pri" id="fin">Finish task</button><button id="cp">Copy my work</button><span id="cpm" class="muted"></span></div>
-   <p class="muted">"Copy my work" copies your prompt, code and answers, with no name attached, so you can paste them into your school's usual homework system.</p><div id="out"></div>`;
-  const bind = (id, k) => $(id).addEventListener('input', e => { r[k] = e.target.value; save(); });
-  bind('#w', 'wrong'); bind('#h', 'how'); $('#c').onchange = e => { r.checked = e.target.value; save(); };
+  const el = $('#stage'), r = st.reflect; if (!Array.isArray(r.how)) r.how = [];
+  const stages = stagesFor(task);
+  const HOW = ['My prediction', stages.includes('spot') && 'Spotting the line', stages.includes('trace') && 'The trace table', stages.includes('tests') && 'My own tests', 'The test results', 'The hint'].filter(Boolean);
+  el.innerHTML = `<p class="big">Quick reflection: two taps and you're done</p>
+   <p><strong>What helped you find the problem?</strong> <span class="muted">Tap all that helped.</span></p><div class="chiprow" id="how">${HOW.map(h => `<button data-h="${esc(h)}" aria-pressed="${r.how.includes(h)}">${esc(h)}</button>`).join('')}</div>
+   <p><strong>How sure are you that your code is right now?</strong></p><div class="chiprow" id="sure">${['Very sure', 'Fairly sure', 'Not sure'].map(x => `<button data-s="${x}" aria-pressed="${r.sure === x}">${x}</button>`).join('')}</div>
+   <details ${r.note ? 'open' : ''}><summary>Add a note (optional)</summary><textarea id="note" rows="2" style="width:100%" placeholder="Anything you want to remember about this task">${esc(r.note)}</textarea></details>
+   <div class="row"><button class="pri" id="fin">Finish task</button><button id="cp">Copy my work</button><span id="cpm" class="muted"></span></div><div id="out"></div>`;
+  $('#how').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; r.how = r.how.includes(h) ? r.how.filter(x => x !== h) : [...r.how, h]; b.setAttribute('aria-pressed', r.how.includes(h)); save(); };
+  $('#sure').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; r.sure = b.dataset.s; [...$('#sure').children].forEach(x => x.setAttribute('aria-pressed', x === b)); save(); };
+  $('#note').addEventListener('input', e => { r.note = e.target.value; save(); });
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(summary(task, st)); $('#cpm').textContent = 'Copied.'; } catch(e) { $('#out').innerHTML = `<p class="muted">Copy was blocked. Select the text below and copy it.</p><pre class="code">${esc(summary(task, st))}</pre>`; } };
   $('#fin').onclick = () => {
-    if (!(r.wrong || '').trim() || !(r.how || '').trim() || !r.checked) { $('#out').innerHTML = '<p class="note warn">Answer all three questions first.</p>'; return; }
+    if (!r.sure) { $('#out').innerHTML = '<p class="note warn">Tap how sure you are first.</p>'; return; }
     st.done = true; save();
     const list = labList(), i = list.findIndex(t => t.id === task.id), nt = list[i + 1];
-    $('#out').innerHTML = `<p class="note"><strong>Task complete.</strong> You proved the code works instead of trusting it.</p>${nt ? `<div class="row"><button class="pri" id="nt">Next task: ${esc(nt.title)}</button></div>` : ''}`;
+    $('#out').innerHTML = `<p class="note"><strong>Task complete.</strong> ${r.sure === 'Not sure' ? 'Not sure is an honest answer: try a few more inputs with "Run call" or come back later.' : 'You proved the code works instead of trusting it.'}</p>${nt ? `<div class="row"><button class="pri" id="nt">Next task: ${esc(nt.title)}</button></div>` : ''}`;
     if (nt) $('#nt').onclick = () => { S.cur[S.year] = nt.id; save(); renderLab(); pyStat(); };
     $('.tasks [aria-pressed=true] .tick').textContent = '✓ done';
   };
@@ -2485,23 +2525,37 @@ function stReflect(task, st){
 
 /* ---------------- exam (GCSE, AI off) ---------------- */
 let examTimer;
+function examBank(){
+  const desc = t => t.brief.replace(/^Ask the AI for (a function )?/, '');
+  const debug = TASKS.gcse.map(t => ({id:'d-' + t.id, kind:'Debug', title:t.title, ask:`This function should work like this: ${desc(t)} It has a mistake. Find and fix it.`, starter:t.flawed, tests:t.tests, marks:t.tests.length}));
+  const write = TASKS.gcse.map(t => ({id:'w-' + t.id, kind:'Write', title:t.title, ask:`Write the function: ${desc(t)}`, starter:t.correct.split('\n')[0] + '\n    # write your code here\n    pass', tests:t.tests, marks:t.tests.length}));
+  const fixed = EXAM.map(q => ({...q, kind:q.title.replace(/^\d+\. /, ''), title:{e1:'Highest temperature', e2:'Count over a limit', e3:'Safe divide'}[q.id] || q.title}));
+  return {debug, write, fixed, all:[...debug, ...write, ...fixed]};
+}
+function newPaper(){
+  const B = examBank(), pick = (arr, n, avoid) => { const a = arr.filter(q => !avoid.includes(q.title)); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  const d = pick(B.debug, 2, []), w = pick(B.write, 1, d.map(q => q.title)), f = pick(B.fixed, 1, []);
+  return [...d, ...w, ...f].map(q => q.id);
+}
 function renderExam(){
-  const E = S.exam, el = $('#app');
+  const E = S.exam, el = $('#app'), B = examBank();
   clearInterval(examTimer);
   if (!E.started) {
     el.innerHTML = `<div class="hero"><div><h1>On-screen practical exam practice</h1><p>The draft GCSE puts 30% of marks on a practical exam where you read, write, debug and improve code on screen. Here the AI is switched off.</p>
-    <p>${EXAM.length} questions · ${EXAM.reduce((a, q) => a + q.marks, 0)} marks · ${S.settings.examMins} minutes. You can run your code as often as you like. Marks come from hidden tests when you submit.</p>
-    <div class="row"><button class="pri" id="st">Start the paper</button></div></div><div class="panel"><p class="pystat" id="pystat"></p><p class="muted">Practice only: not an official exam board paper.</p></div></div>`;
+    <p>Each paper has 4 questions picked at random from a bank of ${B.all.length}: 2 debug, 1 write and 1 extra. ${S.settings.examMins} minutes. You can run your code as often as you like. Marks come from hidden tests when you submit.</p>
+    <div class="row"><button class="pri" id="st">Start a paper</button></div></div><div class="panel"><p class="pystat" id="pystat"></p><p class="muted">Practice only: not an official exam board paper.</p></div></div>`;
     Py.start().catch(() => {});
-    $('#st').onclick = () => { S.exam = {started:true, ends:Date.now() + S.settings.examMins * 60000, codes:Object.fromEntries(EXAM.map(q => [q.id, q.starter]))}; save(); renderExam(); };
+    $('#st').onclick = () => { const qs = newPaper(); S.exam = {started:true, qs, ends:Date.now() + S.settings.examMins * 60000, codes:Object.fromEntries(qs.map(id => [id, B.all.find(q => q.id === id).starter]))}; save(); renderExam(); };
     return;
   }
-  el.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Exam practice</h1><div class="timer" id="tm" aria-live="off"></div></div><p class="pystat" id="pystat"></p>
-   ${EXAM.map(q => `<section class="card" style="margin:14px 0"><h3>${esc(q.title)} <span class="muted">[${q.marks} marks]</span></h3><p>${esc(q.ask)}</p>${editor('ex-' + q.id, E.codes[q.id])}
+  if (!Array.isArray(E.qs)) E.qs = ['e1', 'e2', 'e3'];
+  const Q = E.qs.map(id => B.all.find(q => q.id === id)).filter(Boolean), total = Q.reduce((a, q) => a + q.marks, 0);
+  el.innerHTML = `<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Exam practice</h1><div class="timer" id="tm" aria-live="off"></div></div><p class="pystat" id="pystat"></p>
+   ${Q.map((q, n) => `<section class="card" style="margin:12px 0"><h3>${n + 1}. ${esc(q.kind)}: ${esc(q.title)} <span class="muted">[${q.marks} marks]</span></h3><p>${esc(q.ask)}</p>${editor('ex-' + q.id, E.codes[q.id])}
    <div class="row"><input class="mono" id="tc-${q.id}" placeholder="Try a call, e.g. ${esc(q.tests[0].call)}" style="flex:1;min-width:200px" ${E.done ? 'disabled' : ''}><button data-try="${q.id}" ${E.done ? 'disabled' : ''}>Run call</button></div><div id="to-${q.id}"></div>
    ${E.done ? `<p class="${E.marks[q.id] === q.marks ? 'note' : 'note warn'}"><strong>${E.marks[q.id]} / ${q.marks}</strong>. Tests: ${q.tests.map((t, i) => `<code>${esc(t.call)}</code> → <code>${esc(t.expect)}</code> ${E.detail[q.id][i] ? '✓' : '✗'}`).join(' · ')}</p>` : ''}</section>`).join('')}
-   <div class="row">${E.done ? `<p class="big">Total: ${Object.values(E.marks).reduce((a, b) => a + b, 0)} / ${EXAM.reduce((a, q) => a + q.marks, 0)}</p><button id="again">Try again</button>` : `<button class="pri" id="sub">Submit paper</button>`}</div>`;
-  EXAM.forEach(q => wireEditor('ex-' + q.id, null, v => { E.codes[q.id] = v; save(); }));
+   <div class="row">${E.done ? `<p class="big">Total: ${Q.reduce((a, q) => a + (E.marks[q.id] || 0), 0)} / ${total}</p><button class="pri" id="again">Try a new paper</button>` : `<button class="pri" id="sub">Submit paper</button>`}</div>`;
+  Q.forEach(q => wireEditor('ex-' + q.id, null, v => { E.codes[q.id] = v; save(); }));
   if (E.done) document.querySelectorAll('#app textarea').forEach(t => t.readOnly = true);
   el.onclick = async e => {
     const b = e.target.closest('[data-try]'); if (!b) return;
@@ -2512,17 +2566,17 @@ function renderExam(){
   const submit = async () => {
     clearInterval(examTimer);
     const marks = {}, detail = {};
-    for (const q of EXAM) {
+    for (const q of Q) {
       try { const rs = await Py.run(E.codes[q.id], q.tests.map(t => ({call:t.call, expect:t.expect}))); detail[q.id] = rs.map(r => r.passed); }
       catch(err) { detail[q.id] = q.tests.map(() => false); }
-      marks[q.id] = Math.round(q.marks * detail[q.id].filter(Boolean).length / q.tests.length);
+      marks[q.id] = detail[q.id].filter(Boolean).length;
     }
     Object.assign(E, {done:true, marks, detail}); save(); renderExam(); pyStat();
   };
   if (E.done) $('#again').onclick = () => { S.exam = {}; save(); renderExam(); };
   else {
     $('#sub').onclick = submit;
-    const tick = () => { const left = Math.max(0, E.ends - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60; const tm = $('#tm'); if (tm) tm.textContent = `${m}:${String(s).padStart(2, '0')} left`; if (!left) submit(); };
+    const tick = () => { const left = Math.max(0, E.ends - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60; const tm = $('#tm'); if (tm) tm.textContent = `${m}:${String(sec).padStart(2, '0')} left`; if (!left) submit(); };
     tick(); examTimer = setInterval(tick, 1000);
   }
 }
@@ -2700,6 +2754,249 @@ print(mark)`, inputs:['150','70'], ask:'What happens when you type 150, then 70?
   claims:[['It prints 70.',true,'150 is rejected, so it asks again. 70 is valid.'],['The loop runs at least once because mark starts at -5.',true,'-5 is less than 0, so the condition is true at the start.'],['Using and instead of or would make the check better.',false,'A mark cannot be below 0 AND above 100, so the loop would never run.']]}
 ]};
 
+/* ---------------- Explain it, bot: items 7 to 20 per year ---------------- */
+EXPLAIN.y7.push(
+ {title:'Dividing', code:`print(10 / 2)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 5.',false,'/ always gives a decimal answer in Python, so it prints 5.0.'],['/ always gives a decimal answer.',true,'Even when the answer is a whole number.'],['print(10 // 2) would print 5.',true,'// divides and keeps the whole-number part.']]},
+ {title:'Copying a value', code:`x = 7
+y = x
+x = 3
+print(y)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 3, because y is the same as x.',false,'y = x copies the value 7 into y. Changing x afterwards does not change y.'],['y = x puts the value 7 into y.',true,'It copies the value at that moment.'],['Changing x on line 3 does not change y.',true,'So y is still 7.']]},
+ {title:'Name in speech marks', code:`name = "Sam"
+print("name")`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints Sam.',false,'"name" is in speech marks, so the word name is printed.'],['The speech marks mean the word name itself is printed.',true,'Text in speech marks is printed exactly as written.'],['print(name) would print Sam.',true,'Without speech marks, Python uses the variable.']]},
+ {title:'Adding inputs', code:`a = input("Number: ")
+b = input("Number: ")
+print(a + b)`, inputs:['2','3'], ask:'What happens when you type 2, then 3?',
+  claims:[['It prints 5.',false,'input() gives text, so + joins "2" and "3" to make 23.'],['Because input() gives text, + joins them together.',true,'Joining text is called concatenation.'],['print(int(a) + int(b)) would print 5.',true,'int() turns the text into numbers first.']]},
+ {title:'Primary or secondary', code:`age = 12
+if age >= 12:
+    print("Secondary")
+else:
+    print("Primary")`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints Secondary, because >= includes 12.',true,'12 is equal to 12, so the condition is true.'],['It prints both, because 12 is also less than 13.',false,'Only one of if or else ever runs.'],['Only one of the two print lines runs.',true,'if runs when the condition is true, else when it is false.']]},
+ {title:'Commas in print', code:`print("Hi", "there")`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints Hithere.',false,'A comma in print puts a space between the parts: Hi there.'],['The comma adds a space between the two parts.',true,'Correct.'],['print("Hi" + "there") would print Hithere.',true,'+ joins text with no space.']]},
+ {title:'Changing a score', code:`score = 5
+score = score * 2
+score = score - 1
+print(score)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 9.',true,'5 × 2 = 10, then 10 − 1 = 9.'],['score finishes as 10.',false,'Line 3 takes 1 away, so it finishes as 9.'],['Each line uses the value left by the line before.',true,'That is why the order of lines matters.']]},
+ {title:'A missing bracket', code:`print("Hello"`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['The closing bracket is missing.',true,'Every ( needs a matching ).'],['Python needs a semicolon at the end of the line.',false,'Python does not use semicolons to end lines.'],['Adding ) at the end fixes it.',true,'print("Hello") works.']]},
+ {title:'Tripling a number', code:`x = int(input("Number: "))
+print(x * 3)`, inputs:['4'], ask:'What happens when you type 4?',
+  claims:[['It prints 12.',true,'4 × 3 = 12.'],['Without int(), it would print 444.',true,'Text times 3 repeats the text.'],['int() turns the text you typed into a whole number.',true,'That is why the maths works.']]},
+ {title:'Counting letters', code:`word = "cat"
+print(len(word))`, inputs:[], ask:'What does this program print?',
+  claims:[['len() counts the characters in the text.',true,'"cat" has 3 characters.'],['It prints cat.',false,'It prints 3, the length of cat.'],['len("hello") would be 5.',true,'h, e, l, l, o.']]},
+ {title:'The % symbol', code:`print(7 % 2)`, inputs:[], ask:'What does this program print?',
+  claims:[['% means percent.',false,'In Python, % gives the remainder after dividing.'],['% gives the remainder: 7 ÷ 2 is 3 remainder 1.',true,'Correct.'],['It prints 1.',true,'The remainder is 1.']]},
+ {title:'Two ifs', code:`temp = 30
+if temp > 25:
+    print("Hot")
+if temp > 10:
+    print("Warm")`, inputs:[], ask:'What does this program print?',
+  claims:[['It only prints Hot, because the first if was true.',false,'These are two separate ifs, so both are checked. It prints Hot and Warm.'],['Both lines print, because each if is checked on its own.',true,'30 is more than 25 and more than 10.'],['Changing the second if to elif would print only Hot.',true,'elif is only checked if the if before it was false.']]},
+ {title:'Capital letters matter', code:`Print("Hi")`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['Python treats Print and print as different words.',true,'Python is case-sensitive.'],['The error is because Hi should not be in speech marks.',false,'"Hi" is fine. The problem is the capital P.'],['Writing print("Hi") fixes it.',true,'Correct.']]},
+ {title:'Comparing numbers', code:`a = 5
+b = 2
+print(a > b)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints True.',true,'5 is more than 2, so the comparison is True.'],['It prints 5, because a is bigger.',false,'A comparison gives True or False, not a number.'],['print(a < b) would print False.',true,'5 is not less than 2.']]}
+);
+EXPLAIN.y8.push(
+ {title:'range with a start', code:`for i in range(2, 6):
+    print(i)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 2, 3, 4, 5, 6.',false,'range stops before 6, so it prints 2, 3, 4, 5.'],['It starts at 2.',true,'The first number in range is the start.'],['The loop runs 4 times.',true,'2, 3, 4 and 5.']]},
+ {title:'Counting down in 3s', code:`for i in range(10, 0, -3):
+    print(i)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 10, 7, 4, 1.',true,'Start at 10, take 3 each time, stop before 0.'],['-3 makes it count down in 3s.',true,'The third number is the step.'],['It prints 0 at the end.',false,'range stops BEFORE 0, and 1 − 3 would go past it anyway.']]},
+ {title:'Print inside the loop', code:`total = 0
+for i in range(1, 4):
+    total = total + i
+    print(total)`, inputs:[], ask:'What does this program print?',
+  claims:[['It only prints 6.',false,'print is indented, so it is inside the loop and runs every time.'],['It prints 1, 3, 6.',true,'The running total after each number.'],['total finishes as 6.',true,'1 + 2 + 3.']]},
+ {title:'Looping over letters', code:`word = "loop"
+for ch in word:
+    print(ch)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints each letter on its own line.',true,'l, o, o, p.'],['It prints loop once.',false,'The loop goes through the word one letter at a time.'],['The loop runs 4 times.',true,'One time per letter.']]},
+ {title:'Tripling in a while loop', code:`n = 1
+while n < 20:
+    n = n * 3
+print(n)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 27.',true,'1 → 3 → 9 → 27. Then 27 < 20 is false, so it stops.'],['It prints 9, because 27 is more than 20.',false,'The check happens before each loop, so n reaches 27 first.'],['The loop body runs 3 times.',true,'1 to 3, 3 to 9, 9 to 27.']]},
+ {title:'Adding to a list', code:`fruits = ["apple", "pear"]
+fruits.append("kiwi")
+print(len(fruits))`, inputs:[], ask:'What does this program print?',
+  claims:[['append adds an item to the end of the list.',true,'The list becomes apple, pear, kiwi.'],['It prints 2.',false,'After append the list has 3 items.'],['fruits[2] is "kiwi".',true,'Positions 0, 1, 2.']]},
+ {title:'Biggest and smallest', code:`nums = [3, 8, 1]
+print(max(nums), min(nums))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 8 1.',true,'max gives the biggest, min the smallest.'],['max gives the position of the biggest number.',false,'It gives the value itself, 8.'],['sum(nums) would be 12.',true,'3 + 8 + 1.']]},
+ {title:'A loop that never stops', code:`n = 5
+while n > 0:
+    print(n)`, inputs:[], ask:'What happens when this runs? (Run it to see.)',
+  claims:[['The loop never ends, because n never changes.',true,'n stays 5, so n > 0 is always true. Spot the Bot stops it after 4 seconds.'],['It prints 5 once and stops.',false,'Nothing inside the loop changes n, so it keeps going.'],['Adding n = n - 1 inside the loop fixes it.',true,'Then n counts down to 0 and the loop ends.']]},
+ {title:'First and last letters', code:`word = "Python"
+print(word[0], word[-1])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints P n.',true,'[0] is the first letter, [-1] the last.'],['word[-1] causes an error.',false,'Negative positions count from the end.'],['word[1] is "y".',true,'Positions start at 0: P is 0, y is 1.']]},
+ {title:'Counting big numbers', code:`count = 0
+for n in [4, 7, 2, 9]:
+    if n > 5:
+        count = count + 1
+print(count)`, inputs:[], ask:'What does this program print?',
+  claims:[['It counts the numbers bigger than 5.',true,'7 and 9.'],['It prints 4, because there are 4 numbers.',false,'The if means it only counts some of them.'],['It prints 2.',true,'7 and 9 are more than 5.']]},
+ {title:'A star triangle', code:`for i in range(3):
+    print("*" * (i + 1))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints a triangle with 3 rows.',true,'*, **, ***.'],['The first row has no stars, because i starts at 0.',false,'It prints i + 1 stars, so the first row has 1.'],['The last row has 3 stars.',true,'When i is 2, 2 + 1 = 3.']]},
+ {title:'Adding 2 each time', code:`x = 0
+for i in range(5):
+    x = x + 2
+print(x)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 10.',true,'2 is added 5 times.'],['It prints 2, because x = x + 2 only runs once.',false,'It is inside the loop, so it runs 5 times.'],['range(5) makes the loop run 5 times.',true,'0, 1, 2, 3, 4.']]},
+ {title:'An indentation error', code:`for i in range(3):
+print(i)`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['Line 2 needs to be indented to be inside the loop.',true,'Python uses indentation to know what is inside the loop.'],['range(3) is written wrongly.',false,'range(3) is fine.'],['Putting 4 spaces before print fixes it.',true,'Then it is inside the loop.']]},
+ {title:'Counting a letter', code:`word = "banana"
+print(word.count("a"))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 3, the number of a\'s.',true,'b-a-n-a-n-a.'],['count() gives the length of the word.',false,'It counts how many times the text you give it appears.'],['word.count("n") would be 2.',true,'Two n\'s.']]}
+);
+EXPLAIN.y9.push(
+ {title:'Adding two calls', code:`def square(n):
+    return n * n
+
+print(square(3) + square(4))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 25.',true,'9 + 16.'],['It prints 9 16.',false,'The two returned numbers are added with +, not printed separately.'],['Each call returns a number that can be used in a sum.',true,'That is what return is for.']]},
+ {title:'Default values', code:`def greet(name="friend"):
+    return "Hi " + name
+
+print(greet())`, inputs:[], ask:'What does this program print?',
+  claims:[['It crashes, because no name was given.',false,'name has a default value, "friend", which is used when you give nothing.'],['The default value is used when no argument is given.',true,'So it prints Hi friend.'],['greet("Sam") would return "Hi Sam".',true,'A given argument replaces the default.']]},
+ {title:'A missing return', code:`def check(n):
+    if n > 0:
+        return "positive"
+
+print(check(-2))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints nothing at all.',false,'It prints None: the function reaches the end without returning anything.'],['No return is reached, so the function gives back None.',true,'None means "no value".'],['Adding return "not positive" at the end fixes it.',true,'Then every path returns something.']]},
+ {title:'Changing a list in a function', code:`def add_one(nums):
+    nums.append(1)
+
+x = [5]
+add_one(x)
+print(x)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints [5], because functions cannot change variables outside them.',false,'A list passed in is the SAME list, so append changes it: [5, 1].'],['A list can be changed inside a function.',true,'Unlike a number, a list is changed in place.'],['It prints [5, 1].',true,'Correct.']]},
+ {title:'Spaces count', code:`print(len("hello world"))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 11, because the space counts.',true,'5 + 1 + 5.'],['It prints 10, because spaces are not counted.',false,'Every character counts, including spaces.'],['len("") is 0.',true,'An empty string has no characters.']]},
+ {title:'Upper and lower', code:`word = "Hello"
+print(word.upper(), word.lower())
+print(word)`, inputs:[], ask:'What does this program print?',
+  claims:[['upper() makes a copy in capitals.',true,'HELLO.'],['The first line prints HELLO hello.',true,'Correct.'],['The last line still prints Hello.',true,'upper() and lower() make new text, they do not change word.']]},
+ {title:'Is it even?', code:`def is_even(n):
+    return n % 2 == 0
+
+print(is_even(7))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints False.',true,'7 % 2 is 1, and 1 == 0 is False.'],['It returns 1, because 7 % 2 is 1.',false,'The == comparison turns it into True or False.'],['== gives True or False.',true,'It is a comparison.']]},
+ {title:'Local variables', code:`x = 5
+
+def change():
+    x = 10
+
+change()
+print(x)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 10.',false,'The x inside change() is a separate, local variable. The outside x is still 5.'],['The x inside the function is a different variable.',true,'It only exists inside change().'],['It prints 5.',true,'Correct.']]},
+ {title:'Named arguments', code:`def area(w, h):
+    return w * h
+
+print(area(h=2, w=5))`, inputs:[], ask:'What does this program print?',
+  claims:[['It crashes, because the arguments are in the wrong order.',false,'Named arguments can be given in any order.'],['Named arguments match by name, not position.',true,'h=2 goes to h, w=5 goes to w.'],['It prints 10.',true,'5 × 2.']]},
+ {title:'Order of operations', code:`print(3 + 4 * 2)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 14.',false,'Multiplication happens first: 4 × 2 = 8, then 3 + 8 = 11.'],['Python does multiplication before addition.',true,'Just like in maths.'],['print((3 + 4) * 2) would print 14.',true,'Brackets go first.']]},
+ {title:'Converting types', code:`print(int("7") + 3, "7" + str(3))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 10 73.',true,'The first adds numbers, the second joins text.'],['Both parts print 10.',false,'"7" + str(3) joins two pieces of text: 73.'],['str() turns a number into text.',true,'Correct.']]},
+ {title:'A missing colon', code:`def total(a, b)
+    return a + b`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['The def line needs a colon at the end.',true,'Lines that start a block end with :'],['return should be print.',false,'return is correct here. The problem is the colon.'],['Adding : after (a, b) fixes it.',true,'Correct.']]},
+ {title:'Whole-number division', code:`print(10 // 3, 10 % 3)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 3 1.',true,'10 ÷ 3 is 3 remainder 1.'],['// gives the decimal answer 3.33.',false,'// gives the whole-number part only.'],['3 × 3 + 1 = 10 is a good way to check it.',true,'Quotient × divisor + remainder.']]},
+ {title:'Positions and items', code:`names = ["Ali", "Bea"]
+for i in range(len(names)):
+    print(i, names[i])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints the positions, starting from 0.',true,'0 Ali, then 1 Bea.'],['The first line printed is 1 Ali.',false,'Positions start at 0.'],['len(names) is 2.',true,'Two names.']]}
+);
+EXPLAIN.gcse.push(
+ {title:'Linear search', code:`items = [4, 2, 9, 7]
+target = 9
+for i in range(len(items)):
+    if items[i] == target:
+        print("Found at", i)
+        break`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints Found at 3.',false,'9 is at index 2, because indexes start at 0.'],['break stops the loop once the item is found.',true,'So it stops checking early.'],['Linear search works on unsorted lists.',true,'It checks every item in turn.']]},
+ {title:'Making binary', code:`n = 13
+bits = ""
+while n > 0:
+    bits = str(n % 2) + bits
+    n = n // 2
+print(bits)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 1101.',true,'13 = 8 + 4 + 1.'],['It prints 1011, because the bits come out backwards.',false,'Each new bit is added to the FRONT, so they end up the right way round.'],['Each step takes the remainder after dividing by 2.',true,'That gives the next bit.']]},
+ {title:'Character codes', code:`print(chr(65), ord("a"))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints A 97.',true,'65 is A, and a is 97.'],['ord() gives a character\'s number code.',true,'Its ASCII or Unicode value.'],['chr(66) would be C.',false,'66 is B. Codes go up by 1 for each letter.']]},
+ {title:'Boolean logic', code:`a = True
+b = False
+print(a and b, a or b, not a)`, inputs:[], ask:'What does this program print?',
+  claims:[['and is only True when both sides are True.',true,'So a and b is False.'],['It prints True True False.',false,'It prints False True False.'],['not a is False.',true,'not flips True to False.']]},
+ {title:'Splitting text', code:`text = "a,b,c"
+parts = text.split(",")
+print(parts, len(parts))`, inputs:[], ask:'What does this program print?',
+  claims:[['split() turns the text into a list.',true,"['a', 'b', 'c']."],['len(parts) is 5, counting the commas.',false,'The commas are removed. There are 3 items.'],['parts[1] is "b".',true,'Index 1 is the second item.']]},
+ {title:'Nested loops', code:`grid = [[1, 2], [3, 4]]
+total = 0
+for row in grid:
+    for n in row:
+        total = total + n
+print(total)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 10.',true,'1 + 2 + 3 + 4.'],['The inner loop runs 4 times in total.',true,'Twice for each of the 2 rows.'],['The outer loop runs 2 times.',true,'Once per row.']]},
+ {title:'Factorial', code:`def factorial(n):
+    result = 1
+    for i in range(1, n + 1):
+        result = result * i
+    return result
+
+print(factorial(4))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 24.',true,'1 × 2 × 3 × 4.'],['It prints 10, because it adds the numbers.',false,'result = result * i multiplies.'],['factorial(0) returns 1.',true,'The loop does not run, so result stays 1.']]},
+ {title:'Counting comparisons', code:`data = [1, 2, 3]
+comparisons = 0
+for i in range(len(data) - 1):
+    for j in range(len(data) - 1 - i):
+        comparisons = comparisons + 1
+        if data[j] > data[j + 1]:
+            data[j], data[j + 1] = data[j + 1], data[j]
+print(comparisons)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 0, because the list is already sorted.',false,'This version still compares every pair: 2 + 1 = 3 comparisons.'],['It prints 3.',true,'2 in the first pass, 1 in the second.'],['This version does not stop early when the list is already sorted.',true,'An improved bubble sort stops when a pass makes no swaps.']]},
+ {title:'Slicing a date', code:`date = "2026-12-03"
+print(date[5:7])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 12.',true,'Characters at positions 5 and 6.'],['It prints 2026.',false,'That would be date[0:4].'],['date[:4] gives the year.',true,'From the start up to position 4.']]},
+ {title:'A runtime error', code:`x = int("abc")`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['It is a ValueError, because "abc" is not a number.',true,'int() cannot turn letters into a number.'],['It is a syntax error.',false,'The code is valid Python. It fails while running.'],['Checking "abc".isdigit() first could prevent it.',true,'That is input validation.']]},
+ {title:'A logic error', code:`def average(a, b):
+    return a + b / 2
+
+print(average(4, 6))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 5.0.',false,'Division happens first: 6 / 2 = 3, then 4 + 3 = 7.0.'],['This is a logic error: it runs but gives the wrong answer.',true,'No error message appears.'],['Writing (a + b) / 2 fixes it.',true,'Brackets make the addition happen first.']]},
+ {title:'Palindromes', code:`word = "level"
+print(word == word[::-1])`, inputs:[], ask:'What does this program print?',
+  claims:[['It checks whether the word reads the same backwards.',true,'That is a palindrome check.'],['It prints False, because reversing changes the word.',false,'"level" backwards is still "level", so it prints True.'],['word[::-1] reverses the text.',true,'A step of -1 goes backwards.']]},
+ {title:'Random numbers', code:`import random
+n = random.randint(1, 6)
+print(1 <= n <= 6)`, inputs:[], ask:'What does this program print?',
+  claims:[['It always prints True.',true,'randint(1, 6) always gives 1 to 6.'],['randint(1, 6) can give 0.',false,'Both ends are included: 1 to 6.'],['Running it twice can give different values of n.',true,'That is what random means, even though True is printed each time.']]},
+ {title:'Records', code:`people = [["Ali", 14], ["Bea", 16]]
+for p in people:
+    if p[1] >= 15:
+        print(p[0])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints Bea.',true,'Only Bea is 15 or over.'],['p[0] is the age.',false,'p[0] is the name. p[1] is the age.'],['It prints Ali and Bea.',false,'Ali is 14, so the if is false for Ali.']]}
+);
+
 /* ---------------- Explain it, bot (view) ---------------- */
 function renderExplain(){
   S.ei ||= {}; S.ex ||= {};
@@ -2752,7 +3049,7 @@ function creatureSVG(c, s = 72){
   const fill = CREATURE_CLR[c.colour];
   const body = c.shape === 'round' ? `<circle cx="40" cy="44" r="27" fill="${fill}" stroke="#17142a" stroke-width="3"/>` : `<rect x="13" y="17" width="54" height="54" rx="9" fill="${fill}" stroke="#17142a" stroke-width="3"/>`;
   const spots = c.spots ? `<g fill="#17142a" opacity=".55"><circle cx="27" cy="56" r="4.5"/><circle cx="52" cy="58" r="3.5"/><circle cx="56" cy="38" r="3"/><circle cx="24" cy="38" r="3"/></g>` : '';
-  return `<svg viewBox="0 0 80 82" width="${s}" height="${s}" aria-hidden="true"><path d="M28 70 l-4 9 M52 70 l4 9" stroke="#17142a" stroke-width="3" stroke-linecap="round"/>${body}${spots}<circle cx="32" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="48" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="33" cy="41" r="2.6" fill="#17142a"/><circle cx="49" cy="41" r="2.6" fill="#17142a"/><path d="M34 52 q6 5 12 0" stroke="#17142a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 80 82" width="${s}" height="${s}" aria-hidden="true"><path d="M28 70 l-4 9 M52 70 l4 9" stroke="${fill}" stroke-width="4" stroke-linecap="round"/>${body}${spots}<circle cx="32" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="48" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="33" cy="41" r="2.6" fill="#17142a"/><circle cx="49" cy="41" r="2.6" fill="#17142a"/><path d="M34 52 q6 5 12 0" stroke="#17142a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 }
 function messageHTML(c){
   let text = 'See you at the match on Saturday?';
@@ -3017,7 +3314,7 @@ function renderPrivacy(){
   $('#app').onclick = null; $('#app').onchange = null;
   $('#app').innerHTML = `<h1>Privacy: what Spot the Bot does with your information</h1>
   <div class="grid"><section><h2>For pupils</h2>
-   <ul><li>You never sign in, and Spot the Bot never asks for your name.</li><li>Your work is saved <strong>only on this device</strong>, in this browser. Nobody else can see it unless you copy it and hand it in.</li><li>Never type your name, email, phone number, address or school into a prompt. Spot the Bot blocks prompts that look like they contain these.</li><li>The AI's code comes from examples built into Spot the Bot, so your prompts never leave this device.</li></ul>
+   <ul><li>You never sign in, and Spot the Bot never asks for your name.</li><li>Your work is saved <strong>only on this device</strong>, in this browser. Nobody else can see it unless you copy it and hand it in.</li><li>Never type your name, email, phone number, address or school into a prompt. Spot the Bot blocks prompts that look like they contain these.</li><li>The AI's code comes from examples built into Spot the Bot, so your prompts never leave this device.</li><li>Every section, including Train the Bot, runs inside this page. Nothing you do is sent to anyone.</li></ul>
    <div class="row"><button id="wipe">Delete everything saved on this device</button><span id="wm" class="muted"></span></div></section>
    <section class="card"><h2>For teachers and the DPO</h2>
    <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Where it goes</th></tr></thead><tbody>
@@ -3025,7 +3322,8 @@ function renderPrivacy(){
     <tr><td>Progress, prompts, code, answers</td><td>Browser localStorage on the pupil's device only. No server receives them. Pupils can delete them above.</td></tr>
     <tr><td>Cookies, analytics, adverts, trackers</td><td>None. No third-party fonts either.</td></tr>
     <tr><td>Python runtime</td><td>Skulpt (a Python interpreter written in JavaScript), downloaded from cdn.jsdelivr.net. jsDelivr sees the device's IP address, as with any web request. No pupil content is sent. Code runs inside the page.</td></tr>
-    <tr><td>AI responses</td><td>Pre-written examples built into the page. No AI service is contacted and prompts are never sent anywhere. Prompts are still screened on-device for emails, phone numbers, postcodes and personal phrases, to build safe habits.</td></tr>
+    <tr><td>Train the Bot, Explain it, bot, Real or fake?</td><td>Run entirely inside the page. The "AI" in Train the Bot is a simple nearest-neighbour method written into the page; nothing is sent anywhere.</td></tr>
+    <tr><td>AI responses in Code with AI</td><td>Pre-written examples built into the page. No AI service is contacted and prompts are never sent anywhere. Prompts are still screened on-device for emails, phone numbers, postcodes and personal phrases, to build safe habits.</td></tr>
    </tbody></table></div>
    <p class="muted">For a school deployment, record Spot the Bot in your DPIA and ROPA. Host the HTML file on a school-controlled domain. Prototype: review with your DPO before use with pupils.</p></section></div>`;
   $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
@@ -3039,12 +3337,13 @@ function renderTeacher(){
    <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle Real or fake items into a different order for each pupil</label></div>
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
    <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
-   <section class="panel"><h3>Year group design</h3><div class="kv">
-    <strong>Year 7</strong><span>Print, variables, input, one if/else. Predict (multiple choice) → spot the wrong line → test and fix. Bugs: missing speech mark, quoted variable, text not converted to a number, wrong comparison.</span>
-    <strong>Year 8</strong><span>Simple for loops and running totals. Predict (typed) → trace table (or spot the wrong line) → test and fix. Bugs: range stop value, off-by-one, total replaced instead of added.</span>
-    <strong>Year 9</strong><span>First one-line and short functions. Predict → own normal, boundary and invalid tests → test and fix. Bugs: wrong operator, &gt; instead of &gt;=, return inside the loop.</span>
-    <strong>GCSE</strong><span>As Year 9 with GCSE algorithms, plus timed on-screen exam practice with the AI off.</span></div>
-    <p class="muted" style="margin-top:12px">Every task ends with a reflection and a "Copy my work" summary showing the prompt, the AI's draft, the final code and how many lines the pupil wrote or changed.</p></section></div>`;
+   <section class="panel"><h3>What's in Spot the Bot</h3><div class="kv">
+    <strong>Real or fake?</strong><span>21 to 23 items per year: posts, emails, articles, images and data claims. Pupils choose genuine, fake/scam, AI-generated or real-but-misleading, and the clues they would use. Year 7: scams and obvious fakes. GCSE: risk, bias, provenance and statistics.</span>
+    <strong>Code with AI</strong><span>20 tasks per year. Ask (the prompt must include a key detail, or the bot guesses) → Predict → Spot the line (Y7), trace table (Y8) or own tests (Y9, GCSE) → Test &amp; fix → quick two-tap reflection.</span>
+    <strong>Explain it, bot</strong><span>20 items per year. The bot explains a short program in three claims; pupils mark each true or false and can run the code to check.</span>
+    <strong>Train the Bot</strong><span>Three missions per year: teach it, biased or missing data, and sure-but-wrong (GCSE: overfitting). Y7 creature cards, Y8 message cards, Y9 an easy chart with photo cards, GCSE the full chart.</span>
+    <strong>Exam practice</strong><span>GCSE only. Four random questions per paper from a bank of 43 debug and write questions, marked by hidden tests, AI off.</span></div>
+    <p class="muted" style="margin-top:12px">Teacher settings are on this page only (add #teacher to the address). "Copy my work" in Code with AI gives an anonymous summary for your usual homework system.</p></section></div>`;
   $('#sv').onclick = () => { T.flawed = $('#fl').checked; T.shuffle = $('#sh').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
 }
 

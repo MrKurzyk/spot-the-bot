@@ -4,7 +4,7 @@ A school-safe AI pair-programming lab and content authenticity trainer for ages 
 
 It opens on **Real or fake?**, where pupils judge posts, emails, articles, images and data claims and pick the clues they would use to check them. In **Code with AI**, pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, spot the line that's wrong or trace it, test it and fix it.
 
-Each year group has 20 Real or fake items, 20 coding tasks, 6 Explain it, bot items and 3 Train the Bot missions. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
+Each year group has 21 to 23 Real or fake items (at least 5 of each answer type), 20 coding tasks, 20 Explain it, bot items and 3 Train the Bot missions. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
 
 > Prototype. Review with your school's data protection officer before using it with pupils.
 
@@ -14,15 +14,15 @@ Each year group has 20 Real or fake items, 20 coding tasks, 6 Explain it, bot it
 - **Code with AI**: prompt the bot, then prove its code works.
 - **Explain it, bot**: the bot explains a short program; pupils mark each claim true or false and can run the code to check.
 - **Train the Bot**: pupils train a simple AI, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. It steps up by year: picture cards of made-up creatures (Y7) and message cards (Y8), where the bot copies the card that looks most like it; an easy chart with word axes and ready-made photo cards (Y9, wolf or dog); and the full chart with free placement and a k slider (GCSE). Runs entirely in the browser.
-- **Exam practice** (GCSE): timed on-screen questions with the AI switched off.
+- **Exam practice** (GCSE): timed on-screen papers with the AI switched off. Each paper picks 4 questions at random from a bank of 43 debug and write questions, marked by hidden tests.
 
 ## Code with AI stages
 
 | Year group | Focus | Stages |
 | --- | --- | --- |
-| Year 7 | print, variables, input, one if/else | Ask → Predict (multiple choice) → Spot the line → Test & fix → Reflect |
-| Year 8 | simple for loops, running totals | Ask → Predict → Trace table (or Spot the line) → Test & fix → Reflect |
-| Year 9 | first short functions | Ask → Predict → Write your own tests (normal, boundary, invalid) → Test & fix → Reflect |
+| Year 7 | print, variables, input, one if/else | Ask → Predict (multiple choice) → Spot the line → Test & fix → Quick reflection |
+| Year 8 | simple for loops, running totals | Ask → Predict → Trace table (or Spot the line) → Test & fix → Quick reflection |
+| Year 9 | first short functions | Ask → Predict → Write your own tests (normal, boundary, invalid) → Test & fix → Quick reflection |
 | GCSE | searching, sorting, 2D lists | As Year 9, plus timed on-screen exam practice with the AI switched off |
 
 - The prompt matters: each task has one key detail (such as the rule or the password). If the pupil's prompt leaves it out, the bot guesses that part wrongly, the pupil is told their prompt left a gap, and they can improve it and ask again.
