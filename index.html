@@ -113,6 +113,23 @@ td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 .clues li.good label{border-color:var(--bot)}.clues li.miss label{border-color:var(--you)}
 .fig svg{width:100%;height:auto;display:block;border-radius:10px}
 .reveal{max-width:440px;margin-top:10px}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tray button{box-shadow:none;border-color:var(--soft);font-weight:500;min-height:40px;display:flex;gap:8px;align-items:center;font-size:14.5px}
+.tray button[aria-pressed=true]{border-color:var(--ink);background:var(--panel);font-weight:700}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
+.tcard{border:2px solid var(--soft);border-radius:14px;padding:10px;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tcard .tf{justify-content:center;flex-wrap:wrap}.tcard .tf button{padding:6px 10px;font-size:14px}
+.tcard.sm{padding:4px;border-width:1.5px}.tcard.sm svg{width:48px;height:48px}.tcard.sm .msg{font-size:11px;max-width:140px}
+.tcard.xs{display:inline-flex;flex-direction:column;padding:2px 4px;border-width:1px;gap:0;vertical-align:middle;margin-right:4px}.tcard.xs svg{width:30px;height:30px}.tcard.xs .msg{font-size:9px;max-width:90px}.tcard.xs em{font-size:11px;font-style:normal;font-weight:700}
+button.tcard{box-shadow:none;font-weight:400;cursor:pointer}button.tcard[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--bot)}
+.tcard.res.ok{border-color:var(--bot)}.tcard.res.bad{border-color:var(--you);background:light-dark(#fff1ec,#2e1a1a)}
+.tcard .verdict{font-size:15px}.tcard .why{font-size:13px;color:var(--mute)}.tcard .mini{display:block;margin:4px 0}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0}
+.box{border:2px dashed var(--soft);border-radius:14px;padding:10px}.box h4{margin:0 0 6px;font-size:15px}
+.boxA{border-color:var(--bot)}.boxB{border-color:#d18b00}
+.cardrow{display:flex;flex-wrap:wrap;gap:6px}
+.msg{text-align:left;font-size:13.5px;max-width:210px;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px 12px 12px 3px;padding:8px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.chips span{font-size:11px;font-weight:700;border:1.5px solid var(--soft);border-radius:999px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+.msgfrom{font-size:12px;color:var(--mute);margin-bottom:4px}.msgtext{overflow-wrap:anywhere}
 .botsays{display:flex;align-items:center;gap:10px;font-weight:700;margin:6px 0 4px}
 .botface{width:34px;height:34px;flex:none}
 .claims{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px;counter-reset:cl}
@@ -127,7 +144,7 @@ td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 .mtabs button{box-shadow:none;border-color:var(--soft);min-height:40px}
 .mtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plotwrap{max-width:460px;color:var(--ink)}.plotwrap svg{width:100%;height:auto;display:block;cursor:crosshair;font-family:"DM Sans",system-ui,sans-serif}
-.tlist{display:grid;gap:6px;margin:8px 0;max-height:360px;overflow:auto}
+.tlist{display:grid;gap:6px;margin:8px 0}
 .trow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;text-align:left;box-shadow:none;border-color:var(--soft);font-weight:400;font-size:14.5px;min-height:40px}
 .trow[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
 @media(max-width:600px){.trow{grid-template-columns:1fr 1fr}}
@@ -2695,13 +2712,131 @@ function renderExplain(){
   };
 }
 
+/* ---------------- Train the Bot: picture cards (Y7, Y8) ---------------- */
+const CARDSETS = {
+ y7:{A:'Zorp', B:'Blip', title:'Zorps and Blips', rule:'Zorps have spots. Blips have no spots. Colour and shape do not matter.',
+  feats:['colour','shape','spots'], featName:{colour:'colour', shape:'shape', spots:'spots'},
+  parse:id => { const [colour, shape, s] = id.split('-'); return {colour, shape, spots:s === '1'}; },
+  truth:c => c.spots,
+  describe:c => `${c.colour} ${c.shape} creature, ${c.spots ? 'with spots' : 'no spots'}`},
+ y8:{A:'Spam', B:'Not spam', title:'Spam or not?', rule:'Spam comes from someone NOT in your contacts AND has a link or is SHOUTING. Messages from your contacts are never spam here.',
+  feats:['contact','link','caps'], featName:{contact:'sender', link:'link', caps:'shouting'},
+  parse:id => ({contact:id[0] === '1', link:id[1] === '1', caps:id[2] === '1'}),
+  truth:c => !c.contact && (c.link || c.caps),
+  describe:c => `message from ${c.contact ? 'a contact' : 'an unknown number'}${c.link ? ', with a link' : ''}${c.caps ? ', SHOUTING' : ''}`}
+};
+const CREATURE_CLR = {blue:'#3f74d6', orange:'#f08a24', green:'#2fa866'};
+function creatureSVG(c, s = 72){
+  const fill = CREATURE_CLR[c.colour];
+  const body = c.shape === 'round' ? `<circle cx="40" cy="44" r="27" fill="${fill}" stroke="#17142a" stroke-width="3"/>` : `<rect x="13" y="17" width="54" height="54" rx="9" fill="${fill}" stroke="#17142a" stroke-width="3"/>`;
+  const spots = c.spots ? `<g fill="#17142a" opacity=".55"><circle cx="27" cy="56" r="4.5"/><circle cx="52" cy="58" r="3.5"/><circle cx="56" cy="38" r="3"/><circle cx="24" cy="38" r="3"/></g>` : '';
+  return `<svg viewBox="0 0 80 82" width="${s}" height="${s}" aria-hidden="true"><path d="M28 70 l-4 9 M52 70 l4 9" stroke="#17142a" stroke-width="3" stroke-linecap="round"/>${body}${spots}<circle cx="32" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="48" cy="40" r="6.5" fill="#fff" stroke="#17142a" stroke-width="2"/><circle cx="33" cy="41" r="2.6" fill="#17142a"/><circle cx="49" cy="41" r="2.6" fill="#17142a"/><path d="M34 52 q6 5 12 0" stroke="#17142a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+function messageHTML(c){
+  let text = 'See you at the match on Saturday?';
+  if (c.link) text += ' Tickets: bit.ly/x7q2';
+  if (c.caps) text = text.toUpperCase() + '!!!';
+  return `<div class="msg"><div class="msgfrom">${c.contact ? '<strong>Mum</strong> · in your contacts' : '<strong>07700 900123</strong> · unknown number'}</div><div class="msgtext">${esc(text)}</div></div>`;
+}
+const msgChips = c => `<span class="chips"><span>${c.contact ? 'Contact' : 'Unknown'}</span><span>${c.link ? 'Link' : 'No link'}</span><span>${c.caps ? 'SHOUTING' : 'Calm'}</span></span>`;
+const cardFace = (y, id, small) => { const set = CARDSETS[y], c = set.parse(id); return y === 'y7' ? creatureSVG(c) : small ? msgChips(c) : messageHTML(c); };
+function cardPredict(set, train, id){
+  const c = set.parse(id); let best = -1, hits = [];
+  for (const [tid, l] of train) {
+    const t = set.parse(tid), same = set.feats.filter(f => t[f] === c[f]);
+    if (same.length > best) { best = same.length; hits = [[tid, l, same]]; } else if (same.length === best) hits.push([tid, l, same]);
+  }
+  const a = hits.filter(h => h[1] === 'A').length, b = hits.length - a;
+  return {label: a >= b ? 'A' : 'B', sure: a === 0 || b === 0, hits};
+}
+const CARD_MISSIONS = {
+ y7:[
+  {type:'teach', name:'Teach it', intro:'The bot has never seen a Zorp or a Blip. Teach it by sorting these 6 training cards. Then it will try to sort creatures it has never seen.',
+   train:['blue-round-1','orange-square-1','green-round-1','blue-square-0','orange-round-0','green-square-0'],
+   test:['blue-square-1','orange-round-1','green-square-1','blue-round-0','orange-square-0','green-round-0'], target:.8},
+  {type:'bias', name:'Biased data', intro:'Someone else trained this bot. Every Zorp they used was blue and round. Every Blip was orange and square. Test it.',
+   preset:[['blue-round-1','A'],['blue-round-1','A'],['orange-square-0','B'],['orange-square-0','B']],
+   spare:['orange-square-1','orange-round-1','blue-square-0','blue-round-0','green-round-1','green-square-0'],
+   test:['blue-square-1','orange-round-1','green-square-1','orange-square-1','blue-round-0','orange-round-0','green-round-0','blue-square-0'], target:.75,
+   q:{ask:'Why did the bot get so many wrong?', options:['Its Zorps were all blue and round, so it thinks blue and round means Zorp','It cannot see spots','There were too many cards','Zorps and Blips look the same'], answer:0, why:'The bot copies whatever its training cards have in common, even things that do not matter, like colour and shape. That is bias in the training data.'},
+   fix:'Fix it: add spare cards that break the pattern, like an orange Zorp with spots or a blue Blip without spots. Sort each one, then test again.'},
+  {type:'confident', name:'Sure but wrong', intro:'This bot says whether it is sure. Test it, then find a creature it sorted wrongly even though it was SURE.',
+   preset:[['blue-round-1','A'],['green-round-1','A'],['orange-square-0','B'],['green-square-0','B']],
+   test:['blue-square-1','orange-round-1','green-square-1','blue-round-0','orange-round-0','orange-square-1','blue-square-0','green-round-0'],
+   q:{ask:'What does this show?', options:['A bot can be sure and still be wrong, so people should check its answers','The bot is always right when it is sure','The bot is broken','Being sure means being right'], answer:0, why:'"Sure" only means all the closest training cards agreed. It does not mean the bot is right.'}}
+ ],
+ y8:[
+  {type:'teach', name:'Teach it', intro:'Teach the bot to spot spam. Read the rule, sort these 6 training messages, then test the bot on new messages.',
+   train:['011','010','001','111','100','000'], test:['011','010','001','110','101','000'], target:.8},
+  {type:'bias', name:'Missing examples', intro:'This bot was trained on spam that always had a link. Nobody showed it spam that just SHOUTS without a link. Test it.',
+   preset:[['011','A'],['010','A'],['110','B'],['100','B'],['111','B'],['000','B'],['000','B']],
+   spare:['001','101','011','000'],
+   test:['001','001','001','011','010','100','111','000'], target:.75,
+   q:{ask:'Why does the bot miss some spam?', options:['It never saw shouting spam without a link, so it does not recognise it','Shouting messages are never spam','It was given too many messages','Links confuse it'], answer:0, why:'A bot only knows what is in its training data. A whole kind of spam was missing, so it lets it through.'},
+   fix:'Fix it: add a spare SHOUTING message from an unknown number with no link, sort it, then test again.'},
+  {type:'confident', name:'Sure but wrong', intro:'Test this spam filter, then find a message it got wrong even though it was SURE.',
+   preset:[['010','A'],['110','B'],['101','B'],['000','B']],
+   test:['011','010','001','110','101','000','111','100'],
+   q:{ask:'What should a sensible spam filter do with messages?', options:['Put suspicious ones in a folder a person can check, instead of deleting them','Delete anything it thinks is spam','Always trust it','Turn it off'], answer:0, why:'Bots make confident mistakes. Real filters let you check the spam folder so important messages are not lost.'}}
+ ]};
+
+function renderCards(){
+  S.tr ||= {};
+  const y = S.year, set = CARDSETS[y], ms = CARD_MISSIONS[y];
+  const T = (S.tr[y] ||= {m:0, st:{}}), mi = Math.min(T.m, ms.length - 1), M = ms[mi];
+  const st = (T.st[mi] ||= {lab:{}, train: M.preset ? M.preset.map(p => p.slice()) : [], tested:false, ans:null, done:false, pick:null, spare:{}});
+  if (M.type === 'teach') st.train = M.train.map((id, j) => st.lab[j] ? [id, st.lab[j]] : null).filter(Boolean);
+  const res = st.tested && st.train.length ? M.test.map(id => ({id, ...cardPredict(set, st.train, id), truth: set.truth(set.parse(id)) ? 'A' : 'B'})).map(r => ({...r, ok: r.label === r.truth})) : null;
+  const acc = res ? res.filter(r => r.ok).length / res.length : null;
+  const L = l => l === 'A' ? set.A : set.B;
+  const trainBoxes = `<div class="boxes">${['A', 'B'].map(l => `<div class="box box${l}"><h4>${esc(L(l))} cards</h4><div class="cardrow">${st.train.filter(t => t[1] === l).map(t => `<div class="tcard sm">${cardFace(y, t[0], true)}</div>`).join('') || '<span class="muted">none yet</span>'}</div></div>`).join('')}</div>`;
+  let left = '';
+  if (M.type === 'teach') left = `<p><strong>Rule:</strong> ${esc(set.rule)}</p><div class="cardgrid">${M.train.map((id, j) => `<div class="tcard">${cardFace(y, id)}<div class="tf">${['A', 'B'].map(l => `<button data-lab="${j}:${l}" aria-pressed="${st.lab[j] === l}" ${st.done ? 'disabled' : ''}>${esc(L(l))}</button>`).join('')}</div></div>`).join('')}</div>`;
+  else {
+    left = `<p class="muted">The bot's training cards:</p>${trainBoxes}`;
+    if (M.type === 'bias' && st.ans === M.q.answer && !st.done) left += `<p><strong>Spare cards</strong> (rule: ${esc(set.rule)})</p><div class="cardgrid">${M.spare.map((id, j) => st.spare[j] ? '' : `<div class="tcard">${cardFace(y, id)}<div class="tf">${['A', 'B'].map(l => `<button data-spare="${j}:${l}">Add as ${esc(L(l))}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  const mcq = q => `<p><strong>${esc(q.ask)}</strong></p><div class="mcq">${q.options.map((o, j) => `<button data-q="${j}" aria-pressed="${st.ans === j}">${esc(o)}</button>`).join('')}</div>${st.ans != null && st.ans !== q.answer ? '<p class="note warn">Not quite. Look at the cards it got wrong and the cards it compared them with.</p>' : ''}`;
+  let msg = '';
+  if (st.done) msg = `<p class="note"><strong>Mission complete.</strong> ${M.q ? esc(M.q.why) : 'Your bot learned from the cards you sorted. Good training data makes a good bot.'}</p>`;
+  else if (res) {
+    if (M.type === 'teach' && acc < M.target) msg = '<p class="note warn">Not good enough yet. Check your sorting against the rule. If the training cards are sorted wrongly, the bot learns the wrong thing.</p>';
+    if (M.type === 'bias') msg = st.ans !== M.q.answer ? mcq(M.q) : `<p class="note">${esc(M.fix)}</p>`;
+    if (M.type === 'confident') { const r = st.pick != null ? res[st.pick] : null, found = r && r.sure && !r.ok; msg = found ? mcq(M.q) : st.pick != null ? '<p class="note warn">That one is not a sure-but-wrong answer. Look for ✗ and "sure".</p>' : '<p class="muted">Click a card the bot got wrong while it was sure.</p>'; }
+  }
+  const results = res ? `<div class="cardgrid">${res.map((r, i) => `<button class="tcard res ${r.ok ? 'ok' : 'bad'}" data-pick="${i}" aria-pressed="${st.pick === i}">${cardFace(y, r.id)}<span class="verdict">Bot says: <strong>${esc(L(r.label))}</strong> ${r.ok ? '✓' : '✗'}</span><span class="muted">${r.sure ? 'Sure' : 'Not sure'}</span><span class="why">Looks most like: <span class="mini">${r.hits.slice(0, 2).map(h => `<span class="tcard xs">${cardFace(y, h[0], true)}<em>${esc(L(h[1]))}</em></span>`).join('')}</span>${r.hits[0][2].length === set.feats.length ? 'exactly the same' : r.hits[0][2].length ? 'same ' + esc(r.hits[0][2].map(f => set.featName[f]).join(' and ')) : 'nothing in common'}</span></button>`).join('')}</div>` : '';
+  $('#app').innerHTML = `<div class="hero"><div><h1>Train the Bot: ${esc(set.title)}</h1><p>An AI learns from examples. This bot sorts a new card by finding the training card that <strong>looks most like it</strong> and copying its label.</p></div>
+   <div class="panel"><div class="mtabs">${ms.map((m, j) => `<button data-m="${j}" aria-pressed="${j === mi}">${T.st[j]?.done ? '✓ ' : ''}${j + 1}. ${esc(m.name)}</button>`).join('')}</div></div></div>
+   <section class="card" style="margin-bottom:22px"><h3>${mi + 1}. ${esc(M.name)}</h3><p>${esc(M.intro)}</p>${left}
+    <div class="row"><button class="pri" id="ctest">${st.tested ? 'Test again' : 'Test the bot'}</button>${res ? `<span class="big">${res.filter(r => r.ok).length} out of ${res.length} right</span>` : ''}</div><div id="cmsg">${msg}</div></section>
+   ${res ? `<section class="card"><h3>The bot sorted these new cards</h3>${results}</section>` : ''}`;
+  $('#app').onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.m != null) { T.m = +t.dataset.m; save(); renderCards(); return; }
+    if (t.dataset.lab) { const [j, l] = t.dataset.lab.split(':'); st.lab[j] = l; save(); renderCards(); return; }
+    if (t.dataset.spare) { const [j, l] = t.dataset.spare.split(':'); st.spare[j] = l; st.train.push([M.spare[j], l]); save(); renderCards(); return; }
+    if (t.dataset.pick != null && M.type === 'confident' && !st.done) { st.pick = +t.dataset.pick; save(); renderCards(); return; }
+    if (t.dataset.q != null) { st.ans = +t.dataset.q; if (st.ans === M.q.answer && M.type === 'confident') st.done = true; save(); renderCards(); return; }
+    if (t.id === 'ctest') {
+      if (M.type === 'teach' && M.train.some((_, j) => !st.lab[j])) { $('#cmsg').innerHTML = '<p class="note warn">Sort all 6 training cards first.</p>'; return; }
+      st.tested = true;
+      const tr = M.type === 'teach' ? M.train.map((id, j) => [id, st.lab[j]]) : st.train;
+      const a = M.test.filter(id => cardPredict(set, tr, id).label === (set.truth(set.parse(id)) ? 'A' : 'B')).length / M.test.length;
+      if ((M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && a >= M.target) st.done = true;
+      save(); renderCards();
+    }
+  };
+}
+
 /* ---------------- Train the Bot (k nearest neighbours) ---------------- */
 const TRAIN = {
  y7:{title:'Ripe or not?', x:'Colour (green → red)', y:'Softness (hard → soft)', A:'Ripe', B:'Not ripe', truth:(x, y) => y > 5,
   test:[[2,8],[1,7],[3,9],[8,8],[9,7],[5,6.5],[7,9],[4,7],[8,2],[9,3],[7,1],[2,2],[1,4],[5,3],[3,1],[9.5,4]]},
  y8:{title:'Spam or not?', x:'Links in the message', y:'Shouting (CAPITALS, !!!)', A:'Spam', B:'Not spam', truth:(x, y) => x + y > 9,
   test:[[8,3],[9,5],[7,4],[2,9],[1,10],[3,8],[2,10],[4,7],[1,1],[2,3],[3,2],[4,4],[1,6],[5,2],[2,6],[6,1]]},
- y9:{title:'Wolf or dog?', x:'Snow in the background', y:'Pointy ears', A:'Wolf', B:'Dog', truth:(x, y) => y > 5,
+ y9:{title:'Wolf or dog?', x:'Snow in the photo', y:'Ears', A:'Wolf', B:'Dog', truth:(x, y) => y > 5, easy:true, xEnds:['No snow','Lots of snow'], yEnds:['Floppy ears','Pointy ears'],
+  tray:[[8,8,'A','Wolf in deep snow'],[6,7,'A','Wolf in some snow'],[9,6,'A','Wolf in a snowstorm'],[2,8,'A','Wolf on grass'],[4,9,'A','Wolf in a light dusting'],[1,6,'A','Wolf in a forest'],
+        [2,2,'B','Dog on grass'],[4,1,'B','Dog in the park'],[1,4,'B','Dog on a beach'],[8,2,'B','Dog in the snow'],[5,3,'B','Dog in a little snow'],[9,4,'B','Dog in a snowstorm']],
   test:[[2,8],[1,7],[3,9],[8,8],[9,7],[5,6.5],[7,9],[4,7.5],[8,2],[9,3],[7,1],[2,2],[1,4],[5,3],[3,1],[9.5,4]]},
  gcse:{title:'Pass or fail?', x:'Hours revised per week', y:'Hours of sleep per night', A:'Pass', B:'Fail', truth:(x, y) => x + 0.4 * y > 7.5,
   test:[[2,3],[3,6],[4,4],[5,2],[1,8],[3,9],[6,3],[4,6],[7,5],[8,2],[9,6],[6,7],[5,8],[8,8],[10,4],[7,9]]}
@@ -2728,11 +2863,11 @@ const MISSIONS = {
    q:{ask:'What should a sensible spam filter do with messages it is unsure about, or that are important?', options:['Let a person check them before deleting anything','Delete them straight away','Always trust the bot','Turn the filter off'], answer:0, why:'Bots make confident mistakes. Real spam filters put suspicious messages in a folder you can check rather than deleting them.'}}
  ],
  y9:[
-  {type:'teach', name:'Teach it', intro:'Teach the bot to tell wolves from dogs. Add at least 3 of each, then test it on new photos.', target:.8},
+  {type:'teach', name:'Teach it', intro:'Teach the bot to tell wolves from dogs. Choose at least 3 wolf photos and 3 dog photos to train it with. Each photo appears on the chart. Then test it on new photos.', target:.8},
   {type:'bias', name:'Spot the shortcut', intro:'In this training set every wolf photo was taken in the snow and every dog photo on grass. Test the bot.', target:.8,
    preset:[[8,7,'A'],[9,8,'A'],[7,9,'A'],[10,6,'A'],[8.5,9,'A'],[1,2,'B'],[2,3,'B'],[0.5,1,'B'],[3,1,'B'],[2,4,'B']],
    q:{ask:'What has the bot really learned?', options:['"Snow means wolf", a shortcut that has nothing to do with the animal','How to recognise wolves perfectly','That dogs have pointy ears','Nothing at all'], answer:0, why:'This is a real problem found in AI research: a model learned to spot snow, not wolves. Biased training data creates shortcuts like this.'},
-   fix:'Now fix it: add wolves without snow and dogs in the snow, then test again.'},
+   fix:'Now fix it: add wolf photos without snow and dog photos in the snow from the list, then test again.'},
   {type:'confident', name:'Sure but wrong', intro:'Test this bot, then find a photo it got wrong while being 100% sure.',
    preset:[[9,6.5,'A'],[8,6,'A'],[10,7,'A'],[3,8,'A'],[5,9,'A'],[2,2,'B'],[3,1,'B'],[4,3,'B'],[1,4,'B'],[6,1,'B']],
    q:{ask:'A council wants to use this bot to decide which animals to remove from a park. What is the most important safeguard?', options:['A person checks every decision before anything happens','Use a bigger chart','Trust it when it is 100% sure','Only use it at night'], answer:0, why:'When decisions affect people or animals, human oversight matters, especially because confident answers can be wrong.'}}
@@ -2756,22 +2891,24 @@ function evalSet(pts, set, k){ return set.map(([x, y, l]) => { const r = knn(pts
 function trainTest(sc){ return sc.test.map(([x, y]) => [x, y, sc.truth(x, y) ? 'A' : 'B']); }
 
 function renderTrain(){
+  if (CARDSETS[S.year]) return renderCards();
   S.tr ||= {};
   const sc = TRAIN[S.year], ms = MISSIONS[S.year];
   const T = (S.tr[S.year] ||= {m:0, st:{}}), mi = Math.min(T.m, ms.length - 1), M = ms[mi];
   const st = (T.st[mi] ||= {pts: M.preset ? M.preset.map(p => p.slice()) : [], tested:false, ans:null, done:false, pick:null, k: M.type === 'overfit' ? 1 : 3, label:'A', fixing:false});
   const editable = M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer);
+  if (sc.easy && editable) { st.tray ||= {}; st.pts = (M.preset || []).map(p => p.slice()).concat(sc.tray.filter((_, i) => st.tray[i]).map(t => t.slice(0, 3))); }
   const test = trainTest(sc), res = st.tested && st.pts.length ? evalSet(st.pts, test, st.k) : null;
   const acc = res ? res.filter(r => r.ok).length / res.length : null;
   const trainAcc = M.type === 'overfit' ? evalSet(st.pts, st.pts, st.k).filter(r => r.ok).length / st.pts.length : null;
   const nA = st.pts.filter(p => p[2] === 'A').length, nB = st.pts.length - nA;
   const kAcc = M.type === 'overfit' ? [1, 3, 5, 7, 9].map(k => evalSet(st.pts, test, k).filter(r => r.ok).length / test.length) : null;
   const best = kAcc ? Math.max(...kAcc) : null;
-  $('#app').innerHTML = `<div class="hero"><div><h1>Train the Bot: ${esc(sc.title)}</h1><p>An AI learns from examples. Here the bot labels something new by looking at the ${M.type === 'overfit' ? '<strong>k</strong>' : '3'} training examples closest to it on the chart. Teach it, test it, then find out how it goes wrong.</p></div>
+  $('#app').innerHTML = `<div class="hero"><div><h1>Train the Bot: ${esc(sc.title)}</h1><p>${sc.easy ? 'Each photo is a dot on the chart: further right means more snow, higher up means pointier ears. To label a new photo, the bot finds the <strong>3 training photos closest to it</strong> and goes with the majority. After testing, click any hollow shape to see which 3 it compared with.' : `An AI learns from examples. Here the bot labels something new by looking at the ${M.type === 'overfit' ? '<strong>k</strong>' : '3'} training examples closest to it on the chart. Teach it, test it, then find out how it goes wrong.`}</p></div>
    <div class="panel"><div class="mtabs">${ms.map((m, j) => `<button data-m="${j}" aria-pressed="${j === mi}">${T.st[j]?.done ? '✓ ' : ''}${j + 1}. ${esc(m.name)}</button>`).join('')}</div></div></div>
    <div class="grid2"><section class="card"><div class="legend" style="margin-top:0"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="${CLR.A}"/></svg> ${esc(sc.A)}</span><span><svg width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/></svg> ${esc(sc.B)}</span>${res ? '<span>Hollow shapes = test items · red cross = wrong</span>' : ''}</div>
     <div class="plotwrap"><svg id="plot" viewBox="0 0 440 440" role="img" aria-label="Chart of training examples. ${editable ? 'Click to add an example.' : ''}">${plotSVG(sc, st, res)}</svg></div>
-    ${editable ? `<div class="row"><span class="muted">Add:</span><button data-lab="A" aria-pressed="${st.label === 'A'}">● ${esc(sc.A)}</button><button data-lab="B" aria-pressed="${st.label === 'B'}">■ ${esc(sc.B)}</button><button id="undo">Undo</button>${M.type === 'teach' ? '<button id="clear">Clear</button>' : ''}</div><p class="muted">Click the chart to add an example. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())}.</p>` : '<p class="muted">This bot\'s training data is fixed for this mission.</p>'}
+    ${editable && sc.easy ? `<p class="muted">Training photos: click to add or remove. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())} chosen.</p><div class="tray">${sc.tray.map((t, i) => `<button data-tray="${i}" aria-pressed="${!!st.tray[i]}"><svg width="14" height="14" aria-hidden="true">${t[2] === 'A' ? `<circle cx="7" cy="7" r="6" fill="${CLR.A}"/>` : `<rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/>`}</svg>${esc(t[3])}</button>`).join('')}</div>` : editable ? `<div class="row"><span class="muted">Add:</span><button data-lab="A" aria-pressed="${st.label === 'A'}">● ${esc(sc.A)}</button><button data-lab="B" aria-pressed="${st.label === 'B'}">■ ${esc(sc.B)}</button><button id="undo">Undo</button>${M.type === 'teach' ? '<button id="clear">Clear</button>' : ''}</div><p class="muted">Click the chart to add an example. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())}.</p>` : `<p class="muted">This bot's training data is fixed for this mission.${res ? ' Click a hollow shape to see what the bot compared it with.' : ''}</p>`}
     ${M.type === 'overfit' ? `<div class="row"><span class="muted">k =</span>${[1, 3, 5, 7, 9].map(k => `<button data-k="${k}" aria-pressed="${st.k === k}">${k}</button>`).join('')}</div>` : ''}
    </section>
    <section class="card fade"><h3>${mi + 1}. ${esc(M.name)}</h3><p>${esc(M.intro)}</p>
@@ -2788,9 +2925,11 @@ function plotSVG(sc, st, res){
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + .5) / n * 10, y = (j + .5) / n * 10, r = knn(st.pts, x, y, st.k);
       g += `<rect x="${P + i * c}" y="${P + W - (j + 1) * c}" width="${c + .5}" height="${c + .5}" fill="${CLR[r.label]}" opacity="${.06 + .1 * r.conf}"/>`; }
   }
-  const ticks = [0, 5, 10].map(v => `<text x="${X(v)}" y="${P + W + 16}" text-anchor="middle" font-size="11" fill="currentColor">${v}</text><text x="${P - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor">${v}</text>`).join('');
+  const ticks = sc.easy ? `<text x="${P}" y="${P + W + 16}" font-size="11" fill="currentColor">← ${esc(sc.xEnds[0])}</text><text x="${P + W}" y="${P + W + 16}" text-anchor="end" font-size="11" fill="currentColor">${esc(sc.xEnds[1])} →</text><text transform="translate(${P - 8} ${P + W}) rotate(-90)" font-size="11" fill="currentColor">← ${esc(sc.yEnds[0])}</text><text transform="translate(${P - 8} ${P}) rotate(-90)" text-anchor="end" font-size="11" fill="currentColor">${esc(sc.yEnds[1])} →</text>` : [0, 5, 10].map(v => `<text x="${X(v)}" y="${P + W + 16}" text-anchor="middle" font-size="11" fill="currentColor">${v}</text><text x="${P - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor">${v}</text>`).join('');
   const shape = (x, y, l, hollow) => l === 'A' ? `<circle cx="${X(x)}" cy="${Y(y)}" r="${hollow ? 7 : 7}" fill="${hollow ? 'none' : CLR.A}" stroke="${hollow ? CLR.A : '#17142a'}" stroke-width="${hollow ? 3 : 1.5}"/>` : `<rect x="${X(x) - 6.5}" y="${Y(y) - 6.5}" width="13" height="13" fill="${hollow ? 'none' : CLR.B}" stroke="${hollow ? CLR.B : '#17142a'}" stroke-width="${hollow ? 3 : 1.5}"/>`;
-  const pts = st.pts.map(p => shape(p[0], p[1], p[2], false)).join('');
+  let lines = '';
+  if (res && st.pick != null && res[st.pick]) { const t = res[st.pick]; lines = st.pts.map(p => [Math.hypot(p[0] - t.x, p[1] - t.y), p]).sort((a, b) => a[0] - b[0]).slice(0, st.k).map(([, p]) => `<line x1="${X(t.x)}" y1="${Y(t.y)}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>`).join(''); }
+  const pts = lines + st.pts.map(p => shape(p[0], p[1], p[2], false)).join('');
   const tests = res ? res.map((r, i) => shape(r.x, r.y, r.label, true) + (r.ok ? '' : `<path d="M${X(r.x) - 9} ${Y(r.y) - 9} l18 18 M${X(r.x) + 9} ${Y(r.y) - 9} l-18 18" stroke="#e8401f" stroke-width="3"/>`) + (st.pick === i ? `<circle cx="${X(r.x)}" cy="${Y(r.y)}" r="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>` : '')).join('') : '';
   return `<rect x="${P}" y="${P}" width="${W}" height="${W}" fill="none" stroke="currentColor" stroke-opacity=".35"/>${g}${ticks}<text x="${P + W / 2}" y="${P + W + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${esc(sc.x)}</text><text transform="translate(14 ${P + W / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${esc(sc.y)}</text>${pts}${tests}<rect id="hit" x="${P}" y="${P}" width="${W}" height="${W}" fill="transparent"/>`;
 }
@@ -2819,16 +2958,18 @@ function wireTrain(sc, M, st, mi, T, res, acc, kAcc, best){
   const el = $('#app'), svg = $('#plot');
   const finish = () => { st.done = true; save(); renderTrain(); };
   svg.addEventListener('click', e => {
-    if (!(M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) || st.done) return;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     const x = (p.x - 40) / 36, y = (400 - p.y) / 36;
     if (x < 0 || x > 10 || y < 0 || y > 10) return;
+    const canAdd = !sc.easy && (M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && !st.done;
+    if (!canAdd) { if (res) { const near = res.map((r, i) => [Math.hypot(r.x - x, r.y - y), i]).sort((a, b) => a[0] - b[0])[0]; if (near && near[0] < .8) { st.pick = near[1]; save(); renderTrain(); } } return; }
     st.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10, st.label]); save(); renderTrain();
   });
   el.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.m != null) { T.m = +t.dataset.m; save(); renderTrain(); return; }
     if (t.dataset.lab) { st.label = t.dataset.lab; save(); renderTrain(); return; }
+    if (t.dataset.tray != null) { st.tray[t.dataset.tray] = !st.tray[t.dataset.tray]; save(); renderTrain(); return; }
     if (t.dataset.k) { st.k = +t.dataset.k; st.tested = true; save(); renderTrain(); return; }
     if (t.dataset.p != null) { st.pick = +t.dataset.p; save(); renderTrain(); return; }
     if (t.dataset.q != null) {

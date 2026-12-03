@@ -13,7 +13,7 @@ Each year group has 20 Real or fake items, 20 coding tasks, 6 Explain it, bot it
 - **Real or fake?** (home page): judge posts, emails, articles, images and data claims.
 - **Code with AI**: prompt the bot, then prove its code works.
 - **Explain it, bot**: the bot explains a short program; pupils mark each claim true or false and can run the code to check.
-- **Train the Bot**: pupils train a simple AI (k nearest neighbours) by placing examples on a chart, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. Scenarios: ripe fruit (Y7), spam (Y8), wolf or dog (Y9), pass or fail (GCSE). Runs entirely in the browser.
+- **Train the Bot**: pupils train a simple AI, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. It steps up by year: picture cards of made-up creatures (Y7) and message cards (Y8), where the bot copies the card that looks most like it; an easy chart with word axes and ready-made photo cards (Y9, wolf or dog); and the full chart with free placement and a k slider (GCSE). Runs entirely in the browser.
 - **Exam practice** (GCSE): timed on-screen questions with the AI switched off.
 
 ## Code with AI stages
