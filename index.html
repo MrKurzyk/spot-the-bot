@@ -97,7 +97,7 @@ td input{width:100%;min-height:40px}
 td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 .scroll{overflow-x:auto}
 .mcq{display:grid;gap:8px;margin:10px 0}
-.mcq button{text-align:left;box-shadow:none;border-color:var(--soft)}
+.mcq button{text-align:left;box-shadow:none;border-color:var(--soft);white-space:pre-line}
 .mcq button[aria-pressed=true]{background:var(--panel);border-color:var(--bot);box-shadow:3px 3px 0 var(--bot)}
 .big{font-size:17.5px;font-weight:700}
 .muted{color:var(--mute);font-size:14px}
@@ -198,7 +198,7 @@ print("Let's start coding!")`,
   flawed:`print("Hello")
 print("Welcome to Computing)
 print("Let's start coding!")`,
-  predict:{inputs:[], ask:'What happens when you run the AI\'s program?', options:['Hello','Welcome to Computing','An error message','Nothing happens']},
+  predict:{inputs:[], ask:'What happens when you run the AI\'s program?', options:["Hello\nWelcome to Computing\nLet's start coding!",'Hello','An error message','Nothing happens']},
   tests:[{inputs:[],contains:['Hello','Welcome to Computing',"Let's start coding!"],label:'prints all three lines'}],
   hint:'Every bit of text needs a speech mark at the start AND the end. Check line 2.'},
  {id:'y7-name', title:'Name badge', kind:'out',
