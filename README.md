@@ -17,6 +17,8 @@ Each year group has 20 Real or fake items and 8 coding tasks. Coding tasks alway
 | Year 9 | first short functions | Ask → Predict → Write your own tests (normal, boundary, invalid) → Test & fix → Reflect |
 | GCSE | searching, sorting, 2D lists | As Year 9, plus timed on-screen exam practice with the AI switched off |
 
+- The prompt matters: each task has one key detail (such as the rule or the password). If the pupil's prompt leaves it out, the bot guesses that part wrongly, the pupil is told their prompt left a gap, and they can improve it and ask again.
+- Pictures in Real or fake? are placeholders for now and are labelled as such.
 - The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
 - "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.
 - Teacher settings: open the page with `#teacher` on the end of the address (flawed-AI mode on/off, shuffled Real or fake order on/off, exam length).

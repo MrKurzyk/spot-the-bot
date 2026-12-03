@@ -113,6 +113,7 @@ td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 .clues li.good label{border-color:var(--bot)}.clues li.miss label{border-color:var(--you)}
 .fig svg{width:100%;height:auto;display:block;border-radius:10px}
 .reveal{max-width:440px;margin-top:10px}
+.ph{position:relative}.phtag{position:absolute;top:8px;left:8px;background:var(--hi);color:var(--band);border:2px solid var(--band);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.01em}
 .timer{font:700 24px ui-monospace,Menlo,monospace;background:var(--hi);color:var(--band);padding:4px 12px;border-radius:10px;border:2px solid var(--band)}
 .pystat{font-size:13px;color:var(--mute)}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
@@ -377,10 +378,10 @@ const EXAM = [
 
 const V = ['Looks genuine','Fake or scam','AI-generated','Real but misleading'];
 const SVG = {
- flood:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a flooded high street with a shark fin in the water"><rect width="400" height="220" fill="#cfe0e8"/><rect x="20" y="40" width="90" height="110" fill="#9fb3bd"/><rect x="130" y="25" width="110" height="125" fill="#8aa1ac"/><rect x="260" y="50" width="120" height="100" fill="#a8bbc4"/><g fill="#e9f1f4"><rect x="35" y="60" width="20" height="24"/><rect x="70" y="60" width="20" height="24"/><rect x="150" y="45" width="22" height="26"/><rect x="195" y="45" width="22" height="26"/><rect x="280" y="70" width="22" height="24"/><rect x="330" y="70" width="22" height="24"/></g><rect y="135" width="400" height="85" fill="#5f7f8c"/><path d="M190 150 l22 -38 l10 40 z" fill="#34474f"/><path d="M0 150 q50 -8 100 0 t100 0 t100 0 t100 0" stroke="#86a3ae" stroke-width="3" fill="none"/><text x="200" y="208" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Illustration standing in for the shared photo</text></svg>`,
- cat:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a cat in a space helmet floating above the Moon"><rect width="400" height="220" fill="#151b33"/><g fill="#fff"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="60" r="1"/><circle cx="330" cy="40" r="1.5"/><circle cx="270" cy="20" r="1"/><circle cx="370" cy="110" r="1"/></g><ellipse cx="200" cy="230" rx="240" ry="60" fill="#8c8f99"/><circle cx="200" cy="105" r="52" fill="#dfe6f0" opacity=".35" stroke="#fff" stroke-width="3"/><circle cx="200" cy="108" r="30" fill="#e39a4c"/><path d="M176 86 l6 -18 l10 14 z M224 86 l-6 -18 l-10 14 z" fill="#e39a4c"/><circle cx="190" cy="105" r="3.5" fill="#222"/><circle cx="210" cy="105" r="3.5" fill="#222"/><path d="M196 116 q4 4 8 0" stroke="#222" stroke-width="2" fill="none"/><text x="200" y="205" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Illustration standing in for the shared image</text></svg>`,
- crowd:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a tightly cropped crowd filling the whole frame"><rect width="400" height="220" fill="#e7d9c4"/>${Array.from({length:60},(_,i)=>`<circle cx="${(i%12)*34+14}" cy="${Math.floor(i/12)*40+30}" r="13" fill="${['#6a4b3b','#2f3a44','#a1665e','#3c5a6a'][i%4]}"/>`).join('')}<text x="200" y="212" text-anchor="middle" font-size="12" fill="#222" font-family="system-ui">Cropped photo as shared</text></svg>`,
- crowdFull:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: the uncropped photo shows a small group in a large empty square"><rect width="400" height="220" fill="#e7d9c4"/><rect x="0" y="0" width="400" height="60" fill="#c9d6dc"/>${Array.from({length:10},(_,i)=>`<circle cx="${(i%5)*16+170}" cy="${Math.floor(i/5)*16+120}" r="6" fill="#3c5a6a"/>`).join('')}<rect x="160" y="104" width="96" height="48" fill="none" stroke="#e8401f" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="212" text-anchor="middle" font-size="12" fill="#222" font-family="system-ui">Original photo: red box shows the crop</text></svg>`
+ flood:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a flooded high street with a shark fin in the water"><rect width="400" height="220" fill="#cfe0e8"/><rect x="20" y="40" width="90" height="110" fill="#9fb3bd"/><rect x="130" y="25" width="110" height="125" fill="#8aa1ac"/><rect x="260" y="50" width="120" height="100" fill="#a8bbc4"/><g fill="#e9f1f4"><rect x="35" y="60" width="20" height="24"/><rect x="70" y="60" width="20" height="24"/><rect x="150" y="45" width="22" height="26"/><rect x="195" y="45" width="22" height="26"/><rect x="280" y="70" width="22" height="24"/><rect x="330" y="70" width="22" height="24"/></g><rect y="135" width="400" height="85" fill="#5f7f8c"/><path d="M190 150 l22 -38 l10 40 z" fill="#34474f"/><path d="M0 150 q50 -8 100 0 t100 0 t100 0 t100 0" stroke="#86a3ae" stroke-width="3" fill="none"/><text x="200" y="208" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Placeholder: real photo to come</text></svg>`,
+ cat:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a cat in a space helmet floating above the Moon"><rect width="400" height="220" fill="#151b33"/><g fill="#fff"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="60" r="1"/><circle cx="330" cy="40" r="1.5"/><circle cx="270" cy="20" r="1"/><circle cx="370" cy="110" r="1"/></g><ellipse cx="200" cy="230" rx="240" ry="60" fill="#8c8f99"/><circle cx="200" cy="105" r="52" fill="#dfe6f0" opacity=".35" stroke="#fff" stroke-width="3"/><circle cx="200" cy="108" r="30" fill="#e39a4c"/><path d="M176 86 l6 -18 l10 14 z M224 86 l-6 -18 l-10 14 z" fill="#e39a4c"/><circle cx="190" cy="105" r="3.5" fill="#222"/><circle cx="210" cy="105" r="3.5" fill="#222"/><path d="M196 116 q4 4 8 0" stroke="#222" stroke-width="2" fill="none"/><text x="200" y="205" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Placeholder: real image to come</text></svg>`,
+ crowd:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a tightly cropped crowd filling the whole frame"><rect width="400" height="220" fill="#e7d9c4"/>${Array.from({length:60},(_,i)=>`<circle cx="${(i%12)*34+14}" cy="${Math.floor(i/12)*40+30}" r="13" fill="${['#6a4b3b','#2f3a44','#a1665e','#3c5a6a'][i%4]}"/>`).join('')}<text x="200" y="212" text-anchor="middle" font-size="12" fill="#222" font-family="system-ui">Placeholder: cropped photo as shared</text></svg>`,
+ crowdFull:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: the uncropped photo shows a small group in a large empty square"><rect width="400" height="220" fill="#e7d9c4"/><rect x="0" y="0" width="400" height="60" fill="#c9d6dc"/>${Array.from({length:10},(_,i)=>`<circle cx="${(i%5)*16+170}" cy="${Math.floor(i/5)*16+120}" r="6" fill="#3c5a6a"/>`).join('')}<rect x="160" y="104" width="96" height="48" fill="none" stroke="#e8401f" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="212" text-anchor="middle" font-size="12" fill="#222" font-family="system-ui">Placeholder: original photo, red box shows the crop</text></svg>`
 };
 const barSVG = (fromZero) => {
   const vals=[['2025',1000],['2026',1020]], base = fromZero?0:990, top=1030;
@@ -768,8 +769,8 @@ TASKS.gcse.push(
 );
 
 Object.assign(SVG, {
- snow:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a snowy street with houses and falling snow"><rect width="400" height="220" fill="#b9c7d6"/><rect x="30" y="70" width="100" height="90" fill="#8a6f5e"/><path d="M24 74 L80 32 L136 74 Z" fill="#f4f7fb"/><rect x="230" y="60" width="130" height="100" fill="#7d8e9e"/><path d="M222 64 L295 20 L368 64 Z" fill="#f4f7fb"/><g fill="#e9eef4"><rect x="50" y="95" width="22" height="22"/><rect x="250" y="85" width="24" height="24"/><rect x="310" y="85" width="24" height="24"/></g><rect y="150" width="400" height="70" fill="#f4f7fb"/><g fill="#fff">${Array.from({length:40},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%150}" r="2.2"/>`).join('')}</g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#17142a" font-family="system-ui">Illustration standing in for the shared photo</text></svg>`,
- bridge:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a road bridge with a broken middle section over a river"><rect width="400" height="220" fill="#cfd9e3"/><rect y="150" width="400" height="70" fill="#5f7f8c"/><rect x="40" y="110" width="20" height="60" fill="#6b6b75"/><rect x="340" y="110" width="20" height="60" fill="#6b6b75"/><path d="M0 100 H170 L180 120 L150 118 Z" fill="#8b8b96"/><path d="M400 100 H230 L222 122 L252 116 Z" fill="#8b8b96"/><rect x="0" y="96" width="168" height="8" fill="#a4a4ae"/><rect x="232" y="96" width="168" height="8" fill="#a4a4ae"/><g fill="#8b8b96"><rect x="185" y="150" width="14" height="8"/><rect x="205" y="156" width="10" height="6"/></g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Illustration standing in for the shared photo</text></svg>`
+ snow:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a snowy street with houses and falling snow"><rect width="400" height="220" fill="#b9c7d6"/><rect x="30" y="70" width="100" height="90" fill="#8a6f5e"/><path d="M24 74 L80 32 L136 74 Z" fill="#f4f7fb"/><rect x="230" y="60" width="130" height="100" fill="#7d8e9e"/><path d="M222 64 L295 20 L368 64 Z" fill="#f4f7fb"/><g fill="#e9eef4"><rect x="50" y="95" width="22" height="22"/><rect x="250" y="85" width="24" height="24"/><rect x="310" y="85" width="24" height="24"/></g><rect y="150" width="400" height="70" fill="#f4f7fb"/><g fill="#fff">${Array.from({length:40},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%150}" r="2.2"/>`).join('')}</g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#17142a" font-family="system-ui">Placeholder: real photo to come</text></svg>`,
+ bridge:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a road bridge with a broken middle section over a river"><rect width="400" height="220" fill="#cfd9e3"/><rect y="150" width="400" height="70" fill="#5f7f8c"/><rect x="40" y="110" width="20" height="60" fill="#6b6b75"/><rect x="340" y="110" width="20" height="60" fill="#6b6b75"/><path d="M0 100 H170 L180 120 L150 118 Z" fill="#8b8b96"/><path d="M400 100 H230 L222 122 L252 116 Z" fill="#8b8b96"/><rect x="0" y="96" width="168" height="8" fill="#a4a4ae"/><rect x="232" y="96" width="168" height="8" fill="#a4a4ae"/><g fill="#8b8b96"><rect x="185" y="150" width="14" height="8"/><rect x="205" y="156" width="10" height="6"/></g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Placeholder: real photo to come</text></svg>`
 });
 const chartSVG = c => {
   const W = 400, n = c.bars.length, gap = 300 / n, bw = Math.min(70, gap * .7), base = c.base ?? 0, top = c.top;
@@ -1003,6 +1004,144 @@ CHECK.gcse.push(
   clues:[['It says the study is not yet peer-reviewed',1],['Independent scientists comment',1],['It links the original preprint',1],['It is about a medical treatment',0,'The topic is not a clue.']]}
 );
 
+/* ---------------- what the bot guesses when a prompt leaves out the key detail ---------------- */
+const VAGUE = {
+ 'y7-hello':{c:1, guess:'it made up its own last message', code:`print("Hello")
+print("Welcome to Computing)
+print("Have a nice day!")`},
+ 'y7-name':{c:2, guess:'it said hello without using the name', code:`name = input("What is your name? ")
+print("Hello there")`},
+ 'y7-add':{c:1, guess:'it just printed the two numbers instead of adding them', code:`a = input("First number: ")
+b = input("Second number: ")
+print(a, b)`},
+ 'y7-hot':{c:1, guess:'it picked 30 as the hot temperature', code:`temp = int(input("What is the temperature? "))
+if temp < 30:
+    print("It's hot!")
+else:
+    print("It's not hot.")`},
+ 'y7-food':{c:1, guess:'it printed its own message', code:`food = input("What is your favourite food? ")
+print("Yum!")`},
+ 'y7-age':{c:1, guess:'it printed your age now, not next year', code:`age = input("How old are you? ")
+print("You are", age)`},
+ 'y7-secret':{c:1, guess:'it chose its own password, password123', code:`password = input("Password: ")
+if password == "password123":
+    print("Access granted")
+else:
+    print("Access denied")`},
+ 'y7-money':{c:1, guess:'it worked out a month (4 weeks), not a year', code:`money = int(input("Pocket money per week: "))
+print(money * 4)`},
+ 'y8-count':{c:1, guess:'it counted down from 10', code:`for i in range(10, 1, -1):
+    print(i)
+print("Blast off!")`},
+ 'y8-repeat':{c:2, guess:'it printed Hi instead of Hello!', code:`times = int(input("How many times? "))
+for i in range(times - 1):
+    print("Hi")`},
+ 'y8-total':{c:1, guess:'it asked for 2 scores', code:`total = 0
+for i in range(2):
+    score = int(input("Enter a score: "))
+    total = score
+print("Total:", total)`},
+ 'y8-table10':{c:2, guess:'it stopped at times 5', code:`n = int(input("Which number? "))
+for i in range(1, 6):
+    print(n * i)`},
+ 'y8-letters':{c:2, guess:'it printed the word as well as a number', code:`word = input("Type a word: ")
+count = 1
+for letter in word:
+    count = count + 1
+print(word, count)`},
+ 'y8-guess':{c:0, guess:'it chose 5 as the secret number', code:`secret = 5
+guess = int(input("Guess: "))
+while guess == secret:
+    print("Try again")
+    guess = int(input("Guess: "))
+print("Correct!")`},
+ 'y8-shop':{c:0, guess:'it made up its own prices', code:`prices = [1, 2, 3]
+total = 0
+for p in prices:
+    total = total + 1
+print("Total:", total)`},
+ 'y8-while':{c:0, guess:'it always starts from 10 instead of asking', code:`n = 10
+while n >= 0:
+    print(n)
+    n = n - 1`},
+ 'y9-double':{c:1, guess:'it multiplied by 3', code:`def double(n):
+    return n * 3`},
+ 'y9-pass':{c:1, guess:'it used 50 as the pass mark', code:`def result(mark):
+    if mark > 50:
+        return "Pass"
+    else:
+        return "Fail"`},
+ 'y9-sum':{c:1, guess:'it only added the first two numbers', code:`def total(nums):
+    result = 0
+    for n in nums[:2]:
+        result = result + n
+        return result`},
+ 'y9-area':{c:1, guess:'it worked out the perimeter, not the area', code:`def area(width, height):
+    return 2 * (width + height)`},
+ 'y9-teen':{c:0, guess:'it used ages 12 to 18', code:`def is_teen(age):
+    return 12 < age < 18`},
+ 'y9-larger':{c:2, guess:'it returns True or False instead of the number', code:`def larger(a, b):
+    return a < b`},
+ 'y9-letter':{c:2, guess:'it returns True or False instead of a count', code:`def count_letter(word, letter):
+    return letter in word`},
+ 'y9-temp':{c:1, guess:'it used a rough rule: double it and add 30', code:`def to_f(c):
+    return c * 2 + 30`},
+ 'g-binary':{c:2, guess:'it returns True or False instead of the index', code:`def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return True
+        elif items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return False`},
+ 'g-bubble':{c:2, guess:'it sorts the list in place and returns nothing', code:`def bubble_sort(items):
+    for i in range(len(items) - 1):
+        for j in range(len(items) - 1 - i):
+            if items[j] < items[j + 1]:
+                items[j], items[j + 1] = items[j + 1], items[j]`},
+ 'g-sales':{c:2, guess:'it returns None when the name is missing', code:`def total_for(sales, name):
+    total = 0
+    for sale in sales:
+        if sale[0] == name:
+            total = sale[1]
+    if total == 0:
+        return None
+    return total`},
+ 'g-insert':{c:0, guess:'it sorts into descending order', code:`def insertion_sort(items):
+    items = items[:]
+    for i in range(1, len(items)):
+        key = items[i]
+        j = i - 1
+        while j > 0 and items[j] < key:
+            items[j + 1] = items[j]
+            j = j - 1
+        items[j + 1] = key
+    return items`},
+ 'g-merge':{c:1, guess:'it just joins the lists without comparing', code:`def merge(a, b):
+    return a + b`},
+ 'g-strength':{c:1, guess:'it only checks the length', code:`def strength(pw):
+    if len(pw) >= 8:
+        return 1
+    return 0`},
+ 'g-grid':{c:2, guess:'it returns True or False instead of a count', code:`def count_in_grid(grid, target):
+    for row in grid:
+        for cell in grid[0]:
+            if cell == target:
+                return True
+    return False`},
+ 'g-top':{c:2, guess:'it returns the top score instead of the name', code:`def top_scorer(names, scores):
+    best = 0
+    for i in range(1, len(scores)):
+        if scores[i] < scores[best]:
+            best = i
+    return scores[best]`}
+};
+for (const y of Object.keys(TASKS)) for (const t of TASKS[y]) if (VAGUE[t.id]) t.vague = VAGUE[t.id];
+
 /* ---------------- helpers & storage ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1179,16 +1318,19 @@ function stPrompt(task, st){
     const pii = piiCheck(t);
     if (pii) { msg.innerHTML = `<p class="note warn">Your prompt seems to include ${esc(pii)}. Never put personal information into an AI tool. Remove it and try again.</p>`; return; }
     const met = task.criteria.filter(c => new RegExp(c.re, 'i').test(t)).length;
-    if (t.length < 15 || met < 2) { msg.innerHTML = `<p class="note warn">A vague prompt gets vague code. Cover at least two of the checklist points.</p>`; return; }
+    if (t.length < 15 || met < 1) { msg.innerHTML = `<p class="note warn">Tell the bot more about what the program should do. Use the checklist to help.</p>`; return; }
+    const key = task.vague ? task.criteria[task.vague.c] : null;
+    st.missed = key && !new RegExp(key.re, 'i').test(t) ? key.label : null;
     $('#ask').disabled = true; msg.innerHTML = `<p class="note">The AI is writing code…</p>`;
     Py.start().catch(() => {});
-    st.ai = await getAI(task);
-    st.code = st.ai; st.guess = ''; st.trace = null; st.order = null; save();
+    st.ai = await getAI(task, !!st.missed);
+    st.code = st.ai; st.guess = ''; st.trace = null; st.spot = null; st.mcOpts = null; st.own = []; save();
     next(task, st);
   };
 }
-async function getAI(task){
+async function getAI(task, missed){
   await new Promise(r => setTimeout(r, reduced ? 100 : 800));
+  if (missed && task.vague) return task.vague.code;
   return S.settings.flawed ? task.flawed : task.correct;
 }
 const aiBlock = st => `<p class="muted">The AI's code (not yet checked)</p><pre class="code">${esc(st.ai)}</pre>`;
@@ -1196,9 +1338,17 @@ const norm = s => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/"/g, "'")
 
 function stPredict(task, st){
   const y = YEARS[S.year], p = task.predict, el = $('#stage');
-  el.innerHTML = `<p class="big">Predict before you run.</p>${aiBlock(st)}<p><strong>${esc(p.ask)}</strong></p>
-   ${y.predict === 'mc' ? `<div class="mcq" id="mc">${p.options.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
+  if (y.predict === 'mc' && st.missed && !st.mcOpts) {
+    el.innerHTML = '<p class="note">Getting ready…</p>';
+    Py.run(st.ai, [{inputs:p.inputs}]).then(([r]) => { const a = r.error ? 'An error message' : (r.got || 'Nothing happens'); st.mcOpts = p.options.includes(a) ? p.options : [...p.options.slice(0, 3), a].sort(); save(); stPredict(task, st); })
+      .catch(() => { st.mcOpts = p.options; stPredict(task, st); });
+    return;
+  }
+  const opts = st.mcOpts || p.options;
+  el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
+   ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
    <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out"></div>`;
+  $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; go(task, st, 'prompt'); };
   if (y.predict === 'mc') $('#mc').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; st.guess = b.dataset.o; save(); [...$('#mc').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
   else $('#guess').oninput = e => { st.guess = e.target.value; save(); };
   $('#chk').onclick = async () => {
@@ -1232,8 +1382,8 @@ function stSpot(task, st){
     <ol class="lines" aria-label="The bot's code, one button per line">${lines.map((l, i) => {
       const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = (sp.found || reveal) && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
       return `<li><button data-l="${i}" class="${cls}" ${sp.found ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
-    <div id="out">${sp.found ? `<p class="note"><strong>Spotted it!</strong> ${bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is'} where the bot went wrong. ${esc(task.hint)}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
-      : reveal ? `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
+    <div id="out">${sp.found ? `<p class="note"><strong>Spotted it!</strong> ${bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is'} where the bot went wrong. ${esc(task.hint)}${st.missed && task.vague ? ` Your prompt also left a gap, so ${esc(task.vague.guess)}.` : ''}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
+      : reveal ? `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}${st.missed && task.vague ? ` Your prompt also left a gap, so ${esc(task.vague.guess)}.` : ''}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
       : sp.tries.length ? `<p class="note warn">That line is fine. Look again: compare each line with what the task asked for.</p>` : ''}</div>`;
     el.querySelector('.lines').onclick = e => {
       const b = e.target.closest('[data-l]'); if (!b || sp.found) return;
@@ -1353,7 +1503,7 @@ function stFix(task, st){
       out.innerHTML = `<p class="${all ? 'note' : 'note warn'}"><strong>${pass} of ${rs.length} tests pass.</strong>${all ? ' Every test passes.' : ''}</p>
        <ul class="res">${rs.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} ${describe(task, task.tests[i])}${r.passed ? '' : `<br><span class="muted">${r.error ? esc(r.error) : 'Got: <code>' + esc(r.got) + '</code>'}</span>`}</li>`).join('')}</ul>
        ${ro.length ? `<p class="muted">Your own tests</p><ul class="res">${ro.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} <code>${esc(own[i].call)}</code> → <code>${esc(own[i].expect)}</code> (${esc(own[i].type)})${r.passed ? '' : ' <span class="muted">got ' + esc(r.error || r.got) + '</span>'}</li>`).join('')}</ul>` : ''}
-       ${!all && st.fails >= 2 ? `<p class="note">Hint: ${esc(task.hint)}</p>` : ''}
+       ${!all && st.fails >= 2 ? `<p class="note">Hint: ${esc(task.hint)}${st.missed && task.vague ? ` Also, because your prompt left a gap, ${esc(task.vague.guess)}: the task brief says what it should do.` : ''}</p>` : ''}
        ${all ? `<div class="row"><button class="pri" id="nx">Next: reflect</button></div>` : ''}`;
       if (all) $('#nx').onclick = () => next(task, st);
     } catch(e) { out.innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
@@ -1362,7 +1512,7 @@ function stFix(task, st){
 
 function summary(task, st){
   const p = provenance(st.code, st.ai).filter(Boolean), me = p.filter(x => x === 'me').length;
-  return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
+  return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, st.missed ? `My prompt didn't cover: ${st.missed}, so the bot guessed.` : 'My prompt covered the key detail.', '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
     `Lines I wrote or changed: ${me} of ${p.length}`, `Test runs: ${st.runs}`, st.caught != null ? `My own tests caught the bug: ${st.caught ? 'yes' : 'no'}` : '',
     '', "What was wrong with the AI's draft:", st.reflect.wrong || '', '', 'How I found it:', st.reflect.how || '', '', 'How much I checked line by line: ' + (st.reflect.checked || '')].filter(x => x !== null).join('\n');
 }
@@ -1439,7 +1589,7 @@ function itemHTML(it){
   if (it.type === 'text') return `<div class="post"><div class="meta">${esc(it.label)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'chart') return `<div class="post"><div class="fig" style="color:var(--ink)">${it.chart ? chartSVG(it.chart) : barSVG(false)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'email') return `<div class="post"><div class="kv"><span class="muted">From</span><span class="mono" style="font-size:14px">${esc(it.from)}</span><span class="muted">Subject</span><strong>${esc(it.subject)}</strong></div><hr style="border:0;border-top:1px solid var(--soft);margin:10px 0"><p>${esc(it.text)}</p></div>`;
-  if (it.type === 'image') return `<div class="post"><div class="fig">${SVG[it.img]}</div><p><strong>${esc(it.caption)}</strong></p><div class="kv">${it.details.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`;
+  if (it.type === 'image') return `<div class="post"><div class="fig ph">${SVG[it.img]}<span class="phtag">Placeholder image</span></div><p><strong>${esc(it.caption)}</strong></p><div class="kv">${it.details.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`;
   return '';
 }
 function renderCheck(){
@@ -1452,7 +1602,7 @@ function renderCheck(){
    <section class="card fade"><h3>What is it most likely to be?</h3><div class="verdicts" id="vd">${V.map((v, k) => `<button data-v="${k}" aria-pressed="${a.v === k}" ${a.done ? 'disabled' : ''}>${v}</button>`).join('')}</div>
    <h3>Which clues would you use?</h3><ul class="clues">${it.clues.map(([t, good, fb], k) => { const on = a.c.includes(k); const cls = a.done ? ((on && good) || (!on && !good) ? 'good' : 'miss') : ''; return `<li class="${cls}"><label><input type="checkbox" data-c="${k}" ${on ? 'checked' : ''} ${a.done ? 'disabled' : ''}><span>${esc(t)}${a.done ? `<span class="fb">${good ? 'Useful clue.' : 'Not a reliable clue.'} ${esc(fb || '')}</span>` : ''}</span></label></li>`; }).join('')}</ul>
    <div class="row">${a.done ? '' : '<button class="pri" id="chk">Check</button>'}${i > 0 ? '<button id="prev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="nxt">Next item</button>' : ''}${a.done ? '<button id="redo">Try again</button>' : ''}</div>
-   <div id="out">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : typeof it.reveal === 'object' ? `<div class="fig reveal" style="color:var(--ink)">${chartSVG(it.reveal)}</div>` : it.reveal ? `<div class="fig reveal">${SVG[it.reveal]}</div>` : ''}` : ''}</div></section></div>`;
+   <div id="out">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : typeof it.reveal === 'object' ? `<div class="fig reveal" style="color:var(--ink)">${chartSVG(it.reveal)}</div>` : it.reveal ? `<div class="fig reveal ph">${SVG[it.reveal]}<span class="phtag">Placeholder image</span></div>` : ''}` : ''}</div></section></div>`;
   const el = $('#app');
   el.onclick = e => {
     const v = e.target.closest('[data-v]'); if (v && !a.done) { a.v = +v.dataset.v; save(); renderCheck(); return; }
