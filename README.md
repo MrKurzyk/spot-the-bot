@@ -6,6 +6,8 @@ It opens on **Real or fake?**, where pupils judge posts, emails, articles, image
 
 Each year group has 21 to 23 Real or fake items (at least 5 of each answer type), 20 coding tasks, 20 Explain it, bot items and 3 Train the Bot missions. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
 
+**Use it at [spotthebot.co.uk](https://spotthebot.co.uk).**
+
 > Prototype. Review with your school's data protection officer before using it with pupils.
 
 ## Sections
@@ -29,11 +31,13 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 - Pictures in Real or fake? are placeholders for now and are labelled as such.
 - The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
 - "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.
-- Settings link: open the page with `#teacher` on the end of the address to build a link with your settings (how often the bot is right, shuffled Real or fake order, exam length, and which year group and section to open in). Share that link with the class: every computer that opens it picks up those settings. You can also add the ending by hand, e.g. `index.html#lab?bot=never&shuffle=0&exam=45&year=y9`.
+- Settings link: open the page with `#teacher` on the end of the address to build a link with your settings (how often the bot is right, shuffled Real or fake order, exam length, and which year group and section to open in). Share that link with the class: every computer that opens it picks up those settings. You can also add the ending by hand, e.g. `https://spotthebot.co.uk/#lab?bot=never&shuffle=0&exam=45&year=y9`. The teacher page is at [spotthebot.co.uk/#teacher](https://spotthebot.co.uk/#teacher).
 
 ## Running it
 
-It is a single file, `index.html`, with no build step and no server code. Put it on any web space the school controls, or open it directly in a browser.
+The live copy is at [spotthebot.co.uk](https://spotthebot.co.uk), served by GitHub Pages from the `main` branch of this repo. The `CNAME` file holds the domain, so keep it.
+
+It is a single file, `index.html`, with no build step and no server code. To host your own copy, put it on any web space the school controls, or open it directly in a browser.
 
 Python runs in the page using [Skulpt](https://skulpt.org/), loaded from `cdn.jsdelivr.net`. That host must be reachable on the school network.
 
