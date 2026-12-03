@@ -1007,7 +1007,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
 S.year ||= 'y7'; S.tasks ||= {}; S.checks ||= {}; S.exam ||= {}; S.cur ||= {}; S.ci ||= {};
 S.settings = Object.assign({flawed:true, examMins:30, shuffle:true}, S.settings || {});
-S.order ||= {};
+S.order ||= {}; for (const k of Object.keys(S.order)) if (k.startsWith('lab-')) delete S.order[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 function ordered(kind, year, n){
   const nat = [...Array(n).keys()];
@@ -1019,7 +1019,7 @@ function ordered(kind, year, n){
   }
   return o;
 }
-const labList = () => ordered('lab', S.year, TASKS[S.year].length).map(i => TASKS[S.year][i]);
+const labList = () => TASKS[S.year];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- Python runner (Skulpt: Python written in JavaScript, runs in this page) ---------------- */
@@ -1144,14 +1144,13 @@ function renderLab(){
   <div class="panel"><div class="legend" style="margin:0"><span><b style="background:var(--bot)"></b>Lines the bot wrote</span><span><b style="background:var(--you)"></b>Lines you wrote or changed</span></div><p class="muted" style="margin:.4em 0 0">The AI's code is not always right. Your job is to prove it works before you keep it.</p><p class="pystat" id="pystat"></p></div></div>
   <div class="grid">
    <aside><h3>Tasks</h3><div class="tasks">${list.map(t => { const s = S.tasks[t.id]; return `<button data-task="${t.id}" aria-pressed="${t.id === task.id}"><span>${esc(t.title)}</span><span class="tick">${s?.done ? '✓ done' : s ? 'started' : ''}</span></button>`; }).join('')}</div>
-   ${S.settings.shuffle ? '<div class="row"><button id="reorder">Shuffle the tasks</button></div>' : ''}<p class="muted" style="margin-top:14px">AI code comes from built-in examples: nothing you type leaves this device.${S.settings.flawed ? ' Flawed AI mode is on.' : ''}</p></aside>
+   <p class="muted" style="margin-top:14px">AI code comes from built-in examples: nothing you type leaves this device.${S.settings.flawed ? ' Flawed AI mode is on.' : ''}</p></aside>
    <section class="card fade" aria-live="polite">
     <h2>${esc(task.title)}</h2>
     <ol class="steps">${stages.map((s, i) => `<li class="${i === si ? 'on' : i < si ? 'done' : ''}">${STAGE_NAMES[s]}</li>`).join('')}</ol>
     <div id="stage"></div>
    </section>
   </div>`;
-  $('#reorder')?.addEventListener('click', () => { delete S.order['lab-' + S.year]; save(); renderLab(); pyStat(); });
   $('.tasks').addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (!b) return; S.cur[S.year] = b.dataset.task; save(); renderLab(); pyStat(); });
   ({prompt:stPrompt, predict:stPredict, parsons:stParsons, trace:stTrace, tests:stTests, fix:stFix, reflect:stReflect})[st.stage](task, st);
   if (st.stage !== 'prompt') Py.start().catch(() => {});
@@ -1480,7 +1479,7 @@ function renderTeacher(){
   $('#app').innerHTML = `<h1>Teacher settings</h1><p>These settings apply to this browser only.</p>
   <div class="grid"><section class="card">
    <h3>Flawed AI mode</h3><div class="row"><label><input type="checkbox" id="fl" ${T.flawed ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> The AI deliberately includes one realistic bug (recommended)</label></div>
-   <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle tasks and Real or fake items into a different order for each pupil</label></div>
+   <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle Real or fake items into a different order for each pupil</label></div>
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
    <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
    <section class="panel"><h3>Year group design</h3><div class="kv">
