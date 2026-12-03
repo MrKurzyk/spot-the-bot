@@ -4,11 +4,19 @@ A school-safe AI pair-programming lab and content authenticity trainer for ages 
 
 It opens on **Real or fake?**, where pupils judge posts, emails, articles, images and data claims and pick the clues they would use to check them. In **Code with AI**, pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, spot the line that's wrong or trace it, test it and fix it.
 
-Each year group has 20 Real or fake items and 8 coding tasks. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
+Each year group has 20 Real or fake items, 20 coding tasks, 6 Explain it, bot items and 3 Train the Bot missions. Coding tasks always appear in a fixed order. Real or fake items are shuffled into each pupil's own order by default, which stays the same on their device; teachers can switch this off.
 
 > Prototype. Review with your school's data protection officer before using it with pupils.
 
-## What's in it
+## Sections
+
+- **Real or fake?** (home page): judge posts, emails, articles, images and data claims.
+- **Code with AI**: prompt the bot, then prove its code works.
+- **Explain it, bot**: the bot explains a short program; pupils mark each claim true or false and can run the code to check.
+- **Train the Bot**: pupils train a simple AI (k nearest neighbours) by placing examples on a chart, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. Scenarios: ripe fruit (Y7), spam (Y8), wolf or dog (Y9), pass or fail (GCSE). Runs entirely in the browser.
+- **Exam practice** (GCSE): timed on-screen questions with the AI switched off.
+
+## Code with AI stages
 
 | Year group | Focus | Stages |
 | --- | --- | --- |

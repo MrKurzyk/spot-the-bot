@@ -113,6 +113,25 @@ td.ok input{border-color:var(--bot)}td.bad input{border-color:var(--you)}
 .clues li.good label{border-color:var(--bot)}.clues li.miss label{border-color:var(--you)}
 .fig svg{width:100%;height:auto;display:block;border-radius:10px}
 .reveal{max-width:440px;margin-top:10px}
+.botsays{display:flex;align-items:center;gap:10px;font-weight:700;margin:6px 0 4px}
+.botface{width:34px;height:34px;flex:none}
+.claims{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px;counter-reset:cl}
+.claims li{border:2px solid var(--soft);border-radius:12px;padding:10px 12px;background:var(--panel);position:relative}
+.claims li p{margin:0 0 8px;font-size:16.5px}
+.claims li.good{border-color:var(--bot)}.claims li.miss{border-color:var(--you)}
+.claims .fb{margin:8px 0 0;font-size:14.5px;color:var(--ink)}
+.tf{display:flex;gap:8px}.tf button{min-height:40px;box-shadow:none;border-color:var(--soft)}
+.tf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tf button:disabled{opacity:.75}.tf button[aria-pressed=true]:disabled{opacity:1}
+.mtabs{display:flex;flex-wrap:wrap;gap:6px}
+.mtabs button{box-shadow:none;border-color:var(--soft);min-height:40px}
+.mtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plotwrap{max-width:460px;color:var(--ink)}.plotwrap svg{width:100%;height:auto;display:block;cursor:crosshair;font-family:"DM Sans",system-ui,sans-serif}
+.tlist{display:grid;gap:6px;margin:8px 0;max-height:360px;overflow:auto}
+.trow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;text-align:left;box-shadow:none;border-color:var(--soft);font-weight:400;font-size:14.5px;min-height:40px}
+.trow[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+@media(max-width:600px){.trow{grid-template-columns:1fr 1fr}}
+
 .ph{position:relative}.phtag{position:absolute;top:8px;left:8px;background:var(--hi);color:var(--band);border:2px solid var(--band);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.01em}
 .timer{font:700 24px ui-monospace,Menlo,monospace;background:var(--hi);color:var(--band);padding:4px 12px;border-radius:10px;border:2px solid var(--band)}
 .pystat{font-size:13px;color:var(--mute)}
@@ -1004,6 +1023,903 @@ CHECK.gcse.push(
   clues:[['It says the study is not yet peer-reviewed',1],['Independent scientists comment',1],['It links the original preprint',1],['It is about a medical treatment',0,'The topic is not a clue.']]}
 );
 
+/* ---------------- Code with AI: tasks 9 to 20 per year ---------------- */
+TASKS.y7.push(
+ {id:'y7-shout', title:'Shout it', kind:'out',
+  brief:'Ask the AI for a program that asks for a word and prints it in CAPITAL letters.',
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Says capital letters','capital|upper|caps|shout'),C('Says to print it','print|show')],
+  correct:`word = input("Type a word: ")
+print(word.upper())`,
+  flawed:`word = input("Type a word: ")
+print(word.lower())`,
+  vague:{c:1, guess:'it printed the word back unchanged', code:`word = input("Type a word: ")
+print(word)`},
+  predict:{inputs:['Hello'], ask:'You type Hello. What does the AI\'s program print?', options:['HELLO','hello','Hello','An error message']},
+  tests:[{inputs:['Hello'],exact:'HELLO',label:'Hello → HELLO'},{inputs:['cat'],exact:'CAT',label:'cat → CAT'}],
+  hint:'upper() makes capitals. What does lower() do?'},
+ {id:'y7-square', title:'Area of a square', kind:'out',
+  brief:'Ask the AI for a program that asks for the side length of a square and prints its area (side × side).',
+  criteria:[C('Says to ask for the side','input|ask|side|length'),C('Says how to work out the area','area|times|multipl|\\*|×'),C('Says to print it','print|show')],
+  correct:`side = int(input("Side length: "))
+print(side * side)`,
+  flawed:`side = int(input("Side length: "))
+print(side * 4)`,
+  vague:{c:1, guess:'it added the side to itself', code:`side = int(input("Side length: "))
+print(side + side)`},
+  predict:{inputs:['3'], ask:'You type 3. What does the AI\'s program print?', options:['9','12','6','An error message']},
+  tests:[{inputs:['3'],exact:'9',label:'3 → 9'},{inputs:['5'],exact:'25',label:'5 → 25'}],
+  hint:'side × 4 is the perimeter, the distance round the edge. Area is side × side.'},
+ {id:'y7-morning', title:'Good morning', kind:'out',
+  brief:'Ask the AI for a program that asks for the hour (0 to 23). If it is less than 12, print Good morning, otherwise print Good afternoon.',
+  criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before'),C('Says both messages','morning|afternoon')],
+  correct:`hour = int(input("What hour is it? "))
+if hour < 12:
+    print("Good morning")
+else:
+    print("Good afternoon")`,
+  flawed:`hour = int(input("What hour is it? "))
+if hour > 12:
+    print("Good morning")
+else:
+    print("Good afternoon")`,
+  vague:{c:1, guess:'it used 10 o\'clock as the cut-off', code:`hour = int(input("What hour is it? "))
+if hour > 10:
+    print("Good morning")
+else:
+    print("Good afternoon")`},
+  predict:{inputs:['9'], ask:'You type 9. What does the AI\'s program print?', options:['Good morning','Good afternoon','9','An error message']},
+  tests:[{inputs:['9'],contains:['Good morning'],label:'9 → morning'},{inputs:['15'],contains:['Good afternoon'],label:'15 → afternoon'},{inputs:['12'],contains:['Good afternoon'],label:'12 → afternoon'}],
+  hint:'Which hours are morning? Is the sign the right way round?'},
+ {id:'y7-cost', title:'Total cost', kind:'out',
+  brief:'Ask the AI for a program that asks for the price of one item and how many you want, then prints the total cost.',
+  criteria:[C('Says to ask for price and how many','price|how many|quantity|number of'),C('Says to multiply','multipl|times|\\*|×|total'),C('Says to print it','print|show')],
+  correct:`price = int(input("Price of one item: "))
+quantity = int(input("How many? "))
+print(price * quantity)`,
+  flawed:`price = int(input("Price of one item: "))
+quantity = int(input("How many? "))
+print(price + quantity)`,
+  vague:{c:1, guess:'it just printed the price of one item', code:`price = int(input("Price of one item: "))
+quantity = int(input("How many? "))
+print(price)`},
+  predict:{inputs:['4','3'], ask:'You type 4, then 3. What does the AI\'s program print?', options:['12','7','43','An error message']},
+  tests:[{inputs:['4','3'],exact:'12',label:'4 and 3 → 12'},{inputs:['2','5'],exact:'10',label:'2 and 5 → 10'}],
+  hint:'4 items at £3 each is not 4 + 3. Which operator do you need?'},
+ {id:'y7-film', title:'Film rating', kind:'out',
+  brief:'Ask the AI for a program that asks your age. If you are 15 or older print You can watch it, otherwise print Too young.',
+  criteria:[C('Says to ask for an age','input|ask|age|old'),C('Gives the rule (15 or older)','15|fifteen'),C('Says both messages','watch|young')],
+  correct:`age = int(input("How old are you? "))
+if age >= 15:
+    print("You can watch it")
+else:
+    print("Too young")`,
+  flawed:`age = int(input("How old are you? "))
+if age > 15:
+    print("You can watch it")
+else:
+    print("Too young")`,
+  vague:{c:1, guess:'it used 18 as the age limit', code:`age = int(input("How old are you? "))
+if age > 18:
+    print("You can watch it")
+else:
+    print("Too young")`},
+  predict:{inputs:['15'], ask:'You type 15. What does the AI\'s program print?', options:['You can watch it','Too young','15','An error message']},
+  tests:[{inputs:['15'],contains:['You can watch it'],label:'15 → can watch (boundary)'},{inputs:['20'],contains:['You can watch it'],label:'20 → can watch'},{inputs:['11'],contains:['Too young'],label:'11 → too young'}],
+  hint:'"15 or older" includes 15. Does > include 15?'},
+ {id:'y7-initial', title:'First letter', kind:'out',
+  brief:'Ask the AI for a program that asks for your name and prints just the first letter of it.',
+  criteria:[C('Says to ask for a name','input|ask|name'),C('Says first letter','first|letter|initial|\\[0\\]'),C('Says to print it','print|show')],
+  correct:`name = input("What is your name? ")
+print(name[0])`,
+  flawed:`name = input("What is your name? ")
+print(name[1])`,
+  vague:{c:1, guess:'it printed the whole name', code:`name = input("What is your name? ")
+print(name)`},
+  predict:{inputs:['Sam'], ask:'You type Sam. What does the AI\'s program print?', options:['S','a','Sam','An error message']},
+  tests:[{inputs:['Sam'],exact:'S',label:'Sam → S'},{inputs:['Priya'],exact:'P',label:'Priya → P'}],
+  hint:'Python starts counting positions at 0, not 1.'},
+ {id:'y7-minutes', title:'Hours to minutes', kind:'out',
+  brief:'Ask the AI for a program that asks for a number of hours and prints how many minutes that is.',
+  criteria:[C('Says to ask for hours','input|ask|hour'),C('Says 60 minutes in an hour','60|sixty'),C('Says to print it','print|show')],
+  correct:`hours = int(input("How many hours? "))
+print(hours * 60)`,
+  flawed:`hours = int(input("How many hours? "))
+print(hours * 100)`,
+  vague:{c:1, guess:'it worked out seconds instead of minutes', code:`hours = int(input("How many hours? "))
+print(hours * 3600)`},
+  predict:{inputs:['2'], ask:'You type 2. What does the AI\'s program print?', options:['120','200','7200','An error message']},
+  tests:[{inputs:['2'],exact:'120',label:'2 → 120'},{inputs:['3'],exact:'180',label:'3 → 180'}],
+  hint:'How many minutes are in one hour?'},
+ {id:'y7-even', title:'Odd or even', kind:'out',
+  brief:'Ask the AI for a program that asks for a number and prints Even if it divides by 2 exactly, otherwise Odd. (Hint: % gives the remainder.)',
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divide|2|two'),C('Says both messages','even|odd')],
+  correct:`number = int(input("Type a number: "))
+if number % 2 == 0:
+    print("Even")
+else:
+    print("Odd")`,
+  flawed:`number = int(input("Type a number: "))
+if number % 2 == 1:
+    print("Even")
+else:
+    print("Odd")`,
+  vague:{c:1, guess:'it checked if the number was bigger than 2', code:`number = int(input("Type a number: "))
+if number > 2:
+    print("Even")
+else:
+    print("Odd")`},
+  predict:{inputs:['4'], ask:'You type 4. What does the AI\'s program print?', options:['Even','Odd','0','An error message']},
+  tests:[{inputs:['4'],exact:'Even',label:'4 → Even'},{inputs:['7'],exact:'Odd',label:'7 → Odd'}],
+  hint:'An even number has a remainder of 0 when you divide by 2. What does the code check for?'},
+ {id:'y7-bigger', title:'Bigger number', kind:'out',
+  brief:'Ask the AI for a program that asks for two numbers and prints the bigger one.',
+  criteria:[C('Says to ask for two numbers','two|2|numbers'),C('Says to compare them','bigger|larger|greater|compare|>'),C('Says to print the bigger one','print|show')],
+  correct:`a = int(input("First number: "))
+b = int(input("Second number: "))
+if a > b:
+    print(a)
+else:
+    print(b)`,
+  flawed:`a = int(input("First number: "))
+b = int(input("Second number: "))
+if a < b:
+    print(a)
+else:
+    print(b)`,
+  vague:{c:1, guess:'it just printed the first number', code:`a = int(input("First number: "))
+b = int(input("Second number: "))
+print(a)`},
+  predict:{inputs:['3','8'], ask:'You type 3, then 8. What does the AI\'s program print?', options:['8','3','11','An error message']},
+  tests:[{inputs:['3','8'],exact:'8',label:'3 and 8 → 8'},{inputs:['9','2'],exact:'9',label:'9 and 2 → 9'}],
+  hint:'When a is smaller than b, which number does the code print?'},
+ {id:'y7-change', title:'Change from £10', kind:'out',
+  brief:'Ask the AI for a program that asks how much something costs (in whole pounds) and prints the change from a £10 note.',
+  criteria:[C('Says to ask for the cost','input|ask|cost|price'),C('Says the note is £10','10|ten'),C('Says to work out the change','change|take away|subtract|minus|-')],
+  correct:`cost = int(input("How much does it cost? "))
+print(10 - cost)`,
+  flawed:`cost = int(input("How much does it cost? "))
+print(cost - 10)`,
+  vague:{c:1, guess:'it used a £20 note', code:`cost = int(input("How much does it cost? "))
+print(20 - cost)`},
+  predict:{inputs:['3'], ask:'You type 3. What does the AI\'s program print?', options:['7','-7','13','An error message']},
+  tests:[{inputs:['3'],exact:'7',label:'3 → 7'},{inputs:['10'],exact:'0',label:'10 → 0'}],
+  hint:'Change is the note take away the cost. Which way round is the subtraction?'},
+ {id:'y7-quiz', title:'Quiz question', kind:'out',
+  brief:'Ask the AI for a program that asks "What is 2 + 2?" and prints Correct! if the answer is 4, otherwise Wrong.',
+  criteria:[C('Gives the question','2 \\+ 2|2\\+2|two plus two|question'),C('Says the right answer (4)','4|four'),C('Says both messages','correct|wrong')],
+  correct:`answer = input("What is 2 + 2? ")
+if answer == "4":
+    print("Correct!")
+else:
+    print("Wrong")`,
+  flawed:`answer = input("What is 2 + 2? ")
+if answer == 4:
+    print("Correct!")
+else:
+    print("Wrong")`,
+  vague:{c:1, guess:'it decided the answer was 5', code:`answer = input("What is 2 + 2? ")
+if answer == "5":
+    print("Correct!")
+else:
+    print("Wrong")`},
+  predict:{inputs:['4'], ask:'You type 4. What does the AI\'s program print?', options:['Correct!','Wrong','4','An error message']},
+  tests:[{inputs:['4'],exact:'Correct!',label:'4 → Correct!'},{inputs:['5'],exact:'Wrong',label:'5 → Wrong'}],
+  hint:'input() gives text, like "4". Is the text "4" the same as the number 4?'},
+ {id:'y7-speed', title:'Speed', kind:'out',
+  brief:'Ask the AI for a program that asks for a distance in metres and a time in seconds, then prints the speed (distance ÷ time).',
+  criteria:[C('Says to ask for distance and time','distance|time|input'),C('Gives the formula (distance ÷ time)','divide|÷|/|per'),C('Says to print it','print|show|speed')],
+  correct:`distance = int(input("Distance in metres: "))
+time = int(input("Time in seconds: "))
+print(distance / time)`,
+  flawed:`distance = int(input("Distance in metres: "))
+time = int(input("Time in seconds: "))
+print(time / distance)`,
+  vague:{c:1, guess:'it multiplied instead of dividing', code:`distance = int(input("Distance in metres: "))
+time = int(input("Time in seconds: "))
+print(distance * time)`},
+  predict:{inputs:['100','20'], ask:'You type 100, then 20. What does the AI\'s program print?', options:['5.0','0.2','2000','An error message']},
+  tests:[{inputs:['100','20'],exact:'5.0',label:'100 m in 20 s → 5.0'},{inputs:['60','10'],exact:'6.0',label:'60 m in 10 s → 6.0'}],
+  hint:'Speed is distance divided by time. Which number is on top?'}
+);
+TASKS.y8.push(
+ {id:'y8-evens', title:'Even numbers', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that uses a loop to print the even numbers from 2 to 10.',
+  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says the range (2 to 10)','2|10|ten'),C('Says even numbers','even|step|2s|twos')],
+  correct:`for n in range(2, 11, 2):
+    print(n)`,
+  flawed:`for n in range(2, 10, 2):
+    print(n)`,
+  vague:{c:1, guess:'it went up to 20', code:`for n in range(2, 20, 2):
+    print(n)`},
+  predict:{inputs:[], line:-1, ask:'What is the LAST number the AI\'s program prints?'},
+  trace:{inputs:[], vars:['n']},
+  tests:[{inputs:[],exact:'2\n4\n6\n8\n10',label:'prints 2, 4, 6, 8, 10'}],
+  hint:'range stops BEFORE its second number. Which stop value includes 10?'},
+ {id:'y8-sumto', title:'Add up to a number', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that asks for a number n and adds up all the whole numbers from 1 to n, then prints the total.',
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says from 1 to n (including n)','1 to|one to|up to|includ'),C('Says to add them up','add|total|sum')],
+  correct:`n = int(input("Up to: "))
+total = 0
+for i in range(1, n + 1):
+    total = total + i
+print(total)`,
+  flawed:`n = int(input("Up to: "))
+total = 0
+for i in range(1, n):
+    total = total + i
+print(total)`,
+  vague:{c:1, guess:'it started from 0 and stopped early', code:`n = int(input("Up to: "))
+total = 0
+for i in range(n - 1):
+    total = total + i
+print(total)`},
+  predict:{inputs:['4'], ask:'You type 4. What does the AI\'s program print?'},
+  trace:{inputs:['4'], vars:['i','total']},
+  tests:[{inputs:['4'],exact:'10',label:'4 → 1+2+3+4 = 10'},{inputs:['1'],exact:'1',label:'1 → 1'}],
+  hint:'Your trace shows the last number added. Did it include n?'},
+ {id:'y8-biggest', title:'Biggest in a list', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that has a list of scores [4, 9, 2, 7] and uses a loop to find and print the biggest one.',
+  criteria:[C('Mentions the list','list|scores|\\['),C('Says to find the biggest','biggest|largest|highest|max'),C('Says to use a loop','loop|for|each')],
+  correct:`scores = [4, 9, 2, 7]
+biggest = scores[0]
+for s in scores:
+    if s > biggest:
+        biggest = s
+print(biggest)`,
+  flawed:`scores = [4, 9, 2, 7]
+biggest = scores[0]
+for s in scores:
+    if s < biggest:
+        biggest = s
+print(biggest)`,
+  vague:{c:1, guess:'it printed the last score instead', code:`scores = [4, 9, 2, 7]
+biggest = scores[0]
+for s in scores:
+    biggest = s
+print(biggest)`},
+  predict:{inputs:[], ask:'What does the AI\'s program print?'},
+  trace:{inputs:[], vars:['s','biggest']},
+  tests:[{inputs:[],exact:'9',label:'prints 9'}],
+  hint:'Your trace shows when biggest changes. Should it change when s is smaller, or bigger?'},
+ {id:'y8-average3', title:'Average of three', kind:'out',
+  brief:'Ask the AI for a program that uses a loop to ask for 3 numbers, then prints their average (total ÷ 3).',
+  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says 3 numbers','3|three'),C('Says average (÷ 3)','average|mean|divide|÷|/')],
+  correct:`total = 0
+for i in range(3):
+    total = total + int(input("Number: "))
+print(total / 3)`,
+  flawed:`total = 0
+for i in range(3):
+    total = total + int(input("Number: "))
+print(total / 2)`,
+  vague:{c:2, guess:'it printed the total, not the average', code:`total = 0
+for i in range(3):
+    total = total + int(input("Number: "))
+print(total)`},
+  predict:{inputs:['3','6','9'], ask:'You type 3, 6 and 9. What does the AI\'s program print?'},
+  tests:[{inputs:['3','6','9'],exact:'6.0',label:'3, 6, 9 → 6.0'},{inputs:['1','1','1'],exact:'1.0',label:'1, 1, 1 → 1.0'}],
+  hint:'How many numbers are there? That is what you divide by.'},
+ {id:'y8-backwards', title:'Word backwards', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that asks for a word and uses a loop to build it backwards, then prints it.',
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Says backwards / reverse','backward|reverse'),C('Says to use a loop','loop|for|each')],
+  correct:`word = input("Type a word: ")
+backwards = ""
+for letter in word:
+    backwards = letter + backwards
+print(backwards)`,
+  flawed:`word = input("Type a word: ")
+backwards = ""
+for letter in word:
+    backwards = backwards + letter
+print(backwards)`,
+  vague:{c:1, guess:'it printed the word in capitals', code:`word = input("Type a word: ")
+backwards = ""
+for letter in word:
+    backwards = backwards + letter.upper()
+print(backwards)`},
+  predict:{inputs:['cat'], ask:'You type cat. What does the AI\'s program print?'},
+  trace:{inputs:['cat'], vars:['letter','backwards']},
+  tests:[{inputs:['cat'],exact:'tac',label:'cat → tac'},{inputs:['abc'],exact:'cba',label:'abc → cba'}],
+  hint:'Your trace shows where each new letter goes. Should it go on the front or the end?'},
+ {id:'y8-vowels', title:'Count the vowels', kind:'out',
+  brief:'Ask the AI for a program that asks for a word and uses a loop to count the vowels (a, e, i, o, u), then prints the count.',
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Lists the vowels','vowel|aeiou|a, e'),C('Says to count','count|how many')],
+  correct:`word = input("Type a word: ")
+count = 0
+for letter in word:
+    if letter in "aeiou":
+        count = count + 1
+print(count)`,
+  flawed:`word = input("Type a word: ")
+count = 0
+for letter in word:
+    if letter in "aeio":
+        count = count + 1
+print(count)`,
+  vague:{c:1, guess:'it counted every letter', code:`word = input("Type a word: ")
+count = 0
+for letter in word:
+    count = count + 1
+print(count)`},
+  predict:{inputs:['sun'], ask:'You type sun. What does the AI\'s program print?'},
+  tests:[{inputs:['banana'],exact:'3',label:'banana → 3'},{inputs:['sun'],exact:'1',label:'sun → 1'},{inputs:['rhythm'],exact:'0',label:'rhythm → 0'}],
+  hint:'banana works, but sun does not. Which vowel is missing from the list?'},
+ {id:'y8-triangle', title:'Star triangle', kind:'out',
+  brief:'Ask the AI for a program that asks for a number n and prints a triangle of stars: 1 star, then 2, up to n.',
+  criteria:[C('Says to ask for a number','input|ask|number|how many'),C('Says to use a loop','loop|for|range|repeat'),C('Describes the triangle (1 up to n)','triangle|1 star|one star|up to|grow')],
+  correct:`n = int(input("How many rows? "))
+for i in range(1, n + 1):
+    print("*" * i)`,
+  flawed:`n = int(input("How many rows? "))
+for i in range(n):
+    print("*" * i)`,
+  vague:{c:2, guess:'it printed the same number of stars on every row', code:`n = int(input("How many rows? "))
+for i in range(n):
+    print("*" * n)`},
+  predict:{inputs:['3'], line:-1, ask:'You type 3. What is the LAST line the AI\'s program prints?'},
+  tests:[{inputs:['3'],exact:'*\n**\n***',label:'3 → *, **, ***'},{inputs:['1'],exact:'*',label:'1 → *'}],
+  hint:'range(n) starts at 0. What does "*" * 0 print?'},
+ {id:'y8-list', title:'Shopping list', kind:'out',
+  brief:'Ask the AI for a program that uses a loop to ask for 3 items, adds each one to a list, then prints the list.',
+  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says to add to a list','list|append|add'),C('Says 3 items','3|three')],
+  correct:`items = []
+for i in range(3):
+    items.append(input("Item: "))
+print(items)`,
+  flawed:`items = []
+for i in range(3):
+    items = [input("Item: ")]
+print(items)`,
+  vague:{c:1, guess:'it printed each item instead of keeping a list', code:`for i in range(3):
+    item = input("Item: ")
+print(item)`},
+  predict:{inputs:['milk','eggs','jam'], ask:'You type milk, eggs and jam. What does the AI\'s program print?'},
+  tests:[{inputs:['milk','eggs','jam'],exact:"['milk', 'eggs', 'jam']",label:"→ ['milk', 'eggs', 'jam']"},{inputs:['a','b','c'],exact:"['a', 'b', 'c']",label:"→ ['a', 'b', 'c']"}],
+  hint:'append adds to the end of a list. What does items = [...] do each time round the loop?'},
+ {id:'y8-untilzero', title:'Add until zero', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that keeps asking for numbers and adds them up until you type 0, then prints the total.',
+  criteria:[C('Says to keep asking (while loop)','while|keep|until|repeat'),C('Says 0 stops it','0|zero|stop'),C('Says to add them up','add|total|sum')],
+  correct:`total = 0
+n = int(input("Number (0 to stop): "))
+while n != 0:
+    total = total + n
+    n = int(input("Number (0 to stop): "))
+print(total)`,
+  flawed:`total = 0
+n = int(input("Number (0 to stop): "))
+while n != 0:
+    total = total + 1
+    n = int(input("Number (0 to stop): "))
+print(total)`,
+  vague:{c:1, guess:'it stops after 2 numbers instead', code:`total = 0
+for i in range(2):
+    n = int(input("Number (0 to stop): "))
+    total = total + 1
+print(total)`},
+  predict:{inputs:['5','3','0'], ask:'You type 5, 3 and then 0. What does the AI\'s program print?'},
+  trace:{inputs:['5','3','0'], vars:['n','total']},
+  tests:[{inputs:['5','3','0'],exact:'8',label:'5, 3, 0 → 8'},{inputs:['0'],exact:'0',label:'0 → 0'},{inputs:['10','0'],exact:'10',label:'10, 0 → 10'}],
+  hint:'Your trace shows what gets added each time. Should it be 1, or n?'},
+ {id:'y8-warm', title:'Warm days', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program with a list of temperatures [12, 15, 18, 9, 21] that counts how many are MORE than 15 and prints the count.',
+  criteria:[C('Mentions the list','list|temperatures|\\['),C('Gives the rule (more than 15)','15|fifteen'),C('Says to count','count|how many')],
+  correct:`temps = [12, 15, 18, 9, 21]
+count = 0
+for t in temps:
+    if t > 15:
+        count = count + 1
+print(count)`,
+  flawed:`temps = [12, 15, 18, 9, 21]
+count = 0
+for t in temps:
+    if t >= 15:
+        count = count + 1
+print(count)`,
+  vague:{c:1, guess:'it counted days more than 10', code:`temps = [12, 15, 18, 9, 21]
+count = 0
+for t in temps:
+    if t >= 10:
+        count = count + 1
+print(count)`},
+  predict:{inputs:[], ask:'What does the AI\'s program print?'},
+  trace:{inputs:[], vars:['t','count']},
+  tests:[{inputs:[],exact:'2',label:'prints 2'}],
+  hint:'Is 15 MORE than 15? Check the sign.'},
+ {id:'y8-fizz', title:'Fizz', kind:'out',
+  brief:'Ask the AI for a program that loops from 1 to 15, printing Fizz for multiples of 3 and the number otherwise.',
+  criteria:[C('Says 1 to 15','1|15|fifteen'),C('Says multiples of 3','3|three|multiple|%'),C('Says to print Fizz','fizz')],
+  correct:`for i in range(1, 16):
+    if i % 3 == 0:
+        print("Fizz")
+    else:
+        print(i)`,
+  flawed:`for i in range(1, 16):
+    if i % 3 == 1:
+        print("Fizz")
+    else:
+        print(i)`,
+  vague:{c:1, guess:'it used multiples of 5', code:`for i in range(1, 16):
+    if i % 5 == 1:
+        print("Fizz")
+    else:
+        print(i)`},
+  predict:{inputs:[], line:0, ask:'What is the FIRST line the AI\'s program prints?'},
+  tests:[{inputs:[],exact:'1\n2\nFizz\n4\n5\nFizz\n7\n8\nFizz\n10\n11\nFizz\n13\n14\nFizz',label:'1, 2, Fizz, 4 … Fizz'}],
+  hint:'A multiple of 3 has remainder 0 when divided by 3. What remainder does the code check for?'},
+ {id:'y8-doubling', title:'Keep doubling', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that starts at 1 and keeps doubling while the number is less than 100, then prints the final number.',
+  criteria:[C('Says to start at 1','1|one|start'),C('Says the limit (100)','100|hundred'),C('Says to double','double|times 2|\\* 2|×')],
+  correct:`n = 1
+while n < 100:
+    n = n * 2
+print(n)`,
+  flawed:`n = 1
+while n < 10:
+    n = n * 2
+print(n)`,
+  vague:{c:1, guess:'it stopped at 1000 instead', code:`n = 1
+while n < 1000:
+    n = n * 2
+print(n)`},
+  predict:{inputs:[], ask:'What does the AI\'s program print?'},
+  trace:{inputs:[], vars:['n']},
+  tests:[{inputs:[],exact:'128',label:'prints 128'}],
+  hint:'Check the number in the while line against the task.'}
+);
+TASKS.y9.push(
+ {id:'y9-square', title:'Square a number', kind:'fn', fn:'square',
+  brief:'Ask the AI for a function square(n) that returns n multiplied by itself.',
+  criteria:[C('Names the function','square|function'),C('Says n times n','itself|n \\* n|times|squared'),C('Says it returns the answer','return')],
+  correct:`def square(n):
+    return n * n`,
+  flawed:`def square(n):
+    return n * 2`,
+  vague:{c:1, guess:'it added n to itself', code:`def square(n):
+    return n + n`},
+  predict:{call:'square(2)', ask:"What does square(2) return with the AI's code?"},
+  tests:[{call:'square(2)',expect:'4'},{call:'square(3)',expect:'9'},{call:'square(0)',expect:'0'},{call:'square(-4)',expect:'16'}],
+  hint:'square(2) is right by luck, because 2 × 2 = 2 + 2. Try 3.'},
+ {id:'y9-biggest3', title:'Biggest of three', kind:'fn', fn:'biggest',
+  brief:'Ask the AI for a function biggest(a, b, c) that returns the largest of three numbers, without using max().',
+  criteria:[C('Names the inputs','biggest|a, b|three'),C('Says to compare them','compar|largest|biggest|>'),C('Says no max()','max|without|own')],
+  correct:`def biggest(a, b, c):
+    if a >= b and a >= c:
+        return a
+    elif b >= c:
+        return b
+    else:
+        return c`,
+  flawed:`def biggest(a, b, c):
+    if a >= b and a >= c:
+        return a
+    elif b >= a:
+        return b
+    else:
+        return c`,
+  vague:{c:1, guess:'it only compared a and b', code:`def biggest(a, b, c):
+    if a >= b:
+        return a
+    else:
+        return b`},
+  predict:{call:'biggest(5, 1, 3)', ask:"What does biggest(5, 1, 3) return with the AI's code?"},
+  tests:[{call:'biggest(5, 1, 3)',expect:'5'},{call:'biggest(1, 5, 3)',expect:'5'},{call:'biggest(1, 3, 5)',expect:'5'},{call:'biggest(2, 2, 2)',expect:'2'}],
+  hint:'Try the biggest number in last place. In the elif, which number should b be compared with?'},
+ {id:'y9-vowel', title:'Is it a vowel?', kind:'fn', fn:'is_vowel',
+  brief:'Ask the AI for a function is_vowel(ch) that returns True if a single letter is a vowel, capitals included.',
+  criteria:[C('Names the function','is_vowel|vowel|function'),C('Mentions capitals','capital|upper|case|lower'),C('Says it returns True/False','true|false|return')],
+  correct:`def is_vowel(ch):
+    return ch.lower() in "aeiou"`,
+  flawed:`def is_vowel(ch):
+    return ch in "aeiou"`,
+  vague:{c:1, guess:'it only checks the letter a', code:`def is_vowel(ch):
+    return ch == "a"`},
+  predict:{call:"is_vowel('a')", ask:"What does is_vowel('a') return with the AI's code?"},
+  tests:[{call:"is_vowel('a')",expect:'True'},{call:"is_vowel('E')",expect:'True'},{call:"is_vowel('b')",expect:'False'}],
+  hint:'Test a capital letter. What makes "E" count?'},
+ {id:'y9-mean', title:'Mean of a list', kind:'fn', fn:'mean',
+  brief:'Ask the AI for a function mean(nums) that returns the mean (average) of a list of numbers.',
+  criteria:[C('Names the function','mean|average|function'),C('Says total ÷ how many','divide|÷|/|sum|total|len|how many'),C('Says it returns the answer','return')],
+  correct:`def mean(nums):
+    return sum(nums) / len(nums)`,
+  flawed:`def mean(nums):
+    return sum(nums) / (len(nums) - 1)`,
+  vague:{c:1, guess:'it returned the total, not the mean', code:`def mean(nums):
+    return sum(nums)`},
+  predict:{call:'mean([2, 4])', ask:"What does mean([2, 4]) return with the AI's code?"},
+  tests:[{call:'mean([2, 4])',expect:'3.0'},{call:'mean([5])',expect:'5.0'},{call:'mean([1, 2, 3])',expect:'2.0'}],
+  hint:'What should you divide the total by? Why take 1 away?'},
+ {id:'y9-percent', title:'Percentage', kind:'fn', fn:'percent',
+  brief:'Ask the AI for a function percent(score, total) that returns the score as a percentage of the total.',
+  criteria:[C('Names the inputs','score|total|percent'),C('Says score ÷ total × 100','100|divide|÷|/'),C('Says it returns the answer','return')],
+  correct:`def percent(score, total):
+    return score / total * 100`,
+  flawed:`def percent(score, total):
+    return total / score * 100`,
+  vague:{c:1, guess:'it forgot to multiply by 100', code:`def percent(score, total):
+    return score / total`},
+  predict:{call:'percent(10, 10)', ask:"What does percent(10, 10) return with the AI's code?"},
+  tests:[{call:'percent(5, 10)',expect:'50.0'},{call:'percent(10, 10)',expect:'100.0'},{call:'percent(3, 4)',expect:'75.0'}],
+  hint:'Full marks works by luck. Which number goes on top of the fraction?'},
+ {id:'y9-initials', title:'Initials', kind:'fn', fn:'initials',
+  brief:'Ask the AI for a function initials(first, last) that returns the first letter of each name joined together, like "SL".',
+  criteria:[C('Names the inputs','first|last|initials'),C('Says first letter of each','first letter|\\[0\\]|initial'),C('Says it returns the answer','return')],
+  correct:`def initials(first, last):
+    return first[0] + last[0]`,
+  flawed:`def initials(first, last):
+    return first[0] + first[0]`,
+  vague:{c:1, guess:'it joined the whole names', code:`def initials(first, last):
+    return first + last`},
+  predict:{call:"initials('Ada', 'Ali')", ask:"What does initials('Ada', 'Ali') return with the AI's code?"},
+  tests:[{call:"initials('Sam', 'Lee')",expect:"'SL'"},{call:"initials('Ada', 'Ali')",expect:"'AA'"},{call:"initials('Bo', 'Cy')",expect:"'BC'"}],
+  hint:'Ada Ali works by luck. Which name should the second letter come from?'},
+ {id:'y9-evens', title:'Count the evens', kind:'fn', fn:'count_even',
+  brief:'Ask the AI for a function count_even(nums) that returns how many even numbers are in a list.',
+  criteria:[C('Names the function or input','count_even|nums|list'),C('Says how to spot even (% 2)','%|remainder|even|divide'),C('Says it returns a count','count|how many|return')],
+  correct:`def count_even(nums):
+    count = 0
+    for n in nums:
+        if n % 2 == 0:
+            count = count + 1
+    return count`,
+  flawed:`def count_even(nums):
+    count = 0
+    for n in nums:
+        if n % 2 == 1:
+            count = count + 1
+    return count`,
+  vague:{c:1, guess:'it counted every number', code:`def count_even(nums):
+    count = 0
+    for n in nums:
+        count = count + 1
+    return count`},
+  predict:{call:'count_even([1, 2, 3, 4])', ask:"What does count_even([1, 2, 3, 4]) return with the AI's code?"},
+  tests:[{call:'count_even([1, 2, 3, 4])',expect:'2'},{call:'count_even([2, 4, 6])',expect:'3'},{call:'count_even([1, 3])',expect:'0'},{call:'count_even([])',expect:'0'}],
+  hint:'[1, 2, 3, 4] has as many odds as evens, so it works by luck. Try [2, 4, 6].'},
+ {id:'y9-last', title:'Last item', kind:'fn', fn:'last_item',
+  brief:'Ask the AI for a function last_item(items) that returns the last item in a list.',
+  criteria:[C('Names the function','last_item|last|function'),C('Says the last position','last|-1|len|end'),C('Says it returns the item','return')],
+  correct:`def last_item(items):
+    return items[len(items) - 1]`,
+  flawed:`def last_item(items):
+    return items[len(items)]`,
+  vague:{c:1, guess:'it returned the first item', code:`def last_item(items):
+    return items[0]`},
+  predict:{call:'last_item([1, 2, 3])', ask:"What does last_item([1, 2, 3]) return with the AI's code? (If it crashes, type error.)"},
+  tests:[{call:'last_item([1, 2, 3])',expect:'3'},{call:"last_item(['a'])",expect:"'a'"},{call:'last_item([7, 8])',expect:'8'}],
+  hint:'A list of 3 items has positions 0, 1 and 2. Is there a position 3?'},
+ {id:'y9-contains', title:'Is it in the list?', kind:'fn', fn:'contains',
+  brief:'Ask the AI for a function contains(items, target) that uses a loop to return True if target is in the list, otherwise False.',
+  criteria:[C('Names the inputs','items|target|contains'),C('Says to use a loop','loop|for|each|check every'),C('Says True/False','true|false|return')],
+  correct:`def contains(items, target):
+    for item in items:
+        if item == target:
+            return True
+    return False`,
+  flawed:`def contains(items, target):
+    for item in items:
+        if item == target:
+            return True
+        else:
+            return False
+    return False`,
+  vague:{c:1, guess:'it only checks the first item', code:`def contains(items, target):
+    return len(items) > 0 and items[0] == target`},
+  predict:{call:'contains([1, 2, 3], 1)', ask:"What does contains([1, 2, 3], 1) return with the AI's code?"},
+  tests:[{call:'contains([1, 2, 3], 3)',expect:'True'},{call:'contains([1, 2], 1)',expect:'True'},{call:'contains([], 1)',expect:'False'},{call:'contains([4, 5], 9)',expect:'False'}],
+  hint:'Look for a return that ends the loop too early.'},
+ {id:'y9-sale', title:'Sale price', kind:'fn', fn:'sale_price',
+  brief:'Ask the AI for a function sale_price(price, percent_off) that returns the price after the discount.',
+  criteria:[C('Names the inputs','price|percent|discount'),C('Says to take the discount off','off|subtract|minus|take away|-'),C('Says it returns the new price','return')],
+  correct:`def sale_price(price, percent_off):
+    return price - price * percent_off / 100`,
+  flawed:`def sale_price(price, percent_off):
+    return price * percent_off / 100`,
+  vague:{c:1, guess:'it added the discount on instead', code:`def sale_price(price, percent_off):
+    return price + price * percent_off / 100`},
+  predict:{call:'sale_price(50, 50)', ask:"What does sale_price(50, 50) return with the AI's code?"},
+  tests:[{call:'sale_price(100, 10)',expect:'90.0'},{call:'sale_price(50, 50)',expect:'25.0'},{call:'sale_price(80, 0)',expect:'80.0'}],
+  hint:'Half price works by luck. The code works out the discount, but does it take it off the price?'},
+ {id:'y9-age', title:'Valid age', kind:'fn', fn:'valid_age',
+  brief:'Ask the AI for a function valid_age(age) that returns True if age is from 0 to 120 (including both), otherwise False.',
+  criteria:[C('Gives both limits (0 and 120)','0|120'),C('Says both ends are included','includ|inclusive|or equal|>=|<='),C('Says True/False','true|false|return')],
+  correct:`def valid_age(age):
+    return 0 <= age <= 120`,
+  flawed:`def valid_age(age):
+    return 0 < age <= 120`,
+  vague:{c:0, guess:'it used 1 to 100', code:`def valid_age(age):
+    return 1 <= age <= 100`},
+  predict:{call:'valid_age(30)', ask:"What does valid_age(30) return with the AI's code?"},
+  tests:[{call:'valid_age(30)',expect:'True'},{call:'valid_age(0)',expect:'True'},{call:'valid_age(120)',expect:'True'},{call:'valid_age(121)',expect:'False'},{call:'valid_age(-1)',expect:'False'}],
+  hint:'Test the lowest valid age. Is a newborn (0) allowed?'},
+ {id:'y9-cheer', title:'Cheer', kind:'fn', fn:'cheer',
+  brief:'Ask the AI for a function cheer(word, times) that returns the word with ! after it, repeated that many times, like "go!go!".',
+  criteria:[C('Names the inputs','word|times|cheer'),C('Says ! after each word','!|exclamation'),C('Says repeated','repeat|times|\\*')],
+  correct:`def cheer(word, times):
+    return (word + "!") * times`,
+  flawed:`def cheer(word, times):
+    return word * times + "!"`,
+  vague:{c:1, guess:'it left out the ! marks', code:`def cheer(word, times):
+    return word * times`},
+  predict:{call:"cheer('go', 1)", ask:"What does cheer('go', 1) return with the AI's code?"},
+  tests:[{call:"cheer('hi', 2)",expect:"'hi!hi!'"},{call:"cheer('go', 1)",expect:"'go!'"},{call:"cheer('a', 3)",expect:"'a!a!a!'"}],
+  hint:'Once works by luck. Should the ! be added before or after repeating?'}
+);
+TASKS.gcse.push(
+ {id:'g-findall', title:'Find all positions', kind:'fn', fn:'find_all',
+  brief:'Ask the AI for find_all(items, target) that returns a list of every index where target appears.',
+  criteria:[C('Names the inputs','items|target'),C('Says EVERY position','every|all|each'),C('Says it returns a list','list|return')],
+  correct:`def find_all(items, target):
+    result = []
+    for i in range(len(items)):
+        if items[i] == target:
+            result.append(i)
+    return result`,
+  flawed:`def find_all(items, target):
+    result = []
+    for i in range(len(items)):
+        if items[i] == target:
+            return [i]
+    return result`,
+  vague:{c:1, guess:'it returns only the first position, as a number', code:`def find_all(items, target):
+    for i in range(len(items)):
+        if items[i] == target:
+            return i
+    return -1`},
+  predict:{call:'find_all([3], 3)', ask:"What does find_all([3], 3) return with the AI's code?"},
+  tests:[{call:'find_all([1, 2, 1], 1)',expect:'[0, 2]'},{call:'find_all([3], 3)',expect:'[0]'},{call:'find_all([], 1)',expect:'[]'},{call:'find_all([2], 1)',expect:'[]'}],
+  hint:'What happens after the first match is found?'},
+ {id:'g-selection', title:'Selection sort', kind:'fn', fn:'selection_sort',
+  brief:'Ask the AI for selection_sort(items) that returns a new list in ascending order using selection sort.',
+  criteria:[C('Says ascending order','ascend|smallest|increasing'),C('Mentions finding the smallest and swapping','smallest|minimum|select|swap'),C('Says it returns a list','return|list')],
+  correct:`def selection_sort(items):
+    items = items[:]
+    for i in range(len(items)):
+        smallest = i
+        for j in range(i + 1, len(items)):
+            if items[j] < items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+    return items`,
+  flawed:`def selection_sort(items):
+    items = items[:]
+    for i in range(len(items)):
+        smallest = i
+        for j in range(i + 1, len(items) - 1):
+            if items[j] < items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+    return items`,
+  vague:{c:0, guess:'it sorts into descending order', code:`def selection_sort(items):
+    items = items[:]
+    for i in range(len(items)):
+        smallest = i
+        for j in range(i + 1, len(items) - 1):
+            if items[j] > items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+    return items`},
+  predict:{call:'selection_sort([2, 1])', ask:"What does selection_sort([2, 1]) return with the AI's code?"},
+  tests:[{call:'selection_sort([3, 1, 2])',expect:'[1, 2, 3]'},{call:'selection_sort([2, 1])',expect:'[1, 2]'},{call:'selection_sort([])',expect:'[]'},{call:'selection_sort([1, 2, 3])',expect:'[1, 2, 3]'}],
+  hint:'Does the inner loop ever look at the last item?'},
+ {id:'g-mark', title:'Validate a mark', kind:'fn', fn:'valid_mark',
+  brief:'Ask the AI for valid_mark(text) that returns True only if text is a whole number from 0 to 100 inclusive.',
+  criteria:[C('Says it must be digits','digit|number|isdigit|whole'),C('Gives the range (0 to 100 inclusive)','0|100|inclusive'),C('Says True/False','true|false|return')],
+  correct:`def valid_mark(text):
+    if not text.isdigit():
+        return False
+    mark = int(text)
+    return 0 <= mark <= 100`,
+  flawed:`def valid_mark(text):
+    if not text.isdigit():
+        return False
+    mark = int(text)
+    return 0 < mark < 100`,
+  vague:{c:0, guess:'it doesn\'t check for digits, so text crashes it', code:`def valid_mark(text):
+    mark = int(text)
+    return 0 < mark < 100`},
+  predict:{call:"valid_mark('50')", ask:"What does valid_mark('50') return with the AI's code?"},
+  tests:[{call:"valid_mark('50')",expect:'True'},{call:"valid_mark('100')",expect:'True'},{call:"valid_mark('0')",expect:'True'},{call:"valid_mark('101')",expect:'False'},{call:"valid_mark('abc')",expect:'False'}],
+  hint:'Test both boundaries, 0 and 100. "Inclusive" means they are valid.'},
+ {id:'g-tobinary', title:'Denary to binary', kind:'fn', fn:'to_binary',
+  brief:'Ask the AI for to_binary(n) that returns an 8-bit binary string for a number from 0 to 255, like "00000101" for 5.',
+  criteria:[C('Says 8 bits','8|eight|bit'),C('Mentions dividing by 2 / remainders','2|remainder|divide|%'),C('Says it returns a string','string|return')],
+  correct:`def to_binary(n):
+    bits = ""
+    for i in range(8):
+        bits = str(n % 2) + bits
+        n = n // 2
+    return bits`,
+  flawed:`def to_binary(n):
+    bits = ""
+    for i in range(8):
+        bits = bits + str(n % 2)
+        n = n // 2
+    return bits`,
+  vague:{c:0, guess:'it doesn\'t pad to 8 bits', code:`def to_binary(n):
+    bits = ""
+    while n > 0:
+        bits = bits + str(n % 2)
+        n = n // 2
+    return bits`},
+  predict:{call:'to_binary(255)', ask:"What does to_binary(255) return with the AI's code?"},
+  tests:[{call:'to_binary(5)',expect:"'00000101'"},{call:'to_binary(0)',expect:"'00000000'"},{call:'to_binary(255)',expect:"'11111111'"},{call:'to_binary(128)',expect:"'10000000'"}],
+  hint:'255 works by luck because all its bits are 1. Which end should each new bit go on?'},
+ {id:'g-todenary', title:'Binary to denary', kind:'fn', fn:'to_denary',
+  brief:'Ask the AI for to_denary(bits) that converts a binary string like "101" to its denary value.',
+  criteria:[C('Says the input is a binary string','binary|string|bits'),C('Mentions place values / doubling','place|double|2|power'),C('Says it returns a number','return|number|denary')],
+  correct:`def to_denary(bits):
+    total = 0
+    for b in bits:
+        total = total * 2 + int(b)
+    return total`,
+  flawed:`def to_denary(bits):
+    total = 0
+    for b in bits:
+        total = total + int(b) * 2
+    return total`,
+  vague:{c:1, guess:'it just counts the 1s', code:`def to_denary(bits):
+    total = 0
+    for b in bits:
+        total = total + int(b)
+    return total`},
+  predict:{call:"to_denary('101')", ask:"What does to_denary('101') return with the AI's code?"},
+  tests:[{call:"to_denary('101')",expect:'5'},{call:"to_denary('0')",expect:'0'},{call:"to_denary('1111')",expect:'15'},{call:"to_denary('10000000')",expect:'128'}],
+  hint:'Each new bit shifts the earlier ones up a place value. Which part of the code should double?'},
+ {id:'g-caesar', title:'Caesar cipher', kind:'fn', fn:'encrypt',
+  brief:'Ask the AI for encrypt(word, key) that shifts each lowercase letter key places along the alphabet, wrapping z round to a.',
+  criteria:[C('Names the inputs','word|key|shift'),C('Mentions wrapping round','wrap|round|26|%|modulo'),C('Says lowercase letters','lower|letter|alphabet')],
+  correct:`def encrypt(word, key):
+    result = ""
+    for ch in word:
+        pos = (ord(ch) - ord("a") + key) % 26
+        result = result + chr(pos + ord("a"))
+    return result`,
+  flawed:`def encrypt(word, key):
+    result = ""
+    for ch in word:
+        pos = ord(ch) - ord("a") + key
+        result = result + chr(pos + ord("a"))
+    return result`,
+  vague:{c:1, guess:'it shifts backwards instead', code:`def encrypt(word, key):
+    result = ""
+    for ch in word:
+        pos = ord(ch) - ord("a") - key
+        result = result + chr(pos + ord("a"))
+    return result`},
+  predict:{call:"encrypt('abc', 1)", ask:"What does encrypt('abc', 1) return with the AI's code?"},
+  tests:[{call:"encrypt('abc', 1)",expect:"'bcd'"},{call:"encrypt('xyz', 3)",expect:"'abc'"},{call:"encrypt('hello', 0)",expect:"'hello'"}],
+  hint:'What happens to z when you add 1? What makes it wrap back to a?'},
+ {id:'g-rows', title:'Row totals', kind:'fn', fn:'row_totals',
+  brief:'Ask the AI for row_totals(grid) that returns a list of the total of each row in a 2D list.',
+  criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Says a total for EACH row','each row|every row|per row|each'),C('Says it returns a list','list|return')],
+  correct:`def row_totals(grid):
+    totals = []
+    for row in grid:
+        total = 0
+        for n in row:
+            total = total + n
+        totals.append(total)
+    return totals`,
+  flawed:`def row_totals(grid):
+    totals = []
+    total = 0
+    for row in grid:
+        for n in row:
+            total = total + n
+        totals.append(total)
+    return totals`,
+  vague:{c:1, guess:'it returns one grand total', code:`def row_totals(grid):
+    total = 0
+    for row in grid:
+        for n in row:
+            total = total + n
+    return total`},
+  predict:{call:'row_totals([[5]])', ask:"What does row_totals([[5]]) return with the AI's code?"},
+  tests:[{call:'row_totals([[1, 2], [3, 4]])',expect:'[3, 7]'},{call:'row_totals([[5]])',expect:'[5]'},{call:'row_totals([])',expect:'[]'},{call:'row_totals([[1], [1], [1]])',expect:'[1, 1, 1]'}],
+  hint:'Where should total go back to 0? Before every row, or only once?'},
+ {id:'g-oldest', title:'Oldest person', kind:'fn', fn:'oldest',
+  brief:'Ask the AI for oldest(people), where people is a list of [name, age] records. Return the name of the oldest person.',
+  criteria:[C('Describes the records','record|\\[name|name, age|2d|list'),C('Says to find the oldest','oldest|highest|biggest|max'),C('Says to return the name','name|return')],
+  correct:`def oldest(people):
+    best = people[0]
+    for person in people:
+        if person[1] > best[1]:
+            best = person
+    return best[0]`,
+  flawed:`def oldest(people):
+    best = people[0]
+    for person in people:
+        if person[1] > best[1]:
+            best = person
+    return person[0]`,
+  vague:{c:2, guess:'it returns the age, not the name', code:`def oldest(people):
+    best = people[0]
+    for person in people:
+        if person[1] > best[1]:
+            best = person
+    return best[1]`},
+  predict:{call:"oldest([['A', 3], ['B', 9]])", ask:"What does oldest([['A', 3], ['B', 9]]) return with the AI's code?"},
+  tests:[{call:"oldest([['Ali', 12], ['Bea', 15], ['Cal', 11]])",expect:"'Bea'"},{call:"oldest([['Dan', 20]])",expect:"'Dan'"},{call:"oldest([['A', 3], ['B', 9]])",expect:"'B'"}],
+  hint:'After the loop, which variable holds the oldest person: best, or person?'},
+ {id:'g-login', title:'Three tries', kind:'fn', fn:'login',
+  brief:'Ask the AI for login(attempts, password): attempts is a list of guesses. Return True if the password is guessed within the first 3 tries, otherwise False.',
+  criteria:[C('Names the inputs','attempts|password|guess'),C('Says the limit (3 tries)','3|three'),C('Says True/False','true|false|return')],
+  correct:`def login(attempts, password):
+    tries = 0
+    for guess in attempts:
+        tries = tries + 1
+        if tries > 3:
+            return False
+        if guess == password:
+            return True
+    return False`,
+  flawed:`def login(attempts, password):
+    tries = 0
+    for guess in attempts:
+        tries = tries + 1
+        if tries > 4:
+            return False
+        if guess == password:
+            return True
+    return False`,
+  vague:{c:1, guess:'it allows unlimited tries', code:`def login(attempts, password):
+    return password in attempts`},
+  predict:{call:"login(['pw'], 'pw')", ask:"What does login(['pw'], 'pw') return with the AI's code?"},
+  tests:[{call:"login(['x', 'y', 'pw'], 'pw')",expect:'True'},{call:"login(['a', 'b', 'c', 'pw'], 'pw')",expect:'False'},{call:"login(['pw'], 'pw')",expect:'True'},{call:"login([], 'pw')",expect:'False'}],
+  hint:'Test the 4th try. When should the function give up?'},
+ {id:'g-words', title:'Count words', kind:'fn', fn:'count_words',
+  brief:'Ask the AI for count_words(sentence) that returns how many words are in a sentence (words are separated by spaces).',
+  criteria:[C('Names the function or input','count_words|sentence'),C('Says words are separated by spaces','space|split|separat'),C('Says it returns a count','count|how many|return')],
+  correct:`def count_words(sentence):
+    return len(sentence.split())`,
+  flawed:`def count_words(sentence):
+    return sentence.count(" ")`,
+  vague:{c:1, guess:'it counts letters instead of words', code:`def count_words(sentence):
+    return len(sentence)`},
+  predict:{call:"count_words('the cat sat')", ask:"What does count_words('the cat sat') return with the AI's code?"},
+  tests:[{call:"count_words('the cat sat')",expect:'3'},{call:"count_words('hi')",expect:'1'},{call:"count_words('')",expect:'0'}],
+  hint:'Counting spaces is one less than the number of words. What splits a sentence into words?'},
+ {id:'g-code', title:'Validate a code', kind:'fn', fn:'valid_code',
+  brief:'Ask the AI for valid_code(code) that returns True if code is exactly 5 characters: 2 letters followed by 3 digits, like "AB123".',
+  criteria:[C('Gives the length (5)','5|five|length'),C('Says 2 letters then 3 digits','letter|digit|isalpha|isdigit'),C('Says True/False','true|false|return')],
+  correct:`def valid_code(code):
+    if len(code) != 5:
+        return False
+    return code[:2].isalpha() and code[2:].isdigit()`,
+  flawed:`def valid_code(code):
+    if len(code) != 5:
+        return False
+    return code[:3].isalpha() and code[2:].isdigit()`,
+  vague:{c:0, guess:'it doesn\'t check the length', code:`def valid_code(code):
+    return code[:3].isalpha() and code[2:].isdigit()`},
+  predict:{call:"valid_code('AB123')", ask:"What does valid_code('AB123') return with the AI's code?"},
+  tests:[{call:"valid_code('AB123')",expect:'True'},{call:"valid_code('A1234')",expect:'False'},{call:"valid_code('AB12')",expect:'False'},{call:"valid_code('ABCDE')",expect:'False'}],
+  hint:'Which characters does code[:3] include? Should the third one be a letter?'},
+ {id:'g-balance', title:'Bank balance', kind:'fn', fn:'final_balance',
+  brief:'Ask the AI for final_balance(start, changes): apply each change in the list, but skip any withdrawal that would take the balance below 0. Return the final balance.',
+  criteria:[C('Names the inputs','start|changes|transactions'),C('Says not below 0 (0 is allowed)','below 0|negative|0|zero|overdrawn'),C('Says it returns the balance','return|balance')],
+  correct:`def final_balance(start, changes):
+    balance = start
+    for c in changes:
+        if balance + c >= 0:
+            balance = balance + c
+    return balance`,
+  flawed:`def final_balance(start, changes):
+    balance = start
+    for c in changes:
+        if balance + c > 0:
+            balance = balance + c
+    return balance`,
+  vague:{c:1, guess:'it lets the balance go below 0', code:`def final_balance(start, changes):
+    balance = start
+    for c in changes:
+        balance = balance + c
+    return balance`},
+  predict:{call:'final_balance(10, [-5, 3])', ask:"What does final_balance(10, [-5, 3]) return with the AI's code?"},
+  tests:[{call:'final_balance(10, [-5, 3])',expect:'8'},{call:'final_balance(10, [-10])',expect:'0'},{call:'final_balance(5, [-20])',expect:'5'},{call:'final_balance(0, [])',expect:'0'}],
+  hint:'Is a balance of exactly 0 allowed? Check the sign.'}
+);
+
 /* ---------------- what the bot guesses when a prompt leaves out the key detail ---------------- */
 const VAGUE = {
  'y7-hello':{c:1, guess:'it made up its own last message', code:`print("Hello")
@@ -1255,7 +2171,7 @@ const PII = [
 const piiCheck = t => { for (const [re, what] of PII) if (re.test(t)) return what; return null; };
 
 /* ---------------- routing ---------------- */
-const VIEWS = {check:'Real or fake?', lab:'Code with AI', exam:'Exam practice', privacy:'Privacy', teacher:'Teacher'};
+const VIEWS = {check:'Real or fake?', lab:'Code with AI', explain:'Explain it, bot', train:'Train the Bot', exam:'Exam practice', privacy:'Privacy', teacher:'Teacher'};
 function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'check'; }
 function renderChrome(){
   $('#years').innerHTML = Object.entries(YEARS).map(([k, y]) => `<button data-year="${k}" aria-pressed="${S.year === k}">${y.label}</button>`).join('');
@@ -1268,7 +2184,7 @@ function render(){
   if (v === 'exam' && S.year !== 'gcse') v = 'check';
   clearInterval(examTimer);
   $('#app').onclick = null; $('#app').onchange = null;
-  ({lab:renderLab, check:renderCheck, exam:renderExam, privacy:renderPrivacy, teacher:renderTeacher})[v]();
+  ({lab:renderLab, check:renderCheck, explain:renderExplain, train:renderTrain, exam:renderExam, privacy:renderPrivacy, teacher:renderTeacher})[v]();
   pyStat();
 }
 addEventListener('hashchange', render);
@@ -1359,7 +2275,7 @@ function stPredict(task, st){
       const [ai, good] = await Promise.all([Py.run(st.ai, [c]), Py.run(task.correct, [c])]);
       const pick = r => { if (r.error) return 'An error message'; if (task.kind !== 'out') return r.got; const ls = r.got ? r.got.split('\n') : []; if (p.count) return String(ls.filter(l => l.trim() === p.count).length); if (p.line != null) return ls.at(p.line) ?? 'Nothing'; return r.got || 'Nothing happens'; };
       const actual = pick(ai[0]), wanted = pick(good[0]);
-      const right = norm(actual) === norm(st.guess);
+      const right = norm(actual) === norm(st.guess) || (actual === 'An error message' && /error|crash/i.test(st.guess));
       const ok = norm(actual) === norm(wanted);
       out.innerHTML = `<div class="note ${right ? '' : 'warn'}"><p><strong>${right ? 'Your prediction was right.' : 'Not quite.'}</strong> The AI's code gives <code>${esc(actual)}</code>${ai[0].error ? ` (${esc(ai[0].error)})` : ''}.</p>
         <p>${ok ? 'That matches what the task needs. Keep checking: one example is not proof.' : `But the task needs <code>${esc(wanted)}</code>. <strong>The AI's code has a problem.</strong> Remember this when you test.`}</p></div>
@@ -1613,6 +2529,324 @@ function renderCheck(){
     if (e.target.id === 'redo') { S.checks[key] = {v:null, c:[], done:false}; save(); renderCheck(); }
   };
   el.onchange = e => { const c = e.target.dataset.c; if (c == null) return; const k = +c; a.c = e.target.checked ? [...a.c, k] : a.c.filter(x => x !== k); save(); };
+}
+
+/* ---------------- Explain it, bot ---------------- */
+const EXPLAIN = {
+y7:[
+ {title:'Speech marks', code:`print("3 + 4")`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 7.',false,'The speech marks make it text, so Python prints exactly 3 + 4.'],['The speech marks tell Python to treat 3 + 4 as text.',true,'Anything inside speech marks is printed exactly as written.'],['print(3 + 4) without speech marks would print 7.',true,'Without speech marks Python does the sum first.']]},
+ {title:'Saying hi', code:`name = input("Name? ")
+print("Hi " + name)`, inputs:['Ali'], ask:'What happens when you type Ali?',
+  claims:[['It prints Hi Ali.',true,'The name you type is joined onto "Hi ".'],['The space after Hi stops the words sticking together.',true,'Without it you would get HiAli.'],['input() turns what you type into a number.',false,'input() always gives text. You need int() to make a number.']]},
+ {title:'Changing a variable', code:`age = 11
+age = age + 1
+print(age)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 11, because age was set to 11 first.',false,'Line 2 changes age to 12 before it is printed.'],['Line 2 takes the old value, adds 1, and stores the new value.',true,'That is how you update a variable.'],['age = age + 1 is impossible in maths, so Python crashes.',false,'In Python = means "store this value", not "is equal to".']]},
+ {title:'Big or small', code:`x = int(input("Number: "))
+if x > 10:
+    print("Big")
+else:
+    print("Small")`, inputs:['10'], ask:'What happens when you type 10?',
+  claims:[['Typing 10 prints Big.',false,'10 is not more than 10, so the else part runs: Small.'],['> means "more than".',true,'Correct.'],['The else part runs when the if condition is False.',true,'Correct.']]},
+ {title:'Multiplying text', code:`print("Hello" * 3)`, inputs:[], ask:'What does this program print?',
+  claims:[['It crashes, because you cannot multiply text.',false,'Python lets you repeat text with *. Try running it.'],['It prints Hello three times.',true,'It prints HelloHelloHello.'],['There are spaces between each Hello.',false,'There are no spaces: HelloHelloHello.']]},
+ {title:'An error message', code:`print(Hello)`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['Hello has no speech marks, so Python looks for a variable called Hello.',true,'That is what NameError means: no variable with that name exists.'],['Writing print("Hello") fixes it.',true,'With speech marks it is text, so it prints.'],['The error means your computer has a virus.',false,'It is just a mistake in the code. Error messages tell you what Python did not understand.']]}
+],
+y8:[
+ {title:'Counting with range', code:`for i in range(3):
+    print(i)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 1, 2, 3.',false,'range(3) starts at 0, so it prints 0, 1, 2.'],['range(3) gives three numbers.',true,'0, 1 and 2.'],['The loop runs 3 times.',true,'Once for each number.']]},
+ {title:'A running total', code:`total = 0
+for n in [2, 4, 6]:
+    total = total + n
+print(total)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 12.',true,'2 + 4 + 6 = 12.'],['print(total) is inside the loop, so it prints three times.',false,'print is not indented, so it runs once, after the loop.'],['total starts at 0 so there is something to add to.',true,'Without it, total would not exist yet.']]},
+ {title:'A while loop', code:`n = 5
+while n > 0:
+    n = n - 2
+print(n)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints -1.',true,'n goes 5, 3, 1, -1. Then n > 0 is false, so the loop stops.'],['The loop body runs 3 times.',true,'From 5 to 3, from 3 to 1, and from 1 to -1.'],['The loop never ends because n never equals 0.',false,'The condition is n > 0, not n != 0, so it stops once n is negative.']]},
+ {title:'Counting letters', code:`word = "hello"
+count = 0
+for ch in word:
+    if ch == "l":
+        count = count + 1
+print(count)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 2.',true,'There are two l\'s in hello.'],['It counts every letter, so it prints 5.',false,'The if means it only counts the letter l.'],['== checks whether two things are equal.',true,'A single = would store a value instead.']]},
+ {title:'A missing colon', code:`for i in range(3)
+    print(i)`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['The for line needs a colon at the end.',true,'Lines that start a block (for, if, while, def) end with :'],['The problem is that i was never created with i = 0.',false,'The for loop creates i itself.'],['Adding : after range(3) fixes it.',true,'Try it in the code box.']]},
+ {title:'List positions', code:`items = ["a", "b", "c"]
+print(items[1])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints a, because a is the first item.',false,'Positions start at 0, so items[1] is the second item: b.'],['Lists start counting from 0.',true,'items[0] is the first item.'],['items[0] would print a.',true,'Correct.']]}
+],
+y9:[
+ {title:'Adding strings', code:`def add(a, b):
+    return a + b
+
+print(add("2", "3"))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 5.',false,'"2" and "3" are strings, so + joins them: 23.'],['The quotes make the inputs strings, so + joins them.',true,'Joining strings is called concatenation.'],['add(2, 3) would return 5.',true,'Without quotes they are numbers.']]},
+ {title:'A function that forgets', code:`def double(x):
+    x = x * 2
+
+n = 4
+double(n)
+print(n)`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 8, because double changed n.',false,'The function changes its own copy x and returns nothing, so n is still 4.'],['double has no return, so its result is lost.',true,'Without return, the answer never leaves the function.'],['Writing return x * 2 and n = double(n) would make it print 8.',true,'Then the result is returned and stored.']]},
+ {title:'Adult or child', code:`def check(age):
+    if age >= 18:
+        return "Adult"
+    return "Child"
+
+print(check(18))`, inputs:[], ask:'What does check(18) return?',
+  claims:[['It returns Child, because 18 is not more than 18.',false,'>= means "more than or equal to", so 18 counts: Adult.'],['>= includes 18.',true,'Correct.'],['The second return only runs if the first one did not.',true,'return ends the function straight away.']]},
+ {title:'A missing argument', code:`def greet(name):
+    print("Hi", name)
+
+greet()`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['greet needs a name, but it was called with nothing.',true,'The error says a required argument is missing.'],['Python is complaining that print is spelt wrong.',false,'print is fine. The problem is the call greet().'],['greet("Sam") would work.',true,'It would print Hi Sam.']]},
+ {title:'Adding a list', code:`def total(nums):
+    t = 0
+    for n in nums:
+        t = t + n
+    return t
+
+print(total([1, 2, 3]))`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 6.',true,'1 + 2 + 3 = 6.'],['If return t were indented inside the loop, it would print 1.',true,'It would return after the first number.'],['total([]) would return 0.',true,'The loop never runs, so t stays 0.']]},
+ {title:'Reading a variable', code:`x = 10
+
+def show():
+    print(x)
+
+show()`, inputs:[], ask:'What does this program print?',
+  claims:[['It crashes, because x was not passed in.',false,'A function can read a variable made outside it. It prints 10.'],['Functions can read variables created outside them.',true,'These are global variables.'],['It prints 10.',true,'Correct.']]}
+],
+gcse:[
+ {title:'Binary search steps', code:`items = [1, 3, 5, 7, 9]
+low = 0
+high = len(items) - 1
+while low <= high:
+    mid = (low + high) // 2
+    print("Checking", items[mid])
+    if items[mid] == 7:
+        print("Found")
+        break
+    elif items[mid] < 7:
+        low = mid + 1
+    else:
+        high = mid - 1`, inputs:[], ask:'How does this search find 7?',
+  claims:[['It checks 5, then 7.',true,'The middle is 5. 7 is bigger, so it searches the right half and finds 7.'],['It checks every item until it finds 7.',false,'That is linear search. Binary search halves the list each time.'],['This only works because the list is sorted.',true,'Halving relies on the order.']]},
+ {title:'Bubble sort passes', code:`data = [3, 1, 2]
+for i in range(len(data) - 1):
+    for j in range(len(data) - 1 - i):
+        if data[j] > data[j + 1]:
+            data[j], data[j + 1] = data[j + 1], data[j]
+    print(data)`, inputs:[], ask:'What does this program print?',
+  claims:[['After the first pass the list is already sorted.',true,'[3, 1, 2] becomes [1, 2, 3] in pass 1.'],['It prints the list 3 times.',false,'The outer loop runs len(data) - 1 = 2 times, so it prints twice.'],['The largest item reaches the end in the first pass.',true,'That is how bubble sort works.']]},
+ {title:'2D lists', code:`grid = [[1, 2, 3], [4, 5, 6]]
+print(grid[1][0])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints 2, because [1] means the second item.',false,'grid[1] is the second ROW, [4, 5, 6], and [0] is its first item: 4.'],['grid[1] is the row [4, 5, 6].',true,'Correct.'],['grid[0][2] would print 3.',true,'First row, third item.']]},
+ {title:'Index out of range', code:`nums = [1, 2, 3]
+print(nums[3])`, inputs:[], ask:'Why does this program show an error?',
+  claims:[['The list has 3 items, so the last index is 2.',true,'Indexes are 0, 1 and 2.'],['This is a syntax error.',false,'The code is valid Python. It fails while running (IndexError), which is a runtime error.'],['nums[-1] would print 3.',true,'Negative indexes count from the end.']]},
+ {title:'Slicing strings', code:`word = "computing"
+print(word[0:3])`, inputs:[], ask:'What does this program print?',
+  claims:[['It prints com.',true,'Characters at positions 0, 1 and 2.'],['It prints comp, because the slice includes position 3.',false,'A slice stops BEFORE the end position.'],['word[3:] would print puting.',true,'From position 3 to the end.']]},
+ {title:'Validation loop', code:`mark = -5
+while mark < 0 or mark > 100:
+    mark = int(input("Mark: "))
+print(mark)`, inputs:['150','70'], ask:'What happens when you type 150, then 70?',
+  claims:[['It prints 70.',true,'150 is rejected, so it asks again. 70 is valid.'],['The loop runs at least once because mark starts at -5.',true,'-5 is less than 0, so the condition is true at the start.'],['Using and instead of or would make the check better.',false,'A mark cannot be below 0 AND above 100, so the loop would never run.']]}
+]};
+
+/* ---------------- Explain it, bot (view) ---------------- */
+function renderExplain(){
+  S.ei ||= {}; S.ex ||= {};
+  const list = EXPLAIN[S.year], i = Math.min(S.ei[S.year] || 0, list.length - 1), it = list[i], key = S.year + '-' + i;
+  const a = (S.ex[key] ||= {marks:{}, done:false});
+  const full = list.filter((x, k) => { const r = S.ex[S.year + '-' + k]; return r?.done && x.claims.every((c, j) => r.marks[j] === c[1]); }).length;
+  $('#app').innerHTML = `<div class="hero"><div><h1>Explain it, bot</h1><p>The bot explains some code, but it is not always right. Mark each thing it says as true or false. Run the code to check before you decide.</p></div>
+   <div class="panel"><p class="big" style="margin:0">${full} / ${list.length} fully right</p><p class="muted" style="margin:.3em 0 0">Item ${i + 1} of ${list.length} · ${YEARS[S.year].label}</p><p class="pystat" id="pystat"></p></div></div>
+   <div class="grid2"><section class="card"><h3>${esc(it.title)}</h3><pre class="code">${esc(it.code)}</pre>
+    <div class="row">${it.inputs.length ? `<label for="exin" class="muted">Inputs</label><input id="exin" class="mono" value="${esc(it.inputs.join(', '))}" style="width:160px">` : ''}<button class="pri" id="exrun">Run the code</button></div><div id="exout"></div></section>
+   <section class="card fade"><p class="big" style="margin-top:0">${esc(it.ask)}</p>
+    <div class="botsays"><svg class="botface" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#17142a" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4" r="2.8" fill="#e8401f"/><rect x="6" y="10" width="28" height="24" rx="7" fill="#5b34e0" stroke="#17142a" stroke-width="2.5"/><circle cx="14" cy="21" r="3" fill="#fff"/><circle cx="26" cy="21" r="3" fill="#fff"/><path d="M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Here's my explanation:</span></div>
+    <ol class="claims">${it.claims.map(([t, truth, why], j) => { const m = a.marks[j]; const res = a.done ? (m === truth ? 'good' : 'miss') : '';
+      return `<li class="${res}"><p>${esc(t)}</p><div class="tf"><button data-j="${j}" data-v="1" aria-pressed="${m === true}" ${a.done ? 'disabled' : ''}>True</button><button data-j="${j}" data-v="0" aria-pressed="${m === false}" ${a.done ? 'disabled' : ''}>False</button></div>${a.done ? `<p class="fb">${m === truth ? '✓ Right.' : '✗ Not quite.'} It is <strong>${truth ? 'true' : 'false'}</strong>. ${esc(why)}</p>` : ''}</li>`; }).join('')}</ol>
+    <div class="row">${a.done ? '<button id="exredo">Try again</button>' : '<button class="pri" id="exchk">Check my answers</button>'}${i > 0 ? '<button id="exprev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="exnext">Next item</button>' : ''}</div><div id="exmsg">${a.done ? `<p class="note">${it.claims.every((c, j) => a.marks[j] === c[1]) ? 'All right! You checked the bot instead of trusting it.' : 'The bot sounded sure about every claim. That is why checking matters.'}</p>` : ''}</div></section></div>`;
+  Py.start().catch(() => {});
+  const el = $('#app');
+  el.onclick = async e => {
+    const b = e.target.closest('[data-j]');
+    if (b && !a.done) { a.marks[b.dataset.j] = b.dataset.v === '1'; save(); renderExplain(); return; }
+    const id = e.target.id;
+    if (id === 'exchk') { if (it.claims.some((_, j) => a.marks[j] === undefined)) { $('#exmsg').innerHTML = '<p class="note warn">Mark every claim as true or false first.</p>'; return; } a.done = true; save(); renderExplain(); }
+    if (id === 'exredo') { S.ex[key] = {marks:{}, done:false}; save(); renderExplain(); }
+    if (id === 'exnext') { S.ei[S.year] = i + 1; save(); renderExplain(); }
+    if (id === 'exprev') { S.ei[S.year] = i - 1; save(); renderExplain(); }
+    if (id === 'exrun') {
+      const out = $('#exout'); out.innerHTML = '<p class="note">Running…</p>';
+      const ins = it.inputs.length ? $('#exin').value.split(',').map(s => s.trim()).filter(Boolean) : [];
+      try { const r = await Py.exec(it.code, ins); out.innerHTML = `<pre class="code">${esc((r.transcript || '').trimEnd() + (r.error ? (r.transcript ? '\n' : '') + r.error : '') || '(nothing printed)')}</pre>`; }
+      catch(err) { out.innerHTML = `<p class="note warn">${esc(runErr(err))}</p>`; }
+    }
+  };
+}
+
+/* ---------------- Train the Bot (k nearest neighbours) ---------------- */
+const TRAIN = {
+ y7:{title:'Ripe or not?', x:'Colour (green → red)', y:'Softness (hard → soft)', A:'Ripe', B:'Not ripe', truth:(x, y) => y > 5,
+  test:[[2,8],[1,7],[3,9],[8,8],[9,7],[5,6.5],[7,9],[4,7],[8,2],[9,3],[7,1],[2,2],[1,4],[5,3],[3,1],[9.5,4]]},
+ y8:{title:'Spam or not?', x:'Links in the message', y:'Shouting (CAPITALS, !!!)', A:'Spam', B:'Not spam', truth:(x, y) => x + y > 9,
+  test:[[8,3],[9,5],[7,4],[2,9],[1,10],[3,8],[2,10],[4,7],[1,1],[2,3],[3,2],[4,4],[1,6],[5,2],[2,6],[6,1]]},
+ y9:{title:'Wolf or dog?', x:'Snow in the background', y:'Pointy ears', A:'Wolf', B:'Dog', truth:(x, y) => y > 5,
+  test:[[2,8],[1,7],[3,9],[8,8],[9,7],[5,6.5],[7,9],[4,7.5],[8,2],[9,3],[7,1],[2,2],[1,4],[5,3],[3,1],[9.5,4]]},
+ gcse:{title:'Pass or fail?', x:'Hours revised per week', y:'Hours of sleep per night', A:'Pass', B:'Fail', truth:(x, y) => x + 0.4 * y > 7.5,
+  test:[[2,3],[3,6],[4,4],[5,2],[1,8],[3,9],[6,3],[4,6],[7,5],[8,2],[9,6],[6,7],[5,8],[8,8],[10,4],[7,9]]}
+};
+const MISSIONS = {
+ y7:[
+  {type:'teach', name:'Teach it', intro:'The bot needs examples to learn from. Pick a label, then click the chart to add fruit. Add at least 3 ripe and 3 not ripe, then test it on fruit it has never seen.', target:.8},
+  {type:'bias', name:'Biased data', intro:'Someone trained this bot using only red ripe fruit and green unripe fruit. Test it and see what happens.', target:.8,
+   preset:[[8,7,'A'],[9,8,'A'],[7,9,'A'],[10,6,'A'],[8.5,9.5,'A'],[1,1,'B'],[2,3,'B'],[0.5,2,'B'],[3,1,'B'],[2,4,'B']],
+   q:{ask:'Why does the bot get so many wrong?', options:['It learned that red means ripe, because every ripe example was red','It needs a faster computer','There were too many examples','Fruit is impossible to sort'], answer:0, why:'All its ripe examples were red, so it learned colour instead of softness. Ripeness is about softness, and some ripe fruit is green.'},
+   fix:'Now fix it: add examples the bot was missing, such as soft green fruit (ripe) and hard red fruit (not ripe). Then test again.'},
+  {type:'confident', name:'Sure but wrong', intro:'This bot was trained properly, but it can still be wrong, even when it is 100% sure. Test it, then find a fruit it got wrong while being 100% sure.',
+   preset:[[10,6,'A'],[9,6.5,'A'],[8,6,'A'],[3,8,'A'],[5,9,'A'],[2,2,'B'],[3,1,'B'],[4,3,'B'],[1,4,'B'],[6,1,'B']],
+   q:{ask:'What does this show?', options:['A bot can sound completely sure and still be wrong, so a person should check important decisions','The bot is always right when it is sure','The bot is broken and useless','Confidence means accuracy'], answer:0, why:'Confidence only shows how many nearby examples agreed. It does not mean the answer is right, so humans should check important decisions.'}}
+ ],
+ y8:[
+  {type:'teach', name:'Teach it', intro:'Teach the bot to spot spam. Messages with lots of links or lots of shouting tend to be spam. Add at least 3 of each, then test it.', target:.8},
+  {type:'bias', name:'Missing examples', intro:'This bot was trained on spam that always had lots of links. Nobody showed it spam that just shouts. Test it.', target:.8,
+   preset:[[8,2,'A'],[9,4,'A'],[10,1,'A'],[7,5,'A'],[9,7,'A'],[1,1,'B'],[2,3,'B'],[3,2,'B'],[1,5,'B'],[4,4,'B'],[5,1,'B']],
+   q:{ask:'Why does the bot miss some spam?', options:['It never saw spam that shouts without links, so it does not recognise it','Spam with shouting is not really spam','It was given too many examples','The links confused it'], answer:0, why:'A bot only knows what is in its training data. A whole kind of spam was missing, so it treats it as normal.'},
+   fix:'Now fix it: add some shouting spam (few links, lots of shouting), then test again.'},
+  {type:'confident', name:'Sure but wrong', intro:'Test this bot, then find a message it got wrong while being 100% sure.',
+   preset:[[5,5,'A'],[6,4,'A'],[4,6,'A'],[9,5,'A'],[3,9,'A'],[10,2,'A'],[1,1,'B'],[2,2,'B'],[1,5,'B'],[5,1,'B'],[3,2,'B']],
+   q:{ask:'What should a sensible spam filter do with messages it is unsure about, or that are important?', options:['Let a person check them before deleting anything','Delete them straight away','Always trust the bot','Turn the filter off'], answer:0, why:'Bots make confident mistakes. Real spam filters put suspicious messages in a folder you can check rather than deleting them.'}}
+ ],
+ y9:[
+  {type:'teach', name:'Teach it', intro:'Teach the bot to tell wolves from dogs. Add at least 3 of each, then test it on new photos.', target:.8},
+  {type:'bias', name:'Spot the shortcut', intro:'In this training set every wolf photo was taken in the snow and every dog photo on grass. Test the bot.', target:.8,
+   preset:[[8,7,'A'],[9,8,'A'],[7,9,'A'],[10,6,'A'],[8.5,9,'A'],[1,2,'B'],[2,3,'B'],[0.5,1,'B'],[3,1,'B'],[2,4,'B']],
+   q:{ask:'What has the bot really learned?', options:['"Snow means wolf", a shortcut that has nothing to do with the animal','How to recognise wolves perfectly','That dogs have pointy ears','Nothing at all'], answer:0, why:'This is a real problem found in AI research: a model learned to spot snow, not wolves. Biased training data creates shortcuts like this.'},
+   fix:'Now fix it: add wolves without snow and dogs in the snow, then test again.'},
+  {type:'confident', name:'Sure but wrong', intro:'Test this bot, then find a photo it got wrong while being 100% sure.',
+   preset:[[9,6.5,'A'],[8,6,'A'],[10,7,'A'],[3,8,'A'],[5,9,'A'],[2,2,'B'],[3,1,'B'],[4,3,'B'],[1,4,'B'],[6,1,'B']],
+   q:{ask:'A council wants to use this bot to decide which animals to remove from a park. What is the most important safeguard?', options:['A person checks every decision before anything happens','Use a bigger chart','Trust it when it is 100% sure','Only use it at night'], answer:0, why:'When decisions affect people or animals, human oversight matters, especially because confident answers can be wrong.'}}
+ ],
+ gcse:[
+  {type:'teach', name:'Teach it', intro:'Teach the bot to predict pass or fail from revision and sleep. Add at least 3 of each, then test it on new students.', target:.75},
+  {type:'overfit', name:'Overfitting', intro:'This training data is noisy: a few students passed or failed unexpectedly. The bot looks at its k nearest neighbours. With k = 1 it copies the single closest example. Try different values of k.',
+   preset:[[1,3,'B'],[2,6,'B'],[3,2,'B'],[4,8,'B'],[5,4,'B'],[2,9,'B'],[6,2,'B'],[7,4,'A'],[8,6,'A'],[9,3,'A'],[6,8,'A'],[10,7,'A'],[8,9,'A'],[5,9,'A'],[9,1,'A'],[7,7,'A'],[4.3,4.2,'A'],[8,2.4,'B'],[6.2,6.8,'B'],[3.2,6.1,'A'],[9.2,6.3,'B']],
+   q:{ask:'Why does k = 1 score 100% on the training data but worse on new students?', options:['It memorises every training example, including the unusual ones, instead of learning the general pattern','k = 1 is always the best choice','The test data is wrong','Bigger k makes the bot slower'], answer:0, why:'This is overfitting: fitting the training data perfectly, noise included, makes the model worse on new data. Looking at more neighbours smooths out the noise.'}},
+  {type:'confident', name:'Sure but wrong', intro:'Test this bot, then find a student it got wrong while being 100% sure.',
+   preset:[[7,3,'A'],[6,4,'A'],[7,2,'A'],[9,6,'A'],[6,9,'A'],[10,8,'A'],[1,2,'B'],[2,5,'B'],[4,2,'B'],[1,8,'B'],[3,6,'B']],
+   q:{ask:'A school wants to use this to decide who gets extra support. What is the main risk?', options:['Students could be wrongly labelled with confidence and miss out on help, so teachers must review each case','There is no risk','It is too slow','It uses too much data'], answer:0, why:'Automated decisions about people can be confidently wrong and unfair. Human review and accountability are essential.'}}
+ ]};
+const CLR = {A:'#5b34e0', B:'#d18b00'};
+function knn(pts, x, y, k){
+  const d = pts.map(p => [Math.hypot(p[0] - x, p[1] - y), p[2]]).sort((a, b) => a[0] - b[0]).slice(0, Math.min(k, pts.length));
+  const a = d.filter(z => z[1] === 'A').length, b = d.length - a;
+  return {label: a >= b ? 'A' : 'B', conf: Math.max(a, b) / d.length};
+}
+function evalSet(pts, set, k){ return set.map(([x, y, l]) => { const r = knn(pts, x, y, k); return {x, y, truth:l, ...r, ok: r.label === l}; }); }
+function trainTest(sc){ return sc.test.map(([x, y]) => [x, y, sc.truth(x, y) ? 'A' : 'B']); }
+
+function renderTrain(){
+  S.tr ||= {};
+  const sc = TRAIN[S.year], ms = MISSIONS[S.year];
+  const T = (S.tr[S.year] ||= {m:0, st:{}}), mi = Math.min(T.m, ms.length - 1), M = ms[mi];
+  const st = (T.st[mi] ||= {pts: M.preset ? M.preset.map(p => p.slice()) : [], tested:false, ans:null, done:false, pick:null, k: M.type === 'overfit' ? 1 : 3, label:'A', fixing:false});
+  const editable = M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer);
+  const test = trainTest(sc), res = st.tested && st.pts.length ? evalSet(st.pts, test, st.k) : null;
+  const acc = res ? res.filter(r => r.ok).length / res.length : null;
+  const trainAcc = M.type === 'overfit' ? evalSet(st.pts, st.pts, st.k).filter(r => r.ok).length / st.pts.length : null;
+  const nA = st.pts.filter(p => p[2] === 'A').length, nB = st.pts.length - nA;
+  const kAcc = M.type === 'overfit' ? [1, 3, 5, 7, 9].map(k => evalSet(st.pts, test, k).filter(r => r.ok).length / test.length) : null;
+  const best = kAcc ? Math.max(...kAcc) : null;
+  $('#app').innerHTML = `<div class="hero"><div><h1>Train the Bot: ${esc(sc.title)}</h1><p>An AI learns from examples. Here the bot labels something new by looking at the ${M.type === 'overfit' ? '<strong>k</strong>' : '3'} training examples closest to it on the chart. Teach it, test it, then find out how it goes wrong.</p></div>
+   <div class="panel"><div class="mtabs">${ms.map((m, j) => `<button data-m="${j}" aria-pressed="${j === mi}">${T.st[j]?.done ? '✓ ' : ''}${j + 1}. ${esc(m.name)}</button>`).join('')}</div></div></div>
+   <div class="grid2"><section class="card"><div class="legend" style="margin-top:0"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="${CLR.A}"/></svg> ${esc(sc.A)}</span><span><svg width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/></svg> ${esc(sc.B)}</span>${res ? '<span>Hollow shapes = test items · red cross = wrong</span>' : ''}</div>
+    <div class="plotwrap"><svg id="plot" viewBox="0 0 440 440" role="img" aria-label="Chart of training examples. ${editable ? 'Click to add an example.' : ''}">${plotSVG(sc, st, res)}</svg></div>
+    ${editable ? `<div class="row"><span class="muted">Add:</span><button data-lab="A" aria-pressed="${st.label === 'A'}">● ${esc(sc.A)}</button><button data-lab="B" aria-pressed="${st.label === 'B'}">■ ${esc(sc.B)}</button><button id="undo">Undo</button>${M.type === 'teach' ? '<button id="clear">Clear</button>' : ''}</div><p class="muted">Click the chart to add an example. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())}.</p>` : '<p class="muted">This bot\'s training data is fixed for this mission.</p>'}
+    ${M.type === 'overfit' ? `<div class="row"><span class="muted">k =</span>${[1, 3, 5, 7, 9].map(k => `<button data-k="${k}" aria-pressed="${st.k === k}">${k}</button>`).join('')}</div>` : ''}
+   </section>
+   <section class="card fade"><h3>${mi + 1}. ${esc(M.name)}</h3><p>${esc(M.intro)}</p>
+    <div class="row"><button class="pri" id="test">${st.tested ? 'Test again' : 'Test the bot'}</button></div>
+    ${res ? `<div class="kv" style="margin:6px 0 10px"><span class="muted">Accuracy on new items</span><strong class="big">${Math.round(acc * 100)}%</strong>${M.type === 'overfit' ? `<span class="muted">Accuracy on its training data</span><strong>${Math.round(trainAcc * 100)}%</strong>` : ''}</div>` : ''}
+    <div id="tmsg">${trainMsg(sc, M, st, res, acc, kAcc, best)}</div></section></div>`;
+  wireTrain(sc, M, st, mi, T, res, acc, kAcc, best);
+}
+function plotSVG(sc, st, res){
+  const P = 40, W = 360, X = v => P + v / 10 * W, Y = v => P + W - v / 10 * W;
+  let g = '';
+  if (st.pts.some(p => p[2] === 'A') && st.pts.some(p => p[2] === 'B')) {
+    const n = 20, c = W / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + .5) / n * 10, y = (j + .5) / n * 10, r = knn(st.pts, x, y, st.k);
+      g += `<rect x="${P + i * c}" y="${P + W - (j + 1) * c}" width="${c + .5}" height="${c + .5}" fill="${CLR[r.label]}" opacity="${.06 + .1 * r.conf}"/>`; }
+  }
+  const ticks = [0, 5, 10].map(v => `<text x="${X(v)}" y="${P + W + 16}" text-anchor="middle" font-size="11" fill="currentColor">${v}</text><text x="${P - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor">${v}</text>`).join('');
+  const shape = (x, y, l, hollow) => l === 'A' ? `<circle cx="${X(x)}" cy="${Y(y)}" r="${hollow ? 7 : 7}" fill="${hollow ? 'none' : CLR.A}" stroke="${hollow ? CLR.A : '#17142a'}" stroke-width="${hollow ? 3 : 1.5}"/>` : `<rect x="${X(x) - 6.5}" y="${Y(y) - 6.5}" width="13" height="13" fill="${hollow ? 'none' : CLR.B}" stroke="${hollow ? CLR.B : '#17142a'}" stroke-width="${hollow ? 3 : 1.5}"/>`;
+  const pts = st.pts.map(p => shape(p[0], p[1], p[2], false)).join('');
+  const tests = res ? res.map((r, i) => shape(r.x, r.y, r.label, true) + (r.ok ? '' : `<path d="M${X(r.x) - 9} ${Y(r.y) - 9} l18 18 M${X(r.x) + 9} ${Y(r.y) - 9} l-18 18" stroke="#e8401f" stroke-width="3"/>`) + (st.pick === i ? `<circle cx="${X(r.x)}" cy="${Y(r.y)}" r="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>` : '')).join('') : '';
+  return `<rect x="${P}" y="${P}" width="${W}" height="${W}" fill="none" stroke="currentColor" stroke-opacity=".35"/>${g}${ticks}<text x="${P + W / 2}" y="${P + W + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${esc(sc.x)}</text><text transform="translate(14 ${P + W / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${esc(sc.y)}</text>${pts}${tests}<rect id="hit" x="${P}" y="${P}" width="${W}" height="${W}" fill="transparent"/>`;
+}
+function trainMsg(sc, M, st, res, acc, kAcc, best){
+  if (st.done) return `<p class="note"><strong>Mission complete.</strong> ${M.q ? esc(M.q.why) : 'Your bot learned the pattern from your examples.'}</p>`;
+  if (!res) return M.type === 'teach' ? '<p class="muted">Tip: spread your examples across the chart, not all in one corner.</p>' : '';
+  const mcq = q => `<p><strong>${esc(q.ask)}</strong></p><div class="mcq" id="tq">${q.options.map((o, j) => `<button data-q="${j}" aria-pressed="${st.ans === j}">${esc(o)}</button>`).join('')}</div>${st.ans != null && st.ans !== q.answer ? '<p class="note warn">Not quite. Look at where the mistakes are on the chart.</p>' : ''}`;
+  if (M.type === 'teach') return acc >= M.target ? '' : `<p class="note warn">Not good enough yet (target ${Math.round(M.target * 100)}%). Look at the red crosses: add examples near them, then test again.</p>`;
+  if (M.type === 'bias') {
+    if (st.ans !== M.q.answer) return `<p class="note warn">Look at the red crosses. What do the items it got wrong have in common?</p>${mcq(M.q)}`;
+    return acc >= M.target ? '' : `<p class="note">${esc(M.fix)}</p>`;
+  }
+  if (M.type === 'confident') {
+    const found = st.pick != null && res[st.pick] && !res[st.pick].ok && res[st.pick].conf === 1;
+    const rows = res.map((r, i) => `<button class="trow" data-p="${i}" aria-pressed="${st.pick === i}"><span>Item ${i + 1}</span><span>Bot says: <strong>${esc(r.label === 'A' ? sc.A : sc.B)}</strong></span><span>${Math.round(r.conf * 100)}% sure</span><span>${r.ok ? '✓ right' : '✗ wrong'}</span></button>`).join('');
+    return `<div class="tlist">${rows}</div>${st.pick != null && !found ? '<p class="note warn">That one is not a 100%-sure mistake. Look for a ✗ with 100%.</p>' : ''}${found ? mcq(M.q) : ''}`;
+  }
+  if (M.type === 'overfit') {
+    const table = `<table><thead><tr><th>k</th><th>Accuracy on new students</th></tr></thead><tbody>${[1, 3, 5, 7, 9].map((k, j) => `<tr><td>${k}</td><td>${Math.round(kAcc[j] * 100)}%${k === st.k ? ' ← current' : ''}</td></tr>`).join('')}</tbody></table>`;
+    const atBest = kAcc[[1, 3, 5, 7, 9].indexOf(st.k)] === best;
+    return `${st.k === 1 ? '<p class="note warn">k = 1 gets 100% on its own training data. Is it as good on new students? Try other values of k.</p>' : ''}${table}${atBest && st.k !== 1 ? mcq(M.q) : '<p class="muted">Find the k that does best on NEW students.</p>'}`;
+  }
+  return '';
+}
+function wireTrain(sc, M, st, mi, T, res, acc, kAcc, best){
+  const el = $('#app'), svg = $('#plot');
+  const finish = () => { st.done = true; save(); renderTrain(); };
+  svg.addEventListener('click', e => {
+    if (!(M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) || st.done) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const x = (p.x - 40) / 36, y = (400 - p.y) / 36;
+    if (x < 0 || x > 10 || y < 0 || y > 10) return;
+    st.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10, st.label]); save(); renderTrain();
+  });
+  el.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.m != null) { T.m = +t.dataset.m; save(); renderTrain(); return; }
+    if (t.dataset.lab) { st.label = t.dataset.lab; save(); renderTrain(); return; }
+    if (t.dataset.k) { st.k = +t.dataset.k; st.tested = true; save(); renderTrain(); return; }
+    if (t.dataset.p != null) { st.pick = +t.dataset.p; save(); renderTrain(); return; }
+    if (t.dataset.q != null) {
+      st.ans = +t.dataset.q; save();
+      if (st.ans === M.q.answer && (M.type === 'confident' || M.type === 'overfit')) return finish();
+      renderTrain(); return;
+    }
+    if (t.id === 'undo') { st.pts.pop(); save(); renderTrain(); return; }
+    if (t.id === 'clear') { st.pts = []; st.tested = false; save(); renderTrain(); return; }
+    if (t.id === 'test') {
+      const nA = st.pts.filter(p => p[2] === 'A').length, nB = st.pts.length - nA;
+      if (M.type === 'teach' && (nA < 3 || nB < 3)) { $('#tmsg').innerHTML = `<p class="note warn">Add at least 3 ${esc(sc.A.toLowerCase())} and 3 ${esc(sc.B.toLowerCase())} examples first.</p>`; return; }
+      st.tested = true; save();
+      const r = evalSet(st.pts, trainTest(sc), st.k), a = r.filter(z => z.ok).length / r.length;
+      if ((M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && a >= M.target) return finish();
+      renderTrain();
+    }
+  };
 }
 
 /* ---------------- privacy & teacher ---------------- */
