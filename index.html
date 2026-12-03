@@ -429,6 +429,421 @@ gcse:[
   clues:[['The study only found a link (correlation)',1],['The headline says "proves" and "cause"',1],['Other factors were not ruled out',1],['It is about phones',0,'The topic is not the issue; the claim is.']]}
 ]};
 
+/* ---------------- more challenges ---------------- */
+TASKS.y7.push(
+ {id:'y7-food', title:'Favourite food', kind:'out',
+  brief:'Ask the AI for a program that asks for your favourite food, then prints I like (the food) too!',
+  criteria:[C('Says to ask for a food (input)','input|ask|enter|type'),C('Says what to print','print|show|say|like'),C('Says to use the food they typed','food|answer|what they type')],
+  correct:`food = input("What is your favourite food? ")
+print("I like " + food + " too!")`,
+  flawed:`food = input("What is your favourite food? ")
+print("I like" + food + "too!")`,
+  predict:{inputs:['pizza'], ask:'You type pizza. What does the AI\'s program print?', options:['I like pizza too!','I likepizzatoo!','I like food too!','An error message']},
+  tests:[{inputs:['pizza'],contains:['I like pizza too!'],label:'pizza → I like pizza too!'},{inputs:['curry'],contains:['I like curry too!'],label:'curry → I like curry too!'}],
+  hint:'When you join text with +, Python adds no spaces. Where do the spaces need to go?'},
+ {id:'y7-age', title:'Age next year', kind:'out',
+  brief:'Ask the AI for a program that asks how old you are and prints how old you will be next year.',
+  criteria:[C('Says to ask for an age','input|ask|age|old'),C('Says to add 1','add|plus|\\+|next year|one more'),C('Says to print the answer','print|show|tell')],
+  correct:`age = int(input("How old are you? "))
+print("Next year you will be", age + 1)`,
+  flawed:`age = input("How old are you? ")
+print("Next year you will be", age + 1)`,
+  predict:{inputs:['12'], ask:'You type 12. What happens when the AI\'s program runs?', options:['Next year you will be 13','Next year you will be 121','An error message','Nothing happens']},
+  tests:[{inputs:['12'],contains:['Next year you will be 13'],label:'12 → 13'},{inputs:['15'],contains:['Next year you will be 16'],label:'15 → 16'}],
+  hint:'input() gives text. You cannot add the number 1 to text. What turns text into a whole number?'},
+ {id:'y7-secret', title:'Secret password', kind:'out',
+  brief:'Ask the AI for a program that asks for a password. If it is exactly letmein, print Access granted, otherwise print Access denied.',
+  criteria:[C('Says to ask for a password','input|ask|password'),C('Gives the password (letmein)','letmein'),C('Says both messages','granted|denied')],
+  correct:`password = input("Password: ")
+if password == "letmein":
+    print("Access granted")
+else:
+    print("Access denied")`,
+  flawed:`password = input("Password: ")
+if password == "Letmein":
+    print("Access granted")
+else:
+    print("Access denied")`,
+  predict:{inputs:['letmein'], ask:'You type letmein. What does the AI\'s program print?', options:['Access granted','Access denied','letmein','An error message']},
+  tests:[{inputs:['letmein'],contains:['Access granted'],label:'letmein → granted'},{inputs:['hello'],contains:['Access denied'],label:'hello → denied'}],
+  hint:'Python treats capital and small letters as different. Compare the password in the code with the one in the task.'},
+ {id:'y7-money', title:'Pocket money', kind:'out',
+  brief:'Ask the AI for a program that asks how much pocket money you get each week (in pounds) and prints how much that is in a year (52 weeks).',
+  criteria:[C('Says to ask for the weekly amount','input|ask|week|money'),C('Says how many weeks (52)','52|year'),C('Says to print the total','print|show|total')],
+  correct:`money = int(input("Pocket money per week: "))
+print(money * 52)`,
+  flawed:`money = int(input("Pocket money per week: "))
+print(money * 12)`,
+  predict:{inputs:['5'], ask:'You type 5. What does the AI\'s program print?', options:['260','60','552','An error message']},
+  tests:[{inputs:['5'],exact:'260',label:'5 → 260'},{inputs:['2'],exact:'104',label:'2 → 104'}],
+  hint:'How many weeks are there in a year? Is that the number in the code?'}
+);
+TASKS.y8.push(
+ {id:'y8-table10', title:'Times table to 10', kind:'out',
+  brief:'Ask the AI for a program that asks for a number and uses a loop to print that number times 1, times 2, up to times 10 (just the answers).',
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a loop','loop|repeat|for|range'),C('Says how far (up to 10)','10|ten')],
+  correct:`n = int(input("Which number? "))
+for i in range(1, 11):
+    print(n * i)`,
+  flawed:`n = int(input("Which number? "))
+for i in range(1, 10):
+    print(n * i)`,
+  predict:{inputs:['3'], line:-1, ask:'You type 3. What is the LAST number the AI\'s program prints?'},
+  tests:[{inputs:['2'],exact:'2\n4\n6\n8\n10\n12\n14\n16\n18\n20',label:'2 → 2, 4, … 20'},{inputs:['5'],contains:['50'],label:'5 → ends with 50'}],
+  hint:'range(1, 10) stops before 10. Which stop value gives you times 10?'},
+ {id:'y8-letters', title:'Count the letters', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that asks for a word and uses a loop to count how many letters it has, then prints the count.',
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Says to use a loop','loop|for|each|repeat'),C('Says to count','count|how many|number of')],
+  correct:`word = input("Type a word: ")
+count = 0
+for letter in word:
+    count = count + 1
+print(count)`,
+  flawed:`word = input("Type a word: ")
+count = 1
+for letter in word:
+    count = count + 1
+print(count)`,
+  predict:{inputs:['cat'], ask:'You type cat. What does the AI\'s program print?'},
+  trace:{inputs:['cat'], vars:['letter','count']},
+  tests:[{inputs:['cat'],exact:'3',label:'cat → 3'},{inputs:['a'],exact:'1',label:'a → 1'}],
+  hint:'Before the loop has looked at any letters, what should the count be?'},
+ {id:'y8-guess', title:'Guess the number', kind:'out',
+  brief:'Ask the AI for a guessing game: the secret number is 7. Keep asking for a guess and print Try again until the guess is right, then print Correct!',
+  criteria:[C('Gives the secret number (7)','7|seven|secret'),C('Says to keep asking until right','until|keep|while|loop|repeat'),C('Says both messages','try again|correct')],
+  correct:`secret = 7
+guess = int(input("Guess: "))
+while guess != secret:
+    print("Try again")
+    guess = int(input("Guess: "))
+print("Correct!")`,
+  flawed:`secret = 7
+guess = int(input("Guess: "))
+while guess == secret:
+    print("Try again")
+    guess = int(input("Guess: "))
+print("Correct!")`,
+  predict:{inputs:['3','7'], count:'Try again', ask:'You type 3, then 7. How many times does the AI\'s program print Try again?'},
+  tests:[{inputs:['3','7'],exact:'Try again\nCorrect!',label:'3 then 7 → Try again, Correct!'},{inputs:['1','2','7'],exact:'Try again\nTry again\nCorrect!',label:'1, 2, 7 → Try again twice'}],
+  hint:'The loop should keep going while the guess is NOT the secret. Which sign means "not equal"?'},
+ {id:'y8-shop', title:'Shopping total', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that has a list of prices [2, 5, 3], uses a loop to add them up, and prints Total: and the answer.',
+  criteria:[C('Mentions the list of prices','list|prices|\\['),C('Says to use a loop','loop|for|each'),C('Says to add them up','add|total|sum')],
+  correct:`prices = [2, 5, 3]
+total = 0
+for p in prices:
+    total = total + p
+print("Total:", total)`,
+  flawed:`prices = [2, 5, 3]
+total = 0
+for p in prices:
+    total = total + 1
+print("Total:", total)`,
+  predict:{inputs:[], ask:'What does the AI\'s program print?'},
+  trace:{inputs:[], vars:['p','total']},
+  tests:[{inputs:[],exact:'Total: 10',label:'prints Total: 10'}],
+  hint:'Your trace shows what gets added each time. Should it be 1, or the price?'},
+ {id:'y8-while', title:'Countdown with while', kind:'out', fn:'<module>',
+  brief:'Ask the AI for a program that asks for a number, then uses a while loop to count down to 1, printing each number.',
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a while loop','while|loop|repeat'),C('Says to stop at 1','1|one|stop')],
+  correct:`n = int(input("Start from: "))
+while n > 0:
+    print(n)
+    n = n - 1`,
+  flawed:`n = int(input("Start from: "))
+while n >= 0:
+    print(n)
+    n = n - 1`,
+  predict:{inputs:['3'], line:-1, ask:'You type 3. What is the LAST number the AI\'s program prints?'},
+  trace:{inputs:['3'], vars:['n']},
+  tests:[{inputs:['3'],exact:'3\n2\n1',label:'3 → 3, 2, 1'},{inputs:['1'],exact:'1',label:'1 → 1'}],
+  hint:'Should the loop still run when n is 0?'}
+);
+TASKS.y9.push(
+ {id:'y9-area', title:'Area of a rectangle', kind:'fn', fn:'area',
+  brief:'Ask the AI for a function area(width, height) that returns the area of a rectangle.',
+  criteria:[C('Names the function or inputs','area|width|height'),C('Says how to work it out','multipl|times|\\*'),C('Says it returns the answer','return')],
+  correct:`def area(width, height):
+    return width * height`,
+  flawed:`def area(width, height):
+    return width * width`,
+  predict:{call:'area(5, 5)', ask:"What does area(5, 5) return with the AI's code?"},
+  tests:[{call:'area(3, 4)',expect:'12'},{call:'area(5, 5)',expect:'25'},{call:'area(2, 7)',expect:'14'}],
+  hint:'A square gives the right answer by luck. Try a rectangle with different sides.'},
+ {id:'y9-teen', title:'Is it a teenager?', kind:'fn', fn:'is_teen',
+  brief:'Ask the AI for a function is_teen(age) that returns True if age is 13 to 19 (including 13 and 19), otherwise False.',
+  criteria:[C('Gives both ages (13 and 19)','13|19'),C('Says the ends are included','includ|inclusive|or equal|>=|<='),C('Says it returns True/False','true|false|return')],
+  correct:`def is_teen(age):
+    return 13 <= age <= 19`,
+  flawed:`def is_teen(age):
+    return 13 < age < 19`,
+  predict:{call:'is_teen(15)', ask:"What does is_teen(15) return with the AI's code?"},
+  tests:[{call:'is_teen(15)',expect:'True'},{call:'is_teen(13)',expect:'True'},{call:'is_teen(19)',expect:'True'},{call:'is_teen(12)',expect:'False'},{call:'is_teen(20)',expect:'False'}],
+  hint:'Test both boundaries: 13 and 19. "Including" means they should be True.'},
+ {id:'y9-larger', title:'The larger number', kind:'fn', fn:'larger',
+  brief:'Ask the AI for a function larger(a, b) that returns whichever number is bigger.',
+  criteria:[C('Names the function or inputs','larger|a|b'),C('Says to compare them','compar|bigger|larger|greater|>'),C('Says it returns the bigger one','return')],
+  correct:`def larger(a, b):
+    if a > b:
+        return a
+    else:
+        return b`,
+  flawed:`def larger(a, b):
+    if a < b:
+        return a
+    else:
+        return b`,
+  predict:{call:'larger(9, 3)', ask:"What does larger(9, 3) return with the AI's code?"},
+  tests:[{call:'larger(3, 9)',expect:'9'},{call:'larger(9, 3)',expect:'9'},{call:'larger(4, 4)',expect:'4'}],
+  hint:'Which number does the code return when a is smaller?'},
+ {id:'y9-letter', title:'Count one letter', kind:'fn', fn:'count_letter',
+  brief:'Ask the AI for a function count_letter(word, letter) that returns how many times the letter appears in the word.',
+  criteria:[C('Names the inputs','word|letter'),C('Says to check each letter (loop)','loop|each|for|every'),C('Says it returns a count','count|how many|return')],
+  correct:`def count_letter(word, letter):
+    count = 0
+    for ch in word:
+        if ch == letter:
+            count = count + 1
+    return count`,
+  flawed:`def count_letter(word, letter):
+    count = 0
+    for ch in word:
+        if ch == letter:
+            pass
+        count = count + 1
+    return count`,
+  predict:{call:"count_letter('banana', 'a')", ask:"What does count_letter('banana', 'a') return with the AI's code?"},
+  tests:[{call:"count_letter('banana', 'a')",expect:'3'},{call:"count_letter('hello', 'z')",expect:'0'},{call:"count_letter('', 'a')",expect:'0'}],
+  hint:'Look at the indentation. Is the count only increased when the letter matches?'},
+ {id:'y9-temp', title:'Celsius to Fahrenheit', kind:'fn', fn:'to_f',
+  brief:'Ask the AI for a function to_f(c) that converts Celsius to Fahrenheit using c × 9 ÷ 5 + 32.',
+  criteria:[C('Names the function or input','to_f|celsius|c'),C('Gives the formula','9|5|32'),C('Says it returns the answer','return')],
+  correct:`def to_f(c):
+    return c * 9 / 5 + 32`,
+  flawed:`def to_f(c):
+    return c * 5 / 9 + 32`,
+  predict:{call:'to_f(0)', ask:"What does to_f(0) return with the AI's code?"},
+  tests:[{call:'to_f(0)',expect:'32.0'},{call:'to_f(100)',expect:'212.0'},{call:'to_f(-40)',expect:'-40.0'}],
+  hint:'0 °C works by luck because 0 times anything is 0. Check the fraction: is it 9/5 or 5/9?'}
+);
+TASKS.gcse.push(
+ {id:'g-insert', title:'Insertion sort', kind:'fn', fn:'insertion_sort',
+  brief:'Ask the AI for insertion_sort(items) that returns a new list sorted in ascending order using insertion sort.',
+  criteria:[C('Says ascending order','ascend|smallest|increasing'),C('Mentions inserting into the sorted part','insert|shift|key|sorted part'),C('Says it returns a list','return|list')],
+  correct:`def insertion_sort(items):
+    items = items[:]
+    for i in range(1, len(items)):
+        key = items[i]
+        j = i - 1
+        while j >= 0 and items[j] > key:
+            items[j + 1] = items[j]
+            j = j - 1
+        items[j + 1] = key
+    return items`,
+  flawed:`def insertion_sort(items):
+    items = items[:]
+    for i in range(1, len(items)):
+        key = items[i]
+        j = i - 1
+        while j > 0 and items[j] > key:
+            items[j + 1] = items[j]
+            j = j - 1
+        items[j + 1] = key
+    return items`,
+  predict:{call:'insertion_sort([2, 1])', ask:"What does insertion_sort([2, 1]) return with the AI's code?"},
+  tests:[{call:'insertion_sort([3, 1, 2])',expect:'[1, 2, 3]'},{call:'insertion_sort([2, 1])',expect:'[1, 2]'},{call:'insertion_sort([])',expect:'[]'},{call:'insertion_sort([1, 2, 3])',expect:'[1, 2, 3]'}],
+  hint:'Can the item at index 0 ever be shifted? Check the while condition.'},
+ {id:'g-merge', title:'Merge two sorted lists', kind:'fn', fn:'merge',
+  brief:'Ask the AI for merge(a, b) that combines two sorted lists into one sorted list (the merge step of merge sort).',
+  criteria:[C('Says both lists are sorted','sort'),C('Mentions comparing the front items','compar|front|smallest|pointer|index'),C('Mentions leftover items','left|remain|rest|leftover')],
+  correct:`def merge(a, b):
+    result = []
+    i = 0
+    j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            result.append(a[i])
+            i = i + 1
+        else:
+            result.append(b[j])
+            j = j + 1
+    result = result + a[i:] + b[j:]
+    return result`,
+  flawed:`def merge(a, b):
+    result = []
+    i = 0
+    j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            result.append(a[i])
+            i = i + 1
+        else:
+            result.append(b[j])
+            j = j + 1
+    result = result + a[i:]
+    return result`,
+  predict:{call:'merge([1, 4], [2, 3])', ask:"What does merge([1, 4], [2, 3]) return with the AI's code?"},
+  tests:[{call:'merge([1, 4], [2, 3])',expect:'[1, 2, 3, 4]'},{call:'merge([1, 2], [3, 4])',expect:'[1, 2, 3, 4]'},{call:'merge([], [5])',expect:'[5]'}],
+  hint:'When one list runs out, what happens to the items left in the OTHER list?'},
+ {id:'g-strength', title:'Password strength', kind:'fn', fn:'strength',
+  brief:'Ask the AI for strength(pw) that scores a password: +1 for 8 or more characters, +1 for containing a digit, +1 for containing a capital letter.',
+  criteria:[C('Gives the length rule (8+)','8|eight|length'),C('Mentions digits and capitals','digit|number|capital|upper'),C('Says it returns a score','score|return|point')],
+  correct:`def strength(pw):
+    score = 0
+    if len(pw) >= 8:
+        score = score + 1
+    has_digit = False
+    has_upper = False
+    for ch in pw:
+        if ch.isdigit():
+            has_digit = True
+        if ch.isupper():
+            has_upper = True
+    if has_digit:
+        score = score + 1
+    if has_upper:
+        score = score + 1
+    return score`,
+  flawed:`def strength(pw):
+    score = 0
+    if len(pw) >= 8:
+        score = score + 1
+    has_digit = False
+    has_upper = False
+    for ch in pw:
+        if ch.isdigit():
+            has_digit = True
+        if ch.islower():
+            has_upper = True
+    if has_digit:
+        score = score + 1
+    if has_upper:
+        score = score + 1
+    return score`,
+  predict:{call:"strength('Passw0rd')", ask:"What does strength('Passw0rd') return with the AI's code?"},
+  tests:[{call:"strength('Passw0rd')",expect:'3'},{call:"strength('password')",expect:'1'},{call:"strength('abc')",expect:'0'},{call:"strength('ABC123')",expect:'2'}],
+  hint:'Which string method checks for a CAPITAL letter?'},
+ {id:'g-grid', title:'Count in a 2D grid', kind:'fn', fn:'count_in_grid',
+  brief:'Ask the AI for count_in_grid(grid, target) that returns how many times target appears anywhere in a 2D list.',
+  criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Mentions nested loops','nested|loop|each row|for'),C('Says it returns a count','count|how many|return')],
+  correct:`def count_in_grid(grid, target):
+    count = 0
+    for row in grid:
+        for cell in row:
+            if cell == target:
+                count = count + 1
+    return count`,
+  flawed:`def count_in_grid(grid, target):
+    count = 0
+    for row in grid:
+        for cell in grid[0]:
+            if cell == target:
+                count = count + 1
+    return count`,
+  predict:{call:'count_in_grid([[1, 2], [2, 3]], 2)', ask:"What does count_in_grid([[1, 2], [2, 3]], 2) return with the AI's code?"},
+  tests:[{call:'count_in_grid([[1, 2], [2, 3]], 2)',expect:'2'},{call:'count_in_grid([[1, 1], [2, 2]], 2)',expect:'2'},{call:'count_in_grid([[5]], 5)',expect:'1'},{call:'count_in_grid([], 1)',expect:'0'}],
+  hint:'The inner loop should go through the current row. Which list is it looping over?'},
+ {id:'g-top', title:'Top scorer', kind:'fn', fn:'top_scorer',
+  brief:'Ask the AI for top_scorer(names, scores): two lists in the same order. Return the name with the highest score.',
+  criteria:[C('Describes the two lists','names|scores|parallel|two lists'),C('Says to find the highest','highest|max|biggest|top'),C('Says to return the name','name|return')],
+  correct:`def top_scorer(names, scores):
+    best = 0
+    for i in range(1, len(scores)):
+        if scores[i] > scores[best]:
+            best = i
+    return names[best]`,
+  flawed:`def top_scorer(names, scores):
+    best = 0
+    for i in range(1, len(scores)):
+        if scores[i] < scores[best]:
+            best = i
+    return names[best]`,
+  predict:{call:"top_scorer(['Ali', 'Bea', 'Cal'], [5, 9, 3])", ask:"What does top_scorer(['Ali', 'Bea', 'Cal'], [5, 9, 3]) return with the AI's code?"},
+  tests:[{call:"top_scorer(['Ali', 'Bea', 'Cal'], [5, 9, 3])",expect:"'Bea'"},{call:"top_scorer(['Ali'], [4])",expect:"'Ali'"},{call:"top_scorer(['A', 'B'], [2, 1])",expect:"'A'"}],
+  hint:'Is the code keeping the highest score so far, or the lowest?'}
+);
+
+Object.assign(SVG, {
+ snow:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a snowy street with houses and falling snow"><rect width="400" height="220" fill="#b9c7d6"/><rect x="30" y="70" width="100" height="90" fill="#8a6f5e"/><path d="M24 74 L80 32 L136 74 Z" fill="#f4f7fb"/><rect x="230" y="60" width="130" height="100" fill="#7d8e9e"/><path d="M222 64 L295 20 L368 64 Z" fill="#f4f7fb"/><g fill="#e9eef4"><rect x="50" y="95" width="22" height="22"/><rect x="250" y="85" width="24" height="24"/><rect x="310" y="85" width="24" height="24"/></g><rect y="150" width="400" height="70" fill="#f4f7fb"/><g fill="#fff">${Array.from({length:40},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%150}" r="2.2"/>`).join('')}</g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#17142a" font-family="system-ui">Illustration standing in for the shared photo</text></svg>`,
+ bridge:`<svg viewBox="0 0 400 220" role="img" aria-label="Illustration: a road bridge with a broken middle section over a river"><rect width="400" height="220" fill="#cfd9e3"/><rect y="150" width="400" height="70" fill="#5f7f8c"/><rect x="40" y="110" width="20" height="60" fill="#6b6b75"/><rect x="340" y="110" width="20" height="60" fill="#6b6b75"/><path d="M0 100 H170 L180 120 L150 118 Z" fill="#8b8b96"/><path d="M400 100 H230 L222 122 L252 116 Z" fill="#8b8b96"/><rect x="0" y="96" width="168" height="8" fill="#a4a4ae"/><rect x="232" y="96" width="168" height="8" fill="#a4a4ae"/><g fill="#8b8b96"><rect x="185" y="150" width="14" height="8"/><rect x="205" y="156" width="10" height="6"/></g><text x="200" y="208" text-anchor="middle" font-size="12" fill="#fff" font-family="system-ui">Illustration standing in for the shared photo</text></svg>`
+});
+const chartSVG = c => {
+  const W = 400, n = c.bars.length, gap = 300 / n, bw = Math.min(70, gap * .7), base = c.base ?? 0, top = c.top;
+  const bars = c.bars.map(([lab, v], i) => { const h = Math.max(0, (v - base) / (top - base) * 150), x = 90 + i * gap + (gap - bw) / 2;
+    return `<rect x="${x}" y="${180 - h}" width="${bw}" height="${h}" fill="${i === n - 1 ? '#e8401f' : '#5b34e0'}"/><text x="${x + bw / 2}" y="198" text-anchor="middle" font-size="${n > 6 ? 9 : 12}" font-family="system-ui" fill="currentColor">${lab}</text>${n <= 6 ? `<text x="${x + bw / 2}" y="${174 - h}" text-anchor="middle" font-size="11" font-family="system-ui" fill="currentColor">${v}</text>` : ''}`; }).join('');
+  return `<svg viewBox="0 0 ${W} 210" role="img" aria-label="Bar chart: ${c.title}"><text x="20" y="20" font-size="14" font-weight="700" font-family="system-ui" fill="currentColor">${c.title}</text><line x1="80" y1="30" x2="80" y2="180" stroke="currentColor"/><line x1="80" y1="180" x2="390" y2="180" stroke="currentColor"/><text x="74" y="184" text-anchor="end" font-size="11" font-family="system-ui" fill="currentColor">${base}</text><text x="74" y="34" text-anchor="end" font-size="11" font-family="system-ui" fill="currentColor">${top}</text>${bars}</svg>`;
+};
+
+CHECK.y7.push(
+ {type:'email', from:'StreamBox Support <billing@streambox-help-desk.net>', subject:'URGENT: Your account will be deleted in 24 hours', text:'We could not take your last payment. Click the link below within 24 hours and enter your card details, or your account and all your playlists will be deleted forever.',
+  answer:1, why:'A phishing scam. The sender\'s address is not the company\'s real website, it rushes you, and it asks for card details. Real companies tell you to log in through their own app instead.',
+  clues:[['The sender address is not the company\'s own website',1],['It gives you only 24 hours',1],['It asks for card details through a link',1],['It has the company\'s name in it',0,'Anyone can type a company name. Check the actual address.']]},
+ {type:'post', who:'Millbrook Academy', ini:'MA', age:'School page since 2015', when:'Mon', text:'Reminder: Year 7 parents\' evening is on Thursday from 5pm to 7pm. Please book your slots through the school app as usual.', stats:'38 likes',
+  answer:0, why:'Genuine. It comes from the school\'s long-standing page, matches what the school app says, and does not ask for any personal information.',
+  clues:[['It is the school\'s long-standing page',1],['It sends you to the usual school app',1],['It asks for no personal information',1],['It only has 38 likes',0,'A small number of likes does not make something fake.']]},
+ {type:'post', who:'AmazingFacts4U', ini:'AF', age:'Account created 2 months ago', when:'5h', text:'Did you know? Goldfish only have a 3-second memory! That\'s why they never get bored swimming round the bowl.', stats:'12k likes · 8k shares',
+  answer:1, why:'This is a myth. Experiments show goldfish can remember things for months. Fact accounts often share catchy claims without checking.',
+  clues:[['No source or link for the claim',1],['A science website says otherwise',1],['It sounds too neat to be true',1],['Thousands of people shared it',0,'Lots of shares only means lots of people believed it.']]},
+ {type:'image', img:'snow', caption:'"Heavy snow in Millbrook TODAY!" (posted on 14 July)', details:[['Date posted','14 July'],['Weather service','Millbrook: sunny, 24°C today'],['First found online','2018, on a site about another country']],
+  answer:3, why:'The photo is real, but it is from 2018 and somewhere else. Snow in July with a 24°C forecast is a big clue.',
+  clues:[['A weather forecast says it is 24°C',1],['A reverse image search finds it from 2018',1],['It does not make sense for July',1],['The snow looks very real',0,'It IS a real photo. It is just being used wrongly.']]},
+ {type:'post', who:'FreeCoinz_Generator', ini:'FC', age:'Account created yesterday', when:'1h', text:'Get 10,000 FREE game coins! Just send us your game username AND password and we\'ll add them to your account in 5 minutes!', stats:'900 likes',
+  answer:1, why:'A scam to steal your game account. Nobody ever needs your password to give you something, and "coin generators" are never real.',
+  clues:[['It asks for your password',1],['The account was made yesterday',1],['Free coins is too good to be true',1],['It mentions a popular game',0,'Scammers use popular games on purpose.']]}
+);
+CHECK.y8.push(
+ {type:'text', label:'Book summary handed in for homework', text:'In "The Lighthouse Keeper\'s Daughter", Mara discovers her father\'s secret in Chapter 14, when she finds the hidden map under the stairs. This moment changes everything and shows the importance of family.',
+  answer:2, why:'AI-generated. The book only has 12 chapters and has no hidden map: the AI made up details that sound right. Always check AI summaries against the real text.',
+  clues:[['Details that are not in the actual book',1],['A chapter number the book does not have',1],['Vague phrases like "changes everything"',1],['It names the main character correctly',0,'AI often gets easy details right and invents the rest.']]},
+ {type:'article', outlet:'Riverbend Gazette', head:'Teen raises £2,000 for hospice with sponsored swim', by:'By Priya Nandra · 18 March', text:'Fourteen-year-old Sam Ortiz swam 200 lengths at Riverbend Leisure Centre. The hospice\'s fundraising manager thanked Sam, and the fundraising page is linked in the article.',
+  answer:0, why:'Genuine. Named reporter, date, a quote from the organisation, and a link to the fundraising page you can check.',
+  clues:[['A named reporter and date',1],['A quote from the hospice itself',1],['A link to the fundraising page',1],['It is a feel-good story',0,'Happy stories can be real or fake. Check the evidence.']]},
+ {type:'post', who:'DailyWisdomQuotes', ini:'DW', age:'Account created 1 year ago', when:'3d', text:'"The only failure is never trying." — Dr Helen Marsh, Nobel Prize winner. (shown over a sunset photo)', stats:'25k likes',
+  answer:1, why:'Made up: no Nobel Prize winner called Dr Helen Marsh exists. Fake quotes are often given an important-sounding name to make them seem true.',
+  clues:[['The person cannot be found on the Nobel Prize list',1],['The same quote appears with different names elsewhere',1],['No source for where it was said',1],['It has a nice sunset photo',0,'A pretty picture tells you nothing about whether the quote is real.']]},
+ {type:'chart', chart:{title:'Our cafe is BOOMING! (Jan–Mar)', bars:[['Jan',40],['Feb',45],['Mar',52]], base:0, top:60}, text:'Posted by a cafe advertising for investors.',
+  reveal:{title:'Full year: Jan–Dec', bars:[['J',40],['F',45],['M',52],['A',48],['M',42],['J',38],['J',33],['A',30],['S',29],['O',27],['N',26],['D',25]], base:0, top:60},
+  answer:3, why:'Cherry-picked. The months shown are real, but the full year shows sales falling. Choosing only the good part makes the trend look like the opposite.',
+  clues:[['Only three months are shown',1],['The full year tells a different story',1],['It is trying to get money from investors',1],['The bars are purple',0,'Colours are not the problem. The missing months are.']]},
+ {type:'email', from:'Rewards Team <prizes@survey-winner-uk.info>', subject:'Congratulations! You\'ve won a £500 voucher', text:'Thank you for completing our survey! To claim your £500 shopping voucher, reply with your full name, home address and date of birth.',
+  answer:1, why:'A scam. You did not enter anything, the address is a random website, and it asks for personal details that can be used to steal your identity.',
+  clues:[['You never entered a survey',1],['It asks for your address and date of birth',1],['The sender is a random website',1],['It says "Congratulations"',0,'Polite or exciting wording proves nothing.']]}
+);
+CHECK.y9.push(
+ {type:'post', who:'ClipsDaily', ini:'CD', age:'Account created last week', when:'6h', text:'VIDEO: TV presenter Jordan Vale says "school should be optional" in a shocking interview! (30-second clip, only shared by this account)', stats:'40k views',
+  answer:2, why:'Likely a deepfake. The lip movements do not match the words, no news outlet has the interview, and it comes from a brand-new account.',
+  clues:[['Lip movements do not match the words',1],['No news outlet has the full interview',1],['Shared only by a new account',1],['It has lots of views',0,'Views measure attention, not truth.']]},
+ {type:'article', outlet:'The Daily Spoof', head:'Government to replace homework with compulsory naps', by:'Satire · 1 April', text:'In a bold move, ministers announced that from September all homework will be replaced with a 45-minute nap. (Shared by a friend with the caption "FINALLY!! It\'s official!")',
+  answer:3, why:'The article is real satire, a joke, but shared as if it were news. The site labels itself as satire and the date is 1 April.',
+  clues:[['The site says it is satire',1],['The date is 1 April',1],['No official government source says this',1],['Your friend believed it',0,'Someone else believing it does not make it news.']]},
+ {type:'text', label:'Screenshot shared in a group chat', text:'"Leaked messages from the head teacher: \'We are cancelling the school trip because the pupils don\'t deserve it.\'" The screenshot shows the time as 25:14, and nobody can find the original.',
+  answer:1, why:'Fake. Screenshots are very easy to make up, there is no original, and 25:14 is not a real time.',
+  clues:[['The time shown (25:14) is impossible',1],['Nobody can find the original messages',1],['Screenshots are easy to fake',1],['It is in a group chat with friends',0,'Being shared by friends does not make it true.']]},
+ {type:'text', label:'Poster in a corridor: "Favourite subjects"', text:'Computing 45% · Art 35% · PE 30% · Maths 20%. "Computing is the favourite subject!"',
+  answer:3, why:'The numbers add up to 130%, so something is wrong. Maybe pupils could pick more than one, which the poster does not say. Always check that percentages make sense.',
+  clues:[['The percentages add up to more than 100%',1],['It does not say how many pupils were asked',1],['It does not say if pupils could pick more than one',1],['Computing is at the top',0,'The order is not the problem. The maths is.']]},
+ {type:'text', label:'Answer from a chatbot', text:'"Yes, Millbrook Bridge was built in 1854. Source: Millbrook Times, \'Our historic bridge\', 12 May 2019 (link)." The link goes to a "page not found" error, and the Millbrook Times archive has no such article.',
+  answer:2, why:'An AI "hallucination". Chatbots can invent sources that look real. A citation is only useful if you open it and it says what is claimed.',
+  clues:[['The link goes to "page not found"',1],['The newspaper archive has no such article',1],['A source is given, which looks trustworthy',0,'A made-up source can look exactly like a real one. Open it.'],['It gives an exact date',0,'Exact details can be invented too.']]}
+);
+CHECK.gcse.push(
+ {type:'text', label:'"Research summary" posted on a revision forum', text:'"A 2024 study of 12,000 students found that revising with music improves exam grades by 73.4% (p < 0.001)." No authors, journal or DOI are given, and searching finds no such study.',
+  answer:2, why:'Likely AI-generated or invented. Real studies name authors and a journal and can be found. A 73.4% improvement in grades is implausibly large.',
+  clues:[['No authors, journal or DOI',1],['The study cannot be found',1],['The effect size is implausibly large',1],['It quotes a p-value',0,'Statistics can be invented as easily as words.']]},
+ {type:'image', img:'bridge', caption:'"Millbrook Bridge has COLLAPSED this morning"', details:[['Image metadata','Edited in a photo editing app 20 minutes before posting'],['Council traffic page','Bridge open, no incidents'],['Local news','Nothing reported']],
+  answer:1, why:'A manipulated image. The metadata shows recent editing, and the council and local news say the bridge is fine. Edited images can look completely real.',
+  clues:[['Metadata shows it was edited just before posting',1],['The council says the bridge is open',1],['No local news reports it',1],['The damage looks dramatic',0,'Dramatic images are shared more, which is exactly why people fake them.']]},
+ {type:'text', label:'Estate agent leaflet', text:'"The average salary in Littlewood village is £85,000!" The village has 40 working adults. One of them, a tech company founder, earns £2 million a year. The median salary is £32,000.',
+  answer:3, why:'Real figures, misleading claim. One huge salary pulls the mean up a lot. The median (£32,000) better represents a typical person.',
+  clues:[['One extreme value (an outlier) skews the mean',1],['The median is much lower',1],['The sample is small (40 people)',1],['The number is very precise',0,'Precision does not mean it is representative.']]},
+ {type:'post', who:'#BanBlueberryMilk (trending)', ini:'#', age:'50 accounts, all created in the same week', when:'today', text:'Dozens of accounts posted the exact same message within ten minutes: "Blueberry milk is ruining our kids. Share if you agree! #BanBlueberryMilk". Most have default profile pictures and no other posts.',
+  answer:1, why:'A coordinated bot network: fake accounts making a topic look more popular than it is. Look at who is posting, not just how many.',
+  clues:[['All the accounts were created the same week',1],['Identical wording posted within minutes',1],['Default pictures and no other posts',1],['It is trending',0,'Trending can be bought or faked by bots.']]},
+ {type:'article', outlet:'The Northern Record', head:'New rules require AI chatbots to label generated images', by:'By Amira Hassan, technology correspondent · 2 December', text:'The regulator published the guidance on its website on Monday. The article quotes the regulator\'s spokesperson and an independent expert, and links to the full document.',
+  answer:0, why:'Genuine. A named specialist reporter, two different sources including an independent expert, and a link to the original document.',
+  clues:[['It links to the original document',1],['It quotes an independent expert as well as the regulator',1],['A named specialist reporter',1],['It is about AI',0,'The topic is not a clue either way.']]}
+);
+
 /* ---------------- helpers & storage ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -436,8 +851,20 @@ const KEY = 'pairlab:v1';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
 S.year ||= 'y7'; S.tasks ||= {}; S.checks ||= {}; S.exam ||= {}; S.cur ||= {}; S.ci ||= {};
-S.settings = Object.assign({flawed:true, examMins:30}, S.settings || {});
+S.settings = Object.assign({flawed:true, examMins:30, shuffle:true}, S.settings || {});
+S.order ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+function ordered(kind, year, n){
+  const nat = [...Array(n).keys()];
+  if (!S.settings.shuffle) return nat;
+  const k = kind + '-' + year; let o = S.order[k];
+  if (!Array.isArray(o) || o.length !== n || [...o].sort((a, b) => a - b).some((v, i) => v !== i)) {
+    o = nat.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    S.order[k] = o; save();
+  }
+  return o;
+}
+const labList = () => ordered('lab', S.year, TASKS[S.year].length).map(i => TASKS[S.year][i]);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- Python runner (Skulpt: Python written in JavaScript, runs in this page) ---------------- */
@@ -530,8 +957,8 @@ const PII = [
 const piiCheck = t => { for (const [re, what] of PII) if (re.test(t)) return what; return null; };
 
 /* ---------------- routing ---------------- */
-const VIEWS = {lab:'Code with AI', check:'Real or fake?', exam:'Exam practice', privacy:'Privacy', teacher:'Teacher'};
-function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'lab'; }
+const VIEWS = {check:'Real or fake?', lab:'Code with AI', exam:'Exam practice', privacy:'Privacy', teacher:'Teacher'};
+function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'check'; }
 function renderChrome(){
   $('#years').innerHTML = Object.entries(YEARS).map(([k, y]) => `<button data-year="${k}" aria-pressed="${S.year === k}">${y.label}</button>`).join('');
   const v = view();
@@ -540,7 +967,7 @@ function renderChrome(){
 function render(){
   renderChrome();
   let v = view();
-  if (v === 'exam' && S.year !== 'gcse') v = 'lab';
+  if (v === 'exam' && S.year !== 'gcse') v = 'check';
   clearInterval(examTimer);
   $('#app').onclick = null; $('#app').onchange = null;
   ({lab:renderLab, check:renderCheck, exam:renderExam, privacy:renderPrivacy, teacher:renderTeacher})[v]();
@@ -552,23 +979,24 @@ $('#years').addEventListener('click', e => { const b = e.target.closest('[data-y
 /* ---------------- lab ---------------- */
 const tState = id => (S.tasks[id] ||= {stage:'prompt', prompt:'', ai:'', code:'', runs:0, fails:0, own:[], guess:'', trace:null, reflect:{}, done:false});
 function stagesFor(task){ const y = YEARS[S.year]; const s = ['prompt','predict']; if (y.mid !== 'trace' || task.trace) s.push(y.mid); s.push('fix','reflect'); return s; }
-function curTask(){ const list = TASKS[S.year]; return list.find(t => t.id === S.cur[S.year]) || list[0]; }
+function curTask(){ const list = labList(); return list.find(t => t.id === S.cur[S.year]) || list[0]; }
 
 function renderLab(){
-  const list = TASKS[S.year], task = curTask(), st = tState(task.id), stages = stagesFor(task), y = YEARS[S.year];
+  const list = labList(), task = curTask(), st = tState(task.id), stages = stagesFor(task), y = YEARS[S.year];
   const si = stages.indexOf(st.stage);
   $('#app').innerHTML = `
   <div class="hero"><div><h1>${esc(y.label)}: code with an AI partner</h1><p>${esc(y.blurb)}</p></div>
   <div class="panel"><div class="legend" style="margin:0"><span><b style="background:var(--bot)"></b>Lines the bot wrote</span><span><b style="background:var(--you)"></b>Lines you wrote or changed</span></div><p class="muted" style="margin:.4em 0 0">The AI's code is not always right. Your job is to prove it works before you keep it.</p><p class="pystat" id="pystat"></p></div></div>
   <div class="grid">
    <aside><h3>Tasks</h3><div class="tasks">${list.map(t => { const s = S.tasks[t.id]; return `<button data-task="${t.id}" aria-pressed="${t.id === task.id}"><span>${esc(t.title)}</span><span class="tick">${s?.done ? '✓ done' : s ? 'started' : ''}</span></button>`; }).join('')}</div>
-   <p class="muted" style="margin-top:14px">AI code comes from built-in examples: nothing you type leaves this device.${S.settings.flawed ? ' Flawed AI mode is on.' : ''}</p></aside>
+   ${S.settings.shuffle ? '<div class="row"><button id="reorder">Shuffle the tasks</button></div>' : ''}<p class="muted" style="margin-top:14px">AI code comes from built-in examples: nothing you type leaves this device.${S.settings.flawed ? ' Flawed AI mode is on.' : ''}</p></aside>
    <section class="card fade" aria-live="polite">
     <h2>${esc(task.title)}</h2>
     <ol class="steps">${stages.map((s, i) => `<li class="${i === si ? 'on' : i < si ? 'done' : ''}">${STAGE_NAMES[s]}</li>`).join('')}</ol>
     <div id="stage"></div>
    </section>
   </div>`;
+  $('#reorder')?.addEventListener('click', () => { delete S.order['lab-' + S.year]; save(); renderLab(); pyStat(); });
   $('.tasks').addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (!b) return; S.cur[S.year] = b.dataset.task; save(); renderLab(); pyStat(); });
   ({prompt:stPrompt, predict:stPredict, parsons:stParsons, trace:stTrace, tests:stTests, fix:stFix, reflect:stReflect})[st.stage](task, st);
   if (st.stage !== 'prompt') Py.start().catch(() => {});
@@ -789,7 +1217,7 @@ function stReflect(task, st){
   $('#fin').onclick = () => {
     if (!(r.wrong || '').trim() || !(r.how || '').trim() || !r.checked) { $('#out').innerHTML = '<p class="note warn">Answer all three questions first.</p>'; return; }
     st.done = true; save();
-    const list = TASKS[S.year], i = list.findIndex(t => t.id === task.id), nt = list[i + 1];
+    const list = labList(), i = list.findIndex(t => t.id === task.id), nt = list[i + 1];
     $('#out').innerHTML = `<p class="note"><strong>Task complete.</strong> You proved the code works instead of trusting it.</p>${nt ? `<div class="row"><button class="pri" id="nt">Next task: ${esc(nt.title)}</button></div>` : ''}`;
     if (nt) $('#nt').onclick = () => { S.cur[S.year] = nt.id; save(); renderLab(); pyStat(); };
     $('.tasks [aria-pressed=true] .tick').textContent = '✓ done';
@@ -845,27 +1273,29 @@ function itemHTML(it){
   if (it.type === 'post') return `<div class="post"><div class="who"><div class="av" aria-hidden="true">${esc(it.ini)}</div><div><strong>${esc(it.who)}</strong><div class="meta">${esc(it.age)} · ${esc(it.when)}</div></div></div><p>${esc(it.text)}</p><div class="meta">${esc(it.stats)}</div></div>`;
   if (it.type === 'article') return `<div class="post"><div class="meta">${esc(it.outlet)}</div><h3 style="margin:.3em 0">${esc(it.head)}</h3><div class="meta">${esc(it.by)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'text') return `<div class="post"><div class="meta">${esc(it.label)}</div><p>${esc(it.text)}</p></div>`;
-  if (it.type === 'chart') return `<div class="post"><div class="fig" style="color:var(--ink)">${barSVG(false)}</div><p>${esc(it.text)}</p></div>`;
+  if (it.type === 'chart') return `<div class="post"><div class="fig" style="color:var(--ink)">${it.chart ? chartSVG(it.chart) : barSVG(false)}</div><p>${esc(it.text)}</p></div>`;
+  if (it.type === 'email') return `<div class="post"><div class="kv"><span class="muted">From</span><span class="mono" style="font-size:14px">${esc(it.from)}</span><span class="muted">Subject</span><strong>${esc(it.subject)}</strong></div><hr style="border:0;border-top:1px solid var(--soft);margin:10px 0"><p>${esc(it.text)}</p></div>`;
   if (it.type === 'image') return `<div class="post"><div class="fig">${SVG[it.img]}</div><p><strong>${esc(it.caption)}</strong></p><div class="kv">${it.details.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`;
   return '';
 }
 function renderCheck(){
-  const list = CHECK[S.year], i = Math.min(S.ci[S.year] || 0, list.length - 1), it = list[i], key = S.year + '-' + i;
+  const list = CHECK[S.year], ord = ordered('check', S.year, list.length), i = Math.min(S.ci[S.year] || 0, list.length - 1), it = list[ord[i]], key = S.year + '-' + ord[i];
   const a = (S.checks[key] ||= {v:null, c:[], done:false});
   const score = list.filter((_, k) => S.checks[S.year + '-' + k]?.right).length;
   $('#app').innerHTML = `<div class="hero"><div><h1>Real or fake?</h1><p>Judge each item, then tick the clues you would use to check it. Everything here is invented for practice. No real people or organisations.</p></div>
-   <div class="panel"><p class="big" style="margin:0">${score} / ${list.length} correct</p><p class="muted" style="margin:.3em 0 0">Item ${i + 1} of ${list.length} · ${YEARS[S.year].label}</p></div></div>
+   <div class="panel"><p class="big" style="margin:0">${score} / ${list.length} correct</p><p class="muted" style="margin:.3em 0 0">Item ${i + 1} of ${list.length} · ${YEARS[S.year].label}</p>${S.settings.shuffle ? '<button id="reorder" style="margin-top:10px">Shuffle the items</button>' : ''}</div></div>
    <div class="grid2"><div>${itemHTML(it)}</div>
    <section class="card fade"><h3>What is it most likely to be?</h3><div class="verdicts" id="vd">${V.map((v, k) => `<button data-v="${k}" aria-pressed="${a.v === k}" ${a.done ? 'disabled' : ''}>${v}</button>`).join('')}</div>
    <h3>Which clues would you use?</h3><ul class="clues">${it.clues.map(([t, good, fb], k) => { const on = a.c.includes(k); const cls = a.done ? ((on && good) || (!on && !good) ? 'good' : 'miss') : ''; return `<li class="${cls}"><label><input type="checkbox" data-c="${k}" ${on ? 'checked' : ''} ${a.done ? 'disabled' : ''}><span>${esc(t)}${a.done ? `<span class="fb">${good ? 'Useful clue.' : 'Not a reliable clue.'} ${esc(fb || '')}</span>` : ''}</span></label></li>`; }).join('')}</ul>
    <div class="row">${a.done ? '' : '<button class="pri" id="chk">Check</button>'}${i > 0 ? '<button id="prev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="nxt">Next item</button>' : ''}${a.done ? '<button id="redo">Try again</button>' : ''}</div>
-   <div id="out">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : it.reveal ? `<div class="fig reveal">${SVG[it.reveal]}</div>` : ''}` : ''}</div></section></div>`;
+   <div id="out">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : typeof it.reveal === 'object' ? `<div class="fig reveal" style="color:var(--ink)">${chartSVG(it.reveal)}</div>` : it.reveal ? `<div class="fig reveal">${SVG[it.reveal]}</div>` : ''}` : ''}</div></section></div>`;
   const el = $('#app');
   el.onclick = e => {
     const v = e.target.closest('[data-v]'); if (v && !a.done) { a.v = +v.dataset.v; save(); renderCheck(); return; }
     if (e.target.id === 'chk') { if (a.v == null) { $('#out').innerHTML = '<p class="note warn">Choose an answer first.</p>'; return; } a.done = true; a.right = a.v === it.answer; save(); renderCheck(); }
     if (e.target.id === 'nxt') { S.ci[S.year] = i + 1; save(); renderCheck(); }
     if (e.target.id === 'prev') { S.ci[S.year] = i - 1; save(); renderCheck(); }
+    if (e.target.id === 'reorder') { delete S.order['check-' + S.year]; S.ci[S.year] = 0; save(); renderCheck(); return; }
     if (e.target.id === 'redo') { S.checks[key] = {v:null, c:[], done:false}; save(); renderCheck(); }
   };
   el.onchange = e => { const c = e.target.dataset.c; if (c == null) return; const k = +c; a.c = e.target.checked ? [...a.c, k] : a.c.filter(x => x !== k); save(); };
@@ -887,7 +1317,7 @@ function renderPrivacy(){
     <tr><td>AI responses</td><td>Pre-written examples built into the page. No AI service is contacted and prompts are never sent anywhere. Prompts are still screened on-device for emails, phone numbers, postcodes and personal phrases, to build safe habits.</td></tr>
    </tbody></table></div>
    <p class="muted">For a school deployment, record Spot the Bot in your DPIA and ROPA. Host the HTML file on a school-controlled domain. Prototype: review with your DPO before use with pupils.</p></section></div>`;
-  $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
+  $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
 }
 function renderTeacher(){
   const T = S.settings;
@@ -895,6 +1325,7 @@ function renderTeacher(){
   $('#app').innerHTML = `<h1>Teacher settings</h1><p>These settings apply to this browser only.</p>
   <div class="grid"><section class="card">
    <h3>Flawed AI mode</h3><div class="row"><label><input type="checkbox" id="fl" ${T.flawed ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> The AI deliberately includes one realistic bug (recommended)</label></div>
+   <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle tasks and Real or fake items into a different order for each pupil</label></div>
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
    <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
    <section class="panel"><h3>Year group design</h3><div class="kv">
@@ -903,7 +1334,7 @@ function renderTeacher(){
     <strong>Year 9</strong><span>First one-line and short functions. Predict → own normal, boundary and invalid tests → test and fix. Bugs: wrong operator, &gt; instead of &gt;=, return inside the loop.</span>
     <strong>GCSE</strong><span>As Year 9 with GCSE algorithms, plus timed on-screen exam practice with the AI off.</span></div>
     <p class="muted" style="margin-top:12px">Every task ends with a reflection and a "Copy my work" summary showing the prompt, the AI's draft, the final code and how many lines the pupil wrote or changed.</p></section></div>`;
-  $('#sv').onclick = () => { T.flawed = $('#fl').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
+  $('#sv').onclick = () => { T.flawed = $('#fl').checked; T.shuffle = $('#sh').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
 }
 
 render();
