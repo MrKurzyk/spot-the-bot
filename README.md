@@ -4,7 +4,7 @@ A school-safe AI pair-programming lab and content authenticity trainer for ages 
 
 It opens on **Real or fake?**, where pupils judge posts, emails, articles, images and data claims and pick the clues they would use to check them. In **Code with AI**, pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, rebuild or trace it, test it, find the deliberate bug and fix it.
 
-Each year group has 8 Real or fake items and 8 coding tasks. By default each pupil gets them in their own shuffled order, which stays the same on their device; teachers can switch shuffling off.
+Each year group has 20 Real or fake items and 8 coding tasks. By default each pupil gets them in their own shuffled order, which stays the same on their device; teachers can switch shuffling off.
 
 > Prototype. Review with your school's data protection officer before using it with pupils.
 
