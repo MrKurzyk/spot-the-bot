@@ -178,9 +178,9 @@ details summary{cursor:pointer;font-weight:600;margin:4px 0}
 {
 /* ---------------- content ---------------- */
 const YEARS = {
-  y7:{label:'Year 7', mid:'spot', predict:'mc', blurb:'Printing, variables and input. The AI writes a tiny program; you predict it, spot the line that\'s wrong, then fix it.'},
+  y7:{label:'Year 7', mid:'spot', predict:'mc', blurb:'Printing, variables and input. The AI writes a tiny program; you predict it, spot the wrong line if there is one, then fix it.'},
   y8:{label:'Year 8', mid:'trace', predict:'text', blurb:'Simple loops and totals. Predict what the AI\'s program does, trace the variables, then test and fix it.'},
-  y9:{label:'Year 9', mid:'tests', predict:'text', blurb:'Your first functions. Write your own tests, including a boundary test. Can you catch the AI\'s bug before the hidden tests do?'},
+  y9:{label:'Year 9', mid:'tests', predict:'text', blurb:'Your first functions. Write your own tests, including a boundary test. Can your tests tell whether the AI\'s code works before the hidden tests do?'},
   gcse:{label:'GCSE', mid:'tests', predict:'text', blurb:'GCSE-style algorithms. Test, debug and improve AI code, then practise the on-screen exam with AI switched off.'}
 };
 const STAGE_NAMES = {prompt:'Ask', predict:'Predict', spot:'Spot the line', trace:'Trace', tests:'Your tests', fix:'Test & fix', reflect:'Reflect'};
@@ -2125,6 +2125,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
 S.year ||= 'y7'; S.tasks ||= {}; S.checks ||= {}; S.exam ||= {}; S.cur ||= {}; S.ci ||= {};
 S.settings = Object.assign({flawed:true, examMins:30, shuffle:true}, S.settings || {});
+if (!S.settings.botRight) S.settings.botRight = S.settings.flawed === false ? 'always' : 'sometimes';
 S.order ||= {}; for (const k of Object.keys(S.order)) if (k.startsWith('lab-')) delete S.order[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 function ordered(kind, year, n){
@@ -2270,10 +2271,10 @@ function renderLab(){
   if (!stages.includes(st.stage)) { st.stage = stages.includes('spot') ? 'spot' : 'fix'; save(); }
   const si = stages.indexOf(st.stage);
   $('#app').innerHTML = `
-  <div style="margin-bottom:14px"><h1>${esc(y.label)}: code with an AI partner</h1><p style="margin:.2em 0 0;font-size:15.5px">${esc(y.blurb)} The bot is not always right: prove its code works before you keep it.</p></div>
+  <div style="margin-bottom:14px"><h1>${esc(y.label)}: code with an AI partner</h1><p style="margin:.2em 0 0;font-size:15.5px">${esc(y.blurb)} Sometimes the bot is right and sometimes it isn't. Your job is to find out.</p></div>
   <div class="grid">
    <aside><h3>Tasks</h3><div class="tasks">${list.map(t => { const s = S.tasks[t.id]; return `<button data-task="${t.id}" aria-pressed="${t.id === task.id}"><span>${esc(t.title)}</span><span class="tick">${s?.done ? '✓ done' : s ? 'started' : ''}</span></button>`; }).join('')}</div>
-   <p class="muted" style="margin-top:10px">AI code comes from built-in examples: nothing you type leaves this device.${S.settings.flawed ? ' Flawed AI mode is on.' : ''}</p><p class="pystat" id="pystat"></p></aside>
+   <p class="muted" style="margin-top:10px">AI code comes from built-in examples: nothing you type leaves this device.</p><p class="pystat" id="pystat"></p></aside>
    <section class="card ${fadeIf('l' + task.id + st.stage)}" aria-live="polite">
     <h2>${esc(task.title)}</h2>
     <ol class="steps">${stages.map((s, i) => `<li class="${i === si ? 'on' : i < si ? 'done' : ''}">${STAGE_NAMES[s]}</li>`).join('')}</ol>
@@ -2307,16 +2308,26 @@ function stPrompt(task, st){
     st.missed = key && !new RegExp(key.re, 'i').test(t) ? key.label : null;
     $('#ask').disabled = true; msg.innerHTML = `<p class="note">The AI is writing code…</p>`;
     Py.start().catch(() => {});
-    st.ai = await getAI(task, !!st.missed);
-    st.code = st.ai; st.guess = ''; st.trace = null; st.spot = null; st.mcOpts = null; st.own = []; save();
+    st.ai = await getAI(task, !!st.missed, st);
+    st.code = st.ai; st.guess = ''; st.trace = null; st.spot = null; st.mcOpts = null; st.own = []; st.verdict = null; st.judged = null; save();
     next(task, st);
   };
 }
-async function getAI(task, missed){
+const RIGHT_RATE = {y7:.25, y8:.3, y9:.35, gcse:.4};
+function rightChance(task){
+  const m = S.settings.botRight;
+  if (m === 'never') return 0;
+  if (m === 'always') return 1;
+  if (m === 'sometimes' && S.year === 'y7' && TASKS.y7.indexOf(task) < 3) return 0;
+  return m === 'often' ? Math.min(.65, RIGHT_RATE[S.year] * 2) : RIGHT_RATE[S.year];
+}
+async function getAI(task, missed, st){
   await new Promise(r => setTimeout(r, reduced ? 100 : 800));
   if (missed && task.vague) return task.vague.code;
-  return S.settings.flawed ? task.flawed : task.correct;
+  if (st.roll == null) { st.roll = Math.random(); save(); }
+  return st.roll < rightChance(task) ? task.correct : task.flawed;
 }
+const botRight = (task, st) => st.ai === task.correct;
 const aiBlock = st => `<p class="muted">The AI's code (not yet checked)</p><pre class="code">${esc(st.ai)}</pre>`;
 const norm = s => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/"/g, "'").toLowerCase();
 
@@ -2332,7 +2343,7 @@ function stPredict(task, st){
   el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
    ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
    <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out"></div>`;
-  $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; go(task, st, 'prompt'); };
+  $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; st.verdict = null; st.judged = null; go(task, st, 'prompt'); };
   if (y.predict === 'mc') $('#mc').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; st.guess = b.dataset.o; save(); [...$('#mc').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
   else $('#guess').oninput = e => { st.guess = e.target.value; save(); };
   $('#chk').onclick = async () => {
@@ -2354,28 +2365,29 @@ function stPredict(task, st){
 }
 
 function stSpot(task, st){
-  const el = $('#stage'), lines = st.ai.split('\n'), bugs = bugLines(st, task);
+  const el = $('#stage'), lines = st.ai.split('\n'), bugs = bugLines(st, task), right = bugs.length === 0;
   st.spot ||= {tries:[], found:false}; const sp = st.spot;
-  if (!bugs.length) {
-    el.innerHTML = `<p class="big">The bot's code matches the task this time.</p><p>Flawed AI mode is off, so there may be no mistake. You still need to prove it works with tests.</p><div class="row"><button class="pri" id="nx">Next: test it</button></div>`;
-    $('#nx').onclick = () => next(task, st); return;
-  }
+  const gap = st.missed && task.vague ? ` Your prompt also left a gap, so ${esc(task.vague.guess)}.` : '';
   const draw = () => {
     const reveal = !sp.found && sp.tries.length >= 3;
-    el.innerHTML = `<p class="big">Spot the line where the bot went wrong.</p><p class="muted">Your prediction showed something is off. Click the line you think is wrong.</p>
+    const done = sp.found || reveal;
+    const bugMsg = bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is';
+    el.innerHTML = `<p class="big">Is there a mistake? If so, which line?</p><p class="muted">Sometimes the bot gets it right. Click the line you think is wrong, or say there is no mistake.</p>
     <ol class="lines" aria-label="The bot's code, one button per line">${lines.map((l, i) => {
-      const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = (sp.found || reveal) && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
-      return `<li><button data-l="${i}" class="${cls}" ${sp.found ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
-    <div id="out">${sp.found ? `<p class="note"><strong>Spotted it!</strong> ${bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is'} where the bot went wrong. ${esc(task.hint)}${st.missed && task.vague ? ` Your prompt also left a gap, so ${esc(task.vague.guess)}.` : ''}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
-      : reveal ? `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}${st.missed && task.vague ? ` Your prompt also left a gap, so ${esc(task.vague.guess)}.` : ''}</p><div class="row"><button class="pri" id="nx">Next: fix it</button></div>`
-      : sp.tries.length ? `<p class="note warn">That line is fine. Look again: compare each line with what the task asked for.</p>` : ''}</div>`;
+      const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = done && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
+      return `<li><button data-l="${i}" class="${cls}" ${done ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
+    <div class="row"><button id="none" class="${done && right ? 'pri' : ''}" ${done ? 'disabled' : ''} aria-pressed="${sp.tries.includes('none')}">No mistake: the code looks right</button></div>
+    <div id="out">${sp.found ? (right ? `<p class="note"><strong>Well judged!</strong> The bot got this one right. You'll still prove it with the tests.</p>` : `<p class="note"><strong>Spotted it!</strong> ${bugMsg} where the bot went wrong. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
+      : reveal ? (right ? `<p class="note warn">There was no mistake this time: the bot got it right. That happens, which is why you check rather than assume.</p>` : `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
+      : sp.tries.length ? (sp.tries[sp.tries.length - 1] === 'none' ? `<p class="note warn">There is a mistake somewhere. Look again: compare each line with what the task asked for.</p>` : `<p class="note warn">That line is fine. Look again, or decide whether there is a mistake at all.</p>`) : ''}</div>`;
     el.querySelector('.lines').onclick = e => {
       const b = e.target.closest('[data-l]'); if (!b || sp.found) return;
       const i = +b.dataset.l;
       if (bugs.includes(i)) sp.found = true; else if (!sp.tries.includes(i)) sp.tries.push(i);
       save(); draw(); el.querySelector(`[data-l="${i}"]`)?.focus();
     };
-    $('#nx')?.addEventListener('click', () => next(task, st));
+    $('#none').onclick = () => { if (sp.found) return; if (right) sp.found = true; else sp.tries.push('none'); st.verdict = 'works'; st.judged = right; save(); draw(); };
+    $('#nx')?.addEventListener('click', () => { if (st.judged == null) st.judged = sp.found && !right && !sp.tries.includes('none'); next(task, st); });
   };
   draw();
 }
@@ -2401,7 +2413,7 @@ async function stTrace(task, st){
       const ok = norm(inp.value) === norm(v); td.className = ok ? 'ok' : 'bad'; if (!ok) wrong++;
     }));
     save();
-    $('#out').innerHTML = wrong ? `<p class="note warn">${wrong} cell${wrong > 1 ? 's' : ''} not right yet.</p>` : `<p class="note">Trace complete. Did the values do what the task needs? If not, you have found the bug.</p><div class="row"><button class="pri" id="nx">Next: test and fix</button></div>`;
+    $('#out').innerHTML = wrong ? `<p class="note warn">${wrong} cell${wrong > 1 ? 's' : ''} not right yet.</p>` : `<p class="note">Trace complete. Did the values do what the task needs? If not, you have found a bug.</p><div class="row"><button class="pri" id="nx">Next: test and fix</button></div>`;
     if (!wrong) $('#nx').onclick = () => next(task, st);
   };
   $('#chk').onclick = () => mark(false);
@@ -2434,7 +2446,7 @@ function stTests(task, st){
         const rs = await Py.run(st.ai, ready.map(t => ({call:t.call, expect:t.expect})));
         rs.forEach((r, k) => ready[k].res = r.error ? (r.badExpect ? 'Expected value is not valid Python' : r.error) : (r.passed ? 'pass' : 'FAIL, got ' + r.got));
         st.caught = rs.some(r => !r.passed && !r.badExpect); save(); draw();
-        $('#out').innerHTML = (st.caught ? `<p class="note"><strong>Your tests caught a problem in the AI's code.</strong> That is exactly what testing is for.</p>` : `<p class="note warn">All your tests passed. The AI's code might still have a bug your tests missed. The hidden tests are next.</p>`) + `<div class="row"><button class="pri" id="nx">Next: test and fix</button></div>`;
+        $('#out').innerHTML = (st.caught ? `<p class="note"><strong>Some of your tests failed.</strong> Either the bot's code is wrong, or your expected answer is. Check which before you decide.</p>` : `<p class="note">All your tests passed. Does that mean the code works, or did your tests miss something? Decide next.</p>`) + `<div class="row"><button class="pri" id="nx">Next: test and fix</button></div>`;
         $('#nx').onclick = () => next(task, st);
       } catch(e) { $('#out').innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
     };
@@ -2461,7 +2473,13 @@ function wireEditor(id, ai, onChange){
 const describe = (task, t) => task.kind === 'out' ? `Input <code>${esc(t.inputs.join(', '))}</code>: ${esc(t.label)}` : `<code>${esc(t.call)}</code> should be <code>${esc(t.expect)}</code>`;
 
 function stFix(task, st){
-  const el = $('#stage'), showDetail = S.year !== 'gcse' || true;
+  const el = $('#stage'), needVerdict = !stagesFor(task).includes('spot') && !st.verdict;
+  if (needVerdict) {
+    el.innerHTML = `<p class="big">Before the tests run: do you think the bot's code works?</p>${aiBlock(st)}<p class="muted">Sometimes the bot gets it right. Use your ${stagesFor(task).includes('trace') ? 'trace' : 'tests'} and prediction to decide.</p>
+     <div class="chiprow"><button data-vd="works">I think it works</button><button data-vd="broken">I think it's broken</button></div>`;
+    el.querySelector('.chiprow').onclick = e => { const b = e.target.closest('[data-vd]'); if (!b) return; st.verdict = b.dataset.vd; save(); stFix(task, st); };
+    return;
+  }
   el.innerHTML = `<p class="big">Run the tests. If any fail, fix the code until they all pass.</p>
    ${editor('code', st.code)}
    <div class="legend"><span><b style="background:var(--bot)"></b>Bot line</span><span><b style="background:var(--you)"></b>Your line</span><span id="share"></span></div>
@@ -2483,8 +2501,15 @@ function stFix(task, st){
       const rs = await Py.run(st.code, task.tests.map(t => task.kind === 'out' ? {inputs:t.inputs, contains:t.contains} : {call:t.call, expect:t.expect}));
       const ro = own.length ? await Py.run(st.code, own.map(t => ({call:t.call, expect:t.expect}))) : [];
       st.runs++; const pass = rs.filter(r => r.passed).length, all = pass === rs.length;
-      if (!all) st.fails++; save();
-      out.innerHTML = `<p class="${all ? 'note' : 'note warn'}"><strong>${pass} of ${rs.length} tests pass.</strong>${all ? ' Every test passes.' : ''}</p>
+      if (!all) st.fails++;
+      let judge = '';
+      if (st.judged == null && st.verdict && st.code === st.ai) {
+        st.judged = (st.verdict === 'works') === all;
+        judge = st.verdict === 'works' ? (all ? '<p class="note"><strong>Well judged.</strong> You said it works, and every test agrees: the bot got this one right.</p>' : '<p class="note warn"><strong>You thought it worked, but the tests found a problem.</strong> Good thing you checked.</p>')
+          : (all ? '<p class="note warn"><strong>You thought it was broken, but every test passes.</strong> The bot got this one right. Check before you decide something is wrong, too.</p>' : '<p class="note"><strong>Well judged.</strong> You said it was broken, and the tests agree. Now fix it.</p>');
+      }
+      save();
+      out.innerHTML = `${judge}<p class="${all ? 'note' : 'note warn'}"><strong>${pass} of ${rs.length} tests pass.</strong>${all ? ' Every test passes.' : ''}</p>
        <ul class="res">${rs.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} ${describe(task, task.tests[i])}${r.passed ? '' : `<br><span class="muted">${r.error ? esc(r.error) : 'Got: <code>' + esc(r.got) + '</code>'}</span>`}</li>`).join('')}</ul>
        ${ro.length ? `<p class="muted">Your own tests</p><ul class="res">${ro.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} <code>${esc(own[i].call)}</code> → <code>${esc(own[i].expect)}</code> (${esc(own[i].type)})${r.passed ? '' : ' <span class="muted">got ' + esc(r.error || r.got) + '</span>'}</li>`).join('')}</ul>` : ''}
        ${!all && st.fails >= 2 ? `<p class="note">Hint: ${esc(task.hint)}${st.missed && task.vague ? ` Also, because your prompt left a gap, ${esc(task.vague.guess)}: the task brief says what it should do.` : ''}</p>` : ''}
@@ -2497,15 +2522,16 @@ function stFix(task, st){
 function summary(task, st){
   const p = provenance(st.code, st.ai).filter(Boolean), me = p.filter(x => x === 'me').length, r = st.reflect || {};
   return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, st.missed ? `My prompt didn't cover: ${st.missed}, so the bot guessed.` : 'My prompt covered the key detail.', '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
-    `Lines I wrote or changed: ${me} of ${p.length}`, `Test runs: ${st.runs}`, st.caught != null ? `My own tests caught the bug: ${st.caught ? 'yes' : 'no'}` : '',
+    `Lines I wrote or changed: ${me} of ${p.length}`, `Test runs: ${st.runs}`, st.caught != null ? `Some of my own tests failed: ${st.caught ? 'yes' : 'no'}` : '',
+    `The bot's first draft was ${botRight(task, st) ? 'right' : 'wrong'}. ${st.verdict ? `I said it ${st.verdict === 'works' ? 'worked' : 'was broken'}: ${st.judged ? 'well judged' : 'not quite'}.` : ''}`,
     `What helped me find the problem: ${Array.isArray(r.how) && r.how.length ? r.how.join(', ') : 'not recorded'}`, `How sure I am that my code is right: ${r.sure || 'not recorded'}`, r.note ? `Note: ${r.note}` : ''].filter(x => x !== '').join('\n');
 }
 function stReflect(task, st){
   const el = $('#stage'), r = st.reflect; if (!Array.isArray(r.how)) r.how = [];
   const stages = stagesFor(task);
-  const HOW = ['My prediction', stages.includes('spot') && 'Spotting the line', stages.includes('trace') && 'The trace table', stages.includes('tests') && 'My own tests', 'The test results', 'The hint'].filter(Boolean);
+  const HOW = [botRight(task, st) ? 'Checking it was right' : null, 'My prediction', stages.includes('spot') && 'Spotting the line', stages.includes('trace') && 'The trace table', stages.includes('tests') && 'My own tests', 'The test results', 'The hint'].filter(Boolean);
   el.innerHTML = `<p class="big">Quick reflection: two taps and you're done</p>
-   <p><strong>What helped you find the problem?</strong> <span class="muted">Tap all that helped.</span></p><div class="chiprow" id="how">${HOW.map(h => `<button data-h="${esc(h)}" aria-pressed="${r.how.includes(h)}">${esc(h)}</button>`).join('')}</div>
+   <p><strong>${botRight(task, st) ? 'What helped you decide the code was right?' : 'What helped you find the problem?'}</strong> <span class="muted">Tap all that helped.</span></p><div class="chiprow" id="how">${HOW.map(h => `<button data-h="${esc(h)}" aria-pressed="${r.how.includes(h)}">${esc(h)}</button>`).join('')}</div>
    <p><strong>How sure are you that your code is right now?</strong></p><div class="chiprow" id="sure">${['Very sure', 'Fairly sure', 'Not sure'].map(x => `<button data-s="${x}" aria-pressed="${r.sure === x}">${x}</button>`).join('')}</div>
    <details ${r.note ? 'open' : ''}><summary>Add a note (optional)</summary><textarea id="note" rows="2" style="width:100%" placeholder="Anything you want to remember about this task">${esc(r.note)}</textarea></details>
    <div class="row"><button class="pri" id="fin">Finish task</button><button id="cp">Copy my work</button><span id="cpm" class="muted"></span></div><div id="out"></div>`;
@@ -3326,25 +3352,26 @@ function renderPrivacy(){
     <tr><td>AI responses in Code with AI</td><td>Pre-written examples built into the page. No AI service is contacted and prompts are never sent anywhere. Prompts are still screened on-device for emails, phone numbers, postcodes and personal phrases, to build safe habits.</td></tr>
    </tbody></table></div>
    <p class="muted">For a school deployment, record Spot the Bot in your DPIA and ROPA. Host the HTML file on a school-controlled domain. Prototype: review with your DPO before use with pupils.</p></section></div>`;
-  $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
+  $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true, botRight:'sometimes'}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
 }
 function renderTeacher(){
   const T = S.settings;
   $('#app').onclick = null; $('#app').onchange = null;
   $('#app').innerHTML = `<h1>Teacher settings</h1><p>These settings apply to this browser only.</p>
   <div class="grid"><section class="card">
-   <h3>Flawed AI mode</h3><div class="row"><label><input type="checkbox" id="fl" ${T.flawed ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> The AI deliberately includes one realistic bug (recommended)</label></div>
+   <h3>How often is the bot right?</h3><div class="row"><select id="br">${[['never','Never: every task has a mistake'],['sometimes','Sometimes (recommended): Y7 25%, Y8 30%, Y9 35%, GCSE 40%'],['often','Often: about twice as often'],['always','Always: no deliberate mistakes']].map(([v, l]) => `<option value="${v}" ${T.botRight === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+   <p class="muted">On "Sometimes", Year 7's first 3 tasks always have a mistake. A vague prompt still gets a guessed version, whatever this is set to. Each pupil's result is fixed per task, so improving the prompt cannot re-roll it.</p>
    <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle Real or fake items into a different order for each pupil</label></div>
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
    <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
    <section class="panel"><h3>What's in Spot the Bot</h3><div class="kv">
     <strong>Real or fake?</strong><span>21 to 23 items per year: posts, emails, articles, images and data claims. Pupils choose genuine, fake/scam, AI-generated or real-but-misleading, and the clues they would use. Year 7: scams and obvious fakes. GCSE: risk, bias, provenance and statistics.</span>
-    <strong>Code with AI</strong><span>20 tasks per year. Ask (the prompt must include a key detail, or the bot guesses) → Predict → Spot the line (Y7), trace table (Y8) or own tests (Y9, GCSE) → Test &amp; fix → quick two-tap reflection.</span>
+    <strong>Code with AI</strong><span>20 tasks per year. Ask (the prompt must include a key detail, or the bot guesses) → Predict → Spot the line (Y7), trace table (Y8) or own tests (Y9, GCSE) → decide whether it works → Test &amp; fix → quick two-tap reflection. The bot is sometimes right (Y7 25% up to GCSE 40%), so pupils must judge, not just bug-hunt.</span>
     <strong>Explain it, bot</strong><span>20 items per year. The bot explains a short program in three claims; pupils mark each true or false and can run the code to check.</span>
     <strong>Train the Bot</strong><span>Three missions per year: teach it, biased or missing data, and sure-but-wrong (GCSE: overfitting). Y7 creature cards, Y8 message cards, Y9 an easy chart with photo cards, GCSE the full chart.</span>
     <strong>Exam practice</strong><span>GCSE only. Four random questions per paper from a bank of 43 debug and write questions, marked by hidden tests, AI off.</span></div>
     <p class="muted" style="margin-top:12px">Teacher settings are on this page only (add #teacher to the address). "Copy my work" in Code with AI gives an anonymous summary for your usual homework system.</p></section></div>`;
-  $('#sv').onclick = () => { T.flawed = $('#fl').checked; T.shuffle = $('#sh').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
+  $('#sv').onclick = () => { T.botRight = $('#br').value; T.flawed = T.botRight !== 'always'; T.shuffle = $('#sh').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
 }
 
 render();

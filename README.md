@@ -11,7 +11,7 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 ## Sections
 
 - **Real or fake?** (home page): judge posts, emails, articles, images and data claims.
-- **Code with AI**: prompt the bot, then prove its code works.
+- **Code with AI**: prompt the bot, then prove whether its code works. The bot is sometimes right (about 25% of tasks in Y7, 30% in Y8, 35% in Y9, 40% at GCSE; Y7's first 3 tasks always have a mistake), so pupils commit to a verdict before the tests run. A vague prompt always gets a guessed, wrong version.
 - **Explain it, bot**: the bot explains a short program; pupils mark each claim true or false and can run the code to check.
 - **Train the Bot**: pupils train a simple AI, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. It steps up by year: picture cards of made-up creatures (Y7) and message cards (Y8), where the bot copies the card that looks most like it; an easy chart with word axes and ready-made photo cards (Y9, wolf or dog); and the full chart with free placement and a k slider (GCSE). Runs entirely in the browser.
 - **Exam practice** (GCSE): timed on-screen papers with the AI switched off. Each paper picks 4 questions at random from a bank of 43 debug and write questions, marked by hidden tests.
@@ -29,7 +29,7 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 - Pictures in Real or fake? are placeholders for now and are labelled as such.
 - The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
 - "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.
-- Teacher settings: open the page with `#teacher` on the end of the address (flawed-AI mode on/off, shuffled Real or fake order on/off, exam length).
+- Teacher settings: open the page with `#teacher` on the end of the address (how often the bot is right: never, sometimes, often or always; shuffled Real or fake order on/off, exam length).
 
 ## Running it
 
