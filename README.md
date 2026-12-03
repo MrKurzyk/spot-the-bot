@@ -1,0 +1,38 @@
+# Spot the Bot
+
+A school-safe AI pair-programming lab and content authenticity trainer for ages 11 to 16 (Year 7, Year 8, Year 9 and GCSE), built around England's draft computing curriculum (consultation published 30 November 2026).
+
+Pupils ask an "AI" for code, then have to prove it works before they keep it: predict what it does, rebuild or trace it, test it, find the deliberate bug and fix it. A separate **Real or fake?** section trains pupils to judge posts, articles, images and data claims.
+
+> Prototype. Review with your school's data protection officer before using it with pupils.
+
+## What's in it
+
+| Year group | Focus | Stages |
+| --- | --- | --- |
+| Year 7 | print, variables, input, one if/else | Ask → Predict (multiple choice) → Rebuild jumbled lines → Test & fix → Reflect |
+| Year 8 | simple for loops, running totals | Ask → Predict → Trace table → Test & fix → Reflect |
+| Year 9 | first short functions | Ask → Predict → Write your own tests (normal, boundary, invalid) → Test & fix → Reflect |
+| GCSE | searching, sorting, 2D lists | As Year 9, plus timed on-screen exam practice with the AI switched off |
+
+- The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
+- "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.
+- Teacher settings: open the page with `#teacher` on the end of the address (flawed-AI mode on/off, exam length).
+
+## Running it
+
+It is a single file, `index.html`, with no build step and no server code. Put it on any web space the school controls, or open it directly in a browser.
+
+Python runs in the page using [Skulpt](https://skulpt.org/), loaded from `cdn.jsdelivr.net`. That host must be reachable on the school network.
+
+## Privacy
+
+- No accounts, no names, no cookies, no analytics, no adverts.
+- Progress is saved only in the pupil's own browser (localStorage) and can be deleted from the Privacy page.
+- The AI's code comes from examples built into the page. No AI service is contacted and prompts are never sent anywhere.
+- Prompts are still screened on the device for emails, phone numbers, postcodes and personal phrases, to build safe habits.
+- Fonts are embedded in the file, so there are no requests to font services. The only outside request is the Skulpt download from jsDelivr, which sees the device's IP address but no pupil content.
+
+## Licences
+
+The fonts embedded in `index.html` (DM Sans and Archivo Black) are licensed under the SIL Open Font License 1.1; see `licenses/`.
