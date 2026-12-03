@@ -46,6 +46,7 @@ nav.tabs a:hover{border-color:var(--band)}
 nav.tabs a[aria-current=page]{background:#fff;border-color:var(--band)}
 main{padding:16px max(3vw,12px) 48px;max-width:1280px;margin:0 auto}
 .grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px}
+@media(min-width:821px){.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -2233,8 +2234,20 @@ const PII = [
 const piiCheck = t => { for (const [re, what] of PII) if (re.test(t)) return what; return null; };
 
 /* ---------------- routing ---------------- */
-const VIEWS = {check:'Real or fake?', lab:'Code with AI', explain:'Explain it, bot', train:'Train the Bot', exam:'Exam practice', privacy:'Privacy', teacher:'Teacher'};
-function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'check'; }
+const VIEWS = {check:'Real or fake?', lab:'Code with AI', explain:'Explain it, bot', train:'Train the Bot', exam:'Exam practice', privacy:'Privacy', teacher:'Settings link'};
+function view(){ const h = location.hash.slice(1).split(/[?&]/)[0]; return VIEWS[h] ? h : 'check'; }
+// Settings from the link: ?bot=never&shuffle=0&exam=45&year=y9, in the query or after the # (e.g. #lab?bot=never)
+const BOT_MODES = ['never','sometimes','often','always'];
+function linkSettings(){
+  const q = new URLSearchParams(location.search), hq = location.hash.split(/[?&]/).slice(1).join('&');
+  new URLSearchParams(hq).forEach((v, k) => q.set(k, v));
+  const T = S.settings; let changed = false;
+  if (BOT_MODES.includes(q.get('bot'))) { T.botRight = q.get('bot'); T.flawed = T.botRight !== 'always'; changed = true; }
+  if (q.get('shuffle') === '0' || q.get('shuffle') === '1') { T.shuffle = q.get('shuffle') === '1'; changed = true; }
+  const ex = parseInt(q.get('exam'), 10); if (ex >= 5 && ex <= 120) { T.examMins = ex; changed = true; }
+  if (YEARS[q.get('year')]) { S.year = q.get('year'); changed = true; }
+  if (changed) save();
+}
 function renderChrome(){
   $('#years').innerHTML = Object.entries(YEARS).map(([k, y]) => `<button data-year="${k}" aria-pressed="${S.year === k}">${y.label}</button>`).join('');
   const v = view();
@@ -2257,7 +2270,7 @@ function render(){
   }
   pyStat();
 }
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => { linkSettings(); render(); });
 $('#years').addEventListener('click', e => { const b = e.target.closest('[data-year]'); if (!b) return; S.year = b.dataset.year; save(); render(); });
 
 /* ---------------- lab ---------------- */
@@ -3357,23 +3370,42 @@ function renderPrivacy(){
 function renderTeacher(){
   const T = S.settings;
   $('#app').onclick = null; $('#app').onchange = null;
-  $('#app').innerHTML = `<h1>Teacher settings</h1><p>These settings apply to this browser only.</p>
-  <div class="grid"><section class="card">
+  $('#app').innerHTML = `<h1>Settings link</h1><p>Choose the settings, then share the link with your class. Every computer that opens it uses these settings, and keeps them until another settings link is opened.</p>
+  <div class="grid even"><section class="card">
+   <h3>Open in</h3><div class="row"><select id="yr"><option value="">The pupil's last year group</option>${Object.entries(YEARS).map(([k, y]) => `<option value="${k}">${y.label}</option>`).join('')}</select>
+    <select id="pg">${[['check','Real or fake?'],['lab','Code with AI'],['explain','Explain it, bot'],['train','Train the Bot'],['exam','Exam practice (GCSE)']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
    <h3>How often is the bot right?</h3><div class="row"><select id="br">${[['never','Never: every task has a mistake'],['sometimes','Sometimes (recommended): Y7 25%, Y8 30%, Y9 35%, GCSE 40%'],['often','Often: about twice as often'],['always','Always: no deliberate mistakes']].map(([v, l]) => `<option value="${v}" ${T.botRight === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-   <p class="muted">On "Sometimes", Year 7's first 3 tasks always have a mistake. A vague prompt still gets a guessed version, whatever this is set to. Each pupil's result is fixed per task, so improving the prompt cannot re-roll it.</p>
+   <p class="muted">On "Sometimes", Year 7's first 3 tasks always have a mistake. A vague prompt still gets a guessed version, whatever this is set to.</p>
    <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:20px;height:20px"> Shuffle Real or fake items into a different order for each pupil</label></div>
    <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:110px"><span>minutes</span></div>
-   <div class="row"><button class="pri" id="sv">Save settings</button><span id="sm" class="muted"></span></div></section>
+   <h3>Your link</h3><input id="lk" readonly aria-label="Settings link" style="width:100%">
+   <div class="row"><button class="pri" id="cp">Copy link</button><span id="sm" class="muted" aria-live="polite"></span></div>
+   <p class="muted">Tip: put it on the board or in Teams. Pupils can still switch year group or section after it opens.</p>
+   <p class="muted">If pupils open Spot the Bot from a different address (your school website, say), add this ending to that address instead: <code id="tail"></code></p></section>
    <section class="panel"><h3>What's in Spot the Bot</h3><div class="kv">
     <strong>Real or fake?</strong><span>21 to 23 items per year: posts, emails, articles, images and data claims. Pupils choose genuine, fake/scam, AI-generated or real-but-misleading, and the clues they would use. Year 7: scams and obvious fakes. GCSE: risk, bias, provenance and statistics.</span>
     <strong>Code with AI</strong><span>20 tasks per year. Ask (the prompt must include a key detail, or the bot guesses) → Predict → Spot the line (Y7), trace table (Y8) or own tests (Y9, GCSE) → decide whether it works → Test &amp; fix → quick two-tap reflection. The bot is sometimes right (Y7 25% up to GCSE 40%), so pupils must judge, not just bug-hunt.</span>
     <strong>Explain it, bot</strong><span>20 items per year. The bot explains a short program in three claims; pupils mark each true or false and can run the code to check.</span>
     <strong>Train the Bot</strong><span>Three missions per year: teach it, biased or missing data, and sure-but-wrong (GCSE: overfitting). Y7 creature cards, Y8 message cards, Y9 an easy chart with photo cards, GCSE the full chart.</span>
     <strong>Exam practice</strong><span>GCSE only. Four random questions per paper from a bank of 43 debug and write questions, marked by hidden tests, AI off.</span></div>
-    <p class="muted" style="margin-top:12px">Teacher settings are on this page only (add #teacher to the address). "Copy my work" in Code with AI gives an anonymous summary for your usual homework system.</p></section></div>`;
-  $('#sv').onclick = () => { T.botRight = $('#br').value; T.flawed = T.botRight !== 'always'; T.shuffle = $('#sh').checked; T.examMins = Math.min(120, Math.max(5, +$('#em').value || 30)); save(); $('#sm').textContent = 'Saved.'; };
+    <p class="muted" style="margin-top:12px">This page is not in the menu (add #teacher to the address). "Copy my work" in Code with AI gives an anonymous summary for your usual homework system.</p></section></div>`;
+  const link = () => {
+    const q = new URLSearchParams(); const y = $('#yr').value;
+    q.set('bot', $('#br').value); q.set('shuffle', $('#sh').checked ? '1' : '0'); q.set('exam', String(Math.min(120, Math.max(5, +$('#em').value || 30))));
+    if (y) q.set('year', y);
+    return '#' + $('#pg').value + '?' + q.toString();
+  };
+  const upd = () => { const t = link(); $('#tail').textContent = t; $('#lk').value = location.href.split('#')[0].split('?')[0] + t; $('#sm').textContent = ''; };
+  ['yr','pg','br','sh','em'].forEach(id => { $('#' + id).addEventListener('change', upd); $('#' + id).addEventListener('input', upd); });
+  upd();
+  $('#lk').onfocus = e => e.target.select();
+  $('#cp').onclick = async () => {
+    try { await navigator.clipboard.writeText($('#lk').value); $('#sm').textContent = 'Copied.'; }
+    catch { $('#lk').focus(); $('#lk').select(); $('#sm').textContent = 'Press Ctrl+C to copy.'; }
+  };
 }
 
+linkSettings();
 render();
 }
 </script>

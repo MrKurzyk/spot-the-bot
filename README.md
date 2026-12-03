@@ -29,7 +29,7 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 - Pictures in Real or fake? are placeholders for now and are labelled as such.
 - The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
 - "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.
-- Teacher settings: open the page with `#teacher` on the end of the address (how often the bot is right: never, sometimes, often or always; shuffled Real or fake order on/off, exam length).
+- Settings link: open the page with `#teacher` on the end of the address to build a link with your settings (how often the bot is right, shuffled Real or fake order, exam length, and which year group and section to open in). Share that link with the class: every computer that opens it picks up those settings. You can also add the ending by hand, e.g. `index.html#lab?bot=never&shuffle=0&exam=45&year=y9`.
 
 ## Running it
 
