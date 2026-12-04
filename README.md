@@ -17,6 +17,7 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 - **Explain it, bot**: the bot explains a short program; pupils mark each claim true or false and can run the code to check.
 - **Train the Bot**: pupils train a simple AI, then discover biased training data, confident-but-wrong answers and (GCSE) overfitting. It steps up by year: picture cards of made-up creatures (Y7) and message cards (Y8), where the bot copies the card that looks most like it; an easy chart with word axes and ready-made photo cards (Y9, wolf or dog); and the full chart with free placement and a k slider (GCSE). Runs entirely in the browser.
 - **Exam practice** (GCSE): timed on-screen papers with the AI switched off. Each paper picks 4 questions at random from a bank of 43 debug and write questions, marked by hidden tests.
+- **Accessibility** (the person-in-a-circle button, top right): **Bigger text** (the whole page at about 1.3 times the size) and **Dyslexia-friendly** (the OpenDyslexic font, more spacing, softer colours). Each pupil's choice is kept on their device.
 
 ## Code with AI stages
 
@@ -47,7 +48,7 @@ Python runs in the page using [Skulpt](https://skulpt.org/), loaded from `cdn.js
 - Progress is saved only in the pupil's own browser (localStorage) and can be deleted from the Privacy page.
 - The AI's code comes from examples built into the page. No AI service is contacted and prompts are never sent anywhere.
 - Prompts are still screened on the device for emails, phone numbers, postcodes and personal phrases, to build safe habits.
-- Fonts are embedded in the file, so there are no requests to font services. The only outside request is the Skulpt download from jsDelivr, which sees the device's IP address but no pupil content.
+- DM Sans and Archivo Black are embedded in the file. The outside requests are the Skulpt download from jsDelivr and, only if a pupil switches on Dyslexia-friendly, the OpenDyslexic font from cdnjs.cloudflare.com. Both hosts see the device's IP address but no pupil content. If the font can't be downloaded, Verdana is used instead.
 
 ## Licences
 
