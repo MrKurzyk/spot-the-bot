@@ -29,6 +29,7 @@ Each year group has 21 to 23 Real or fake items (at least 5 of each answer type)
 | GCSE | searching, sorting, 2D lists | As Year 9, plus timed on-screen exam practice with the AI switched off |
 
 - The prompt matters: each task has one key detail (such as the rule or the password). If the pupil's prompt leaves it out, the bot guesses that part wrongly, the pupil is told their prompt left a gap, and they can improve it and ask again.
+- Year 7: the bot also takes the prompt literally. It copies the pupil's messages, numbers, rules, number of lines and which letter, so "say hello on 3 lines" gets `print("Hello")` three times, and "if they are over 15" gets `age > 15`. Text in "quotes" is copied exactly. Only details the brief specifies are read this way. If the wording describes exactly what the task needs, the usual "bot is right" chance still applies.
 - Pictures in Real or fake? are placeholders for now and are labelled as such.
 - The code editor's margin shows which lines the bot wrote (violet) and which the pupil wrote or changed (coral).
 - "Copy my work" produces an anonymous summary (prompt, the AI's draft, final code, reflections) for the school's usual homework system.

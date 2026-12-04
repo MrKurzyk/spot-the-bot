@@ -83,6 +83,7 @@ pre.code{margin:0;padding:0.75rem 0.875rem;background:var(--paper);border:0.125r
 .res li.pass{border-left-color:var(--bot)}.res li.fail{border-left-color:var(--you)}
 .res code{font-size:0.875rem}
 p.note{max-width:none}
+.note code{white-space:pre-wrap}
 .note{border:0.125rem solid var(--bot);padding:0.5rem 0.75rem;background:var(--panel);border-radius:0.75rem;margin:0.625rem 0}
 .warn{border-color:var(--you);background:light-dark(#fff1ec,#2e1a1a)}
 .checks{list-style:none;padding:0;margin:0.5rem 0;display:grid;gap:0.25rem;font-size:0.9375rem}
@@ -271,7 +272,7 @@ print(a + b)`,
   hint:'input() always gives text. Text + text joins it together. What turns text into a whole number?'},
  {id:'y7-hot', title:'Is it hot?', kind:'out',
   brief:'Ask the AI for a program that asks for the temperature and prints It\'s hot! if it is more than 25, otherwise It\'s not hot.',
-  criteria:[C('Says to ask for the temperature','input|ask|enter|temperature'),C('Gives the rule (more than 25)','25|more than|greater|over|bigger|above|higher|hotter'),C('Says both messages','hot')],
+  criteria:[C('Says to ask for the temperature','input|ask|enter|temperature'),C('Gives the rule (more than 25)','25|more than|greater|over|bigger|above|higher|hotter'),C('Says both messages','(?=[\\s\\S]*hot)(?=[\\s\\S]*(not hot|cold|otherwise|else))')],
   correct:`temp = int(input("What is the temperature? "))
 if temp > 25:
     print("It's hot!")
@@ -547,7 +548,7 @@ print("Next year you will be", age + 1)`,
   hint:'input() gives text. You cannot add the number 1 to text. What turns text into a whole number?'},
  {id:'y7-secret', title:'Secret password', kind:'out',
   brief:'Ask the AI for a program that asks for a password. If it is exactly letmein, print Access granted, otherwise print Access denied.',
-  criteria:[C('Says to ask for a password','input|ask|password'),C('Gives the password (letmein)','letmein'),C('Says both messages','granted|denied')],
+  criteria:[C('Says to ask for a password','input|ask|password'),C('Gives the password (letmein)','letmein'),C('Says both messages','(?=[\\s\\S]*granted)(?=[\\s\\S]*(denied|otherwise|else))')],
   correct:`password = input("Password: ")
 if password == "letmein":
     print("Access granted")
@@ -1121,7 +1122,7 @@ print(side + side)`},
   hint:'side × 4 is the perimeter, the distance round the edge. Area is side × side.'},
  {id:'y7-morning', title:'Good morning', kind:'out',
   brief:'Ask the AI for a program that asks for the hour (0 to 23). If it is less than 12, print Good morning, otherwise print Good afternoon.',
-  criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before|under|earlier'),C('Says both messages','morning|afternoon')],
+  criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before|under|earlier'),C('Says both messages','(?=[\\s\\S]*morning)(?=[\\s\\S]*(afternoon|evening|otherwise|else))')],
   correct:`hour = int(input("What hour is it? "))
 if hour < 12:
     print("Good morning")
@@ -1157,7 +1158,7 @@ print(price)`},
   hint:'4 items at £3 each is not 4 + 3. Which operator do you need?'},
  {id:'y7-film', title:'Film rating', kind:'out',
   brief:'Ask the AI for a program that asks your age. If you are 15 or older print You can watch it, otherwise print Too young.',
-  criteria:[C('Says to ask for an age','input|ask|age|old'),C('Gives the rule (15 or older)','15|fifteen'),C('Says both messages','watch|young')],
+  criteria:[C('Says to ask for an age','input|ask|age|old'),C('Gives the rule (15 or older)','15|fifteen'),C('Says both messages','(?=[\\s\\S]*watch)(?=[\\s\\S]*(young|otherwise|else))')],
   correct:`age = int(input("How old are you? "))
 if age >= 15:
     print("You can watch it")
@@ -1202,7 +1203,7 @@ print(hours * 3600)`},
   hint:'How many minutes are in one hour?'},
  {id:'y7-even', title:'Odd or even', kind:'out',
   brief:'Ask the AI for a program that asks for a number and prints Even if it divides by 2 exactly, otherwise Odd. (Hint: % gives the remainder.)',
-  criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divid|2|two'),C('Says both messages','even|odd')],
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divid|2|two'),C('Says both messages','(?=[\\s\\S]*even)(?=[\\s\\S]*(odd|otherwise|else))')],
   correct:`number = int(input("Type a number: "))
 if number % 2 == 0:
     print("Even")
@@ -1256,7 +1257,7 @@ print(20 - cost)`},
   hint:'Change is the note take away the cost. Which way round is the subtraction?'},
  {id:'y7-quiz', title:'Quiz question', kind:'out',
   brief:'Ask the AI for a program that asks "What is 2 + 2?" and prints Correct! if the answer is 4, otherwise Wrong.',
-  criteria:[C('Gives the question','2 \\+ 2|2\\+2|two plus two|question'),C('Says the right answer (4)','4|four'),C('Says both messages','correct|wrong')],
+  criteria:[C('Gives the question','2 \\+ 2|2\\+2|two plus two|question'),C('Says the right answer (4)','4|four'),C('Says both messages','(?=[\\s\\S]*correct)(?=[\\s\\S]*(wrong|otherwise|else))')],
   correct:`answer = input("What is 2 + 2? ")
 if answer == "4":
     print("Correct!")
@@ -2437,9 +2438,123 @@ function rightChance(task){
   if (m === 'sometimes' && S.year === 'y7' && TASKS.y7.indexOf(task) < 3) return 0;
   return m === 'often' ? Math.min(.65, RIGHT_RATE[S.year] * 2) : RIGHT_RATE[S.year];
 }
+/* ---------------- the bot reads Year 7 prompts literally ----------------
+   If the prompt misses the key detail, the bot guesses (task.vague), as before. Otherwise the bot builds
+   its code from the pupil's own words: messages, numbers, rules, how many lines, which letter. Only
+   details the brief itself specifies are read literally; anything else gets the task's usual wording.
+   If the words describe exactly what the task needs, the code is the task's correct code and the usual
+   "is the bot right?" roll applies (so deliberate mistakes still happen). Messages in "quotes" are
+   copied exactly, capital letters included. */
+const LIT = (() => {
+  const W = {zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, thirty:30, forty:40, fifty:50, sixty:60, hundred:100};
+  const NUM = new RegExp(`-?\\d+(?:\\.\\d+)?|\\b(?:${Object.keys(W).join('|')})\\b`, 'gi');
+  const num = t => /\d/.test(t) ? +t : W[t.toLowerCase()];
+  const nums = p => (p.match(NUM) || []).map(num);
+  const quotes = p => [...p.matchAll(/"([^"\n]*)"|“([^”\n]*)”/g)].map(m => m[1] ?? m[2]).filter(q => q.trim());
+  const py = s => { s = s.replace(/\\/g, '\\\\'); return !s.includes('"') ? `"${s}"` : !s.includes("'") ? `'${s}'` : `"${s.replace(/"/g, '\\"')}"`; };
+  // which comparison the words describe
+  const cmp = (p, dflt) =>
+    /or (more|over|above|higher|greater|older|bigger|later)|at least|>=|or equal/i.test(p) ? '>=' :
+    /or (less|fewer|under|below|lower|younger|smaller|earlier)|at most|<=/i.test(p) ? '<=' :
+    /more than|greater than|bigger than|higher than|hotter than|older than|later than|\bover\b|\babove\b|\bafter\b|>/i.test(p) ? '>' :
+    /less than|smaller than|lower than|younger than|earlier than|\bunder\b|\bbelow\b|\bbefore\b|</i.test(p) ? '<' : dflt;
+  // a message: copied from "quotes" if given, otherwise the task's wording if its words appear
+  const msg = (p, re, canon, not) => { const q = quotes(p).find(x => re.test(x) && !(not && not.test(x))); return q != null ? q : re.test(p) ? canon : null; };
+  const branch = (cond, m1, m2) => `if ${cond}:\n    print(${py(m1)})` + (m2 != null ? `\nelse:\n    print(${py(m2)})` : '');
+  const other = (p, guess) => /otherwise|\belse\b/i.test(p) ? guess : null; // asked for a second message without saying what
+  return {
+    'y7-hello': p => {
+      const found = [[/hello/i, 'Hello'], [/welcome to computing/i, 'Welcome to Computing'], [/let'?s start coding|start coding/i, "Let's start coding!"]]
+        .map(([re, c]) => [p.search(re), c]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      let lines = quotes(p).length ? quotes(p) : found;
+      if (!lines.length) return null;
+      const nm = p.match(new RegExp(`(\\d+|${Object.keys(W).join('|')})\\s+(?:separate\\s+|different\\s+)?(?:lines|times)`, 'i'));
+      const n = nm ? Math.min(10, num(nm[1])) : null;
+      if (n) { if (lines.length === 1) lines = Array(n).fill(lines[0]); else { lines = lines.slice(0, n); while (lines.length < n) lines.push('Have a nice day!'); } }
+      return lines.map(m => `print(${py(m)})`).join('\n');
+    },
+    'y7-name': p => {
+      const q = quotes(p).find(x => !/name/i.test(x)), w = (p.match(/\b(hello|hiya|hi|hey|welcome|good morning)\b/i) || [])[1];
+      const g = q ?? (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : null);
+      return g == null ? null : `name = input("What is your name? ")\nprint(${py(g)}, name)`;
+    },
+    'y7-add': p => {
+      const m = p.match(/\b(\d+|two|three|four)\s+(?:whole\s+)?numbers/i), n = Math.max(2, Math.min(4, m ? num(m[1]) : 2));
+      const v = ['a', 'b', 'c', 'd'], o = ['First', 'Second', 'Third', 'Fourth'];
+      return v.slice(0, n).map((x, i) => `${x} = int(input("${o[i]} number: "))`).join('\n') + `\nprint(${v.slice(0, n).join(' + ')})`;
+    },
+    'y7-hot': p => {
+      const t = nums(p).find(x => x >= -30 && x <= 60) ?? 30;
+      const m1 = msg(p, /hot/i, "It's hot!", /not hot|cold/i) ?? "It's hot!", m2 = msg(p, /not hot/i, "It's not hot.") ?? msg(p, /cold/i, "It's cold.") ?? other(p, "It's cold.");
+      return `temp = int(input("What is the temperature? "))\n` + branch(`temp ${cmp(p, '>')} ${t}`, m1, m2);
+    },
+    'y7-food': p => {
+      const v = /\bi love\b/i.test(p) ? 'love' : /\bi (really )?like\b/i.test(p) ? 'like' : null;
+      return `food = input("What is your favourite food? ")\n` + (v ? `print("I ${v} " + food${/\btoo\b/i.test(p) ? ' + " too!"' : ''})` : 'print(food)');
+    },
+    'y7-age': p => {
+      const m = p.match(/(?:add|plus|\+)\s*(\d+|one|two|three|four|five|ten)/i), k = m ? num(m[1]) : 1;
+      return `age = int(input("How old are you? "))\nprint("Next year you will be", age + ${k})`;
+    },
+    'y7-secret': p => {
+      const q = quotes(p).find(x => /let\s?me\s?in/i.test(x)), w = (p.match(/let\s?me\s?in/i) || [])[0];
+      const pw = q ?? w; if (pw == null) return null;
+      const m1 = msg(p, /granted/i, 'Access granted') ?? 'Access granted', m2 = msg(p, /denied/i, 'Access denied') ?? other(p, 'Wrong password');
+      return `password = input("Password: ")\n` + branch(`password == ${py(pw)}`, m1, m2);
+    },
+    'y7-shout': p => `word = input("Type a word: ")\nprint(word.${/lower|small letters/i.test(p) && !/capital|upper|caps/i.test(p) ? 'lower' : 'upper'}())`,
+    'y7-square': p => {
+      const k = p.match(/(?:times|×|\*|multipl\w* by)\s*(\d+|two|three|four)/i);
+      const calc = /side\s*[×x*]\s*side|times itself|by itself|squared|side times side|side multiplied by side/i.test(p) ? 'side * side'
+        : k ? `side * ${num(k[1])}` : /\badd\b|plus|\+/i.test(p) ? 'side + side' : 'side * side';
+      return `side = int(input("Side length: "))\nprint(${calc})`;
+    },
+    'y7-morning': p => {
+      const h = nums(p).find(x => x >= 0 && x <= 24 && x !== 23 && x !== 0) ?? 10;
+      const m2 = msg(p, /afternoon/i, 'Good afternoon') ?? msg(p, /evening/i, 'Good evening') ?? other(p, 'Good day');
+      return `hour = int(input("What hour is it? "))\n` + branch(`hour ${cmp(p, '<')} ${h}`, msg(p, /morning/i, 'Good morning') ?? 'Good morning', m2);
+    },
+    'y7-film': p => {
+      const a = nums(p).find(x => x >= 3 && x <= 21) ?? 18;
+      const m2 = msg(p, /young/i, 'Too young') ?? other(p, "Sorry, you can't");
+      return `age = int(input("How old are you? "))\n` + branch(`age ${cmp(p, '>')} ${a}`, msg(p, /watch/i, 'You can watch it') ?? 'You can watch it', m2);
+    },
+    'y7-initial': p => `name = input("What is your name? ")\nprint(name[${/\blast\b/i.test(p) ? -1 : /\bsecond\b/i.test(p) ? 1 : /\bthird\b/i.test(p) ? 2 : 0}])`,
+    'y7-even': p => {
+      const m2 = msg(p, /\bodd\b/i, 'Odd') ?? other(p, 'Not even');
+      return `number = int(input("Type a number: "))\n` + branch(`number % 2 == ${/remainder (of |is )?(1|one)\b|% ?2 ?== ?1/i.test(p) ? 1 : 0}`, msg(p, /\beven\b/i, 'Even') ?? 'Even', m2);
+    },
+    'y7-bigger': p => {
+      const small = /smaller|smallest|lower|lowest|\bmin/i.test(p) && !/bigger|biggest|larger|largest|greater|higher|\bmax/i.test(p);
+      return `a = int(input("First number: "))\nb = int(input("Second number: "))\nif a ${small ? '<' : '>'} b:\n    print(a)\nelse:\n    print(b)`;
+    },
+    'y7-change': p => {
+      const n = nums(p).find(x => x === 5 || x === 10 || x === 20 || x === 50) ?? 20;
+      const back = new RegExp(`(?:cost|price)\\s*(?:-|minus|take away|subtract)\\s*£?${n}\\b|take (?:away )?£?${n}\\b from|subtract £?${n}\\b from`, 'i').test(p);
+      return `cost = int(input("How much does it cost? "))\nprint(${back ? `cost - ${n}` : `${n} - cost`})`;
+    },
+    'y7-quiz': p => {
+      const m = p.match(/(?:answer|types?|typed|enters?|says?|is|=|==|equals)\s*(?:is\s*)?["“]?(\d+)["”]?(?!\s*[+\-*\/×÷])/i), ns = nums(p);
+      const ans = m ? m[1] : ns.length ? String(ns.at(-1)) : null; if (ans == null) return null;
+      const q = (quotes(p).find(x => /\?/.test(x)) ?? 'What is 2 + 2?').trim() + ' ';
+      const m2 = msg(p, /wrong|incorrect/i, 'Wrong', /correct!?$/i) ?? other(p, 'Try again');
+      return `answer = input(${py(q)})\n` + branch(`answer == "${ans}"`, msg(p, /\bcorrect/i, 'Correct!') ?? 'Correct!', m2);
+    },
+    'y7-speed': p => {
+      const m = p.match(/(distance|time)\s*(?:÷|\/|divided by|over)\s*(distance|time)/i);
+      const calc = m && m[1].toLowerCase() === 'time' ? 'time / distance' : /multipl|times|×|\*/i.test(p) && !/divid|÷|\//i.test(p) ? 'distance * time' : 'distance / time';
+      return `distance = int(input("Distance in metres: "))\ntime = int(input("Time in seconds: "))\nprint(${calc})`;
+    }
+  };
+})();
+const LIT_HINT = "The bot did exactly what your prompt said, but that isn't what the task asks for. Compare the code with the task brief.";
+
 async function getAI(task, missed, st){
   await new Promise(r => setTimeout(r, reduced ? 100 : 800));
+  st.literal = false;
   if (missed && task.vague) return task.vague.code;
+  const lit = LIT[task.id] ? LIT[task.id](st.prompt || '') : null;
+  if (lit && lit !== task.correct) { st.literal = true; return lit; }
   if (st.roll == null) { st.roll = Math.random(); save(); }
   return st.roll < rightChance(task) ? task.correct : task.flawed;
 }
@@ -2449,17 +2564,17 @@ const norm = s => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/"/g, "'")
 
 function stPredict(task, st){
   const y = YEARS[S.year], p = task.predict, el = $('#stage');
-  if (y.predict === 'mc' && st.missed && !st.mcOpts) {
+  if (y.predict === 'mc' && (st.missed || st.literal) && !st.mcOpts) {
     el.innerHTML = '<p class="note">Getting ready…</p>';
     Py.run(st.ai, [{inputs:p.inputs}]).then(([r]) => { const a = r.error ? 'An error message' : (r.got || 'Nothing happens'); st.mcOpts = p.options.includes(a) ? p.options : [...p.options.slice(0, 3), a].sort(); save(); stPredict(task, st); })
       .catch(() => { st.mcOpts = p.options; stPredict(task, st); });
     return;
   }
   const opts = st.mcOpts || p.options;
-  el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
+  el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${st.literal ? `<div class="note"><p><strong>The bot followed your prompt word for word.</strong> Check that it does what the task needs.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
    ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" aria-label="Your prediction" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
    <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out" aria-live="polite"></div>`;
-  $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; st.verdict = null; st.judged = null; go(task, st, 'prompt'); };
+  $('#redo').onclick = () => { st.literal = false; st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; st.verdict = null; st.judged = null; go(task, st, 'prompt'); };
   if (y.predict === 'mc') $('#mc').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; st.guess = b.dataset.o; save(); [...$('#mc').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
   else { $('#guess').oninput = e => { st.guess = e.target.value; save(); }; $('#guess').onkeydown = e => { if (e.key === 'Enter') $('#chk').click(); }; }
   $('#chk').onclick = async () => {
@@ -2495,8 +2610,8 @@ function stSpot(task, st){
       const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = done && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
       return `<li><button data-l="${i}" class="${cls}" ${done ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
     <div class="row"><button id="none" class="${done && right ? 'pri' : ''}" ${done ? 'disabled' : ''} aria-pressed="${sp.tries.includes('none')}">No mistake: the code looks right</button></div>
-    <div id="out" aria-live="polite">${sp.found ? (right ? `<p class="note"><strong>Well judged!</strong> The bot got this one right. You'll still prove it with the tests.</p>` : `<p class="note"><strong>Spotted it!</strong> ${bugMsg} where the bot went wrong. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
-      : reveal ? (right ? `<p class="note warn">There was no mistake this time: the bot got it right. That happens, which is why you check rather than assume.</p>` : `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
+    <div id="out" aria-live="polite">${sp.found ? (right ? `<p class="note"><strong>Well judged!</strong> The bot got this one right. You'll still prove it with the tests.</p>` : `<p class="note"><strong>Spotted it!</strong> ${bugMsg} where the bot went wrong. ${esc(st.literal ? LIT_HINT : task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
+      : reveal ? (right ? `<p class="note warn">There was no mistake this time: the bot got it right. That happens, which is why you check rather than assume.</p>` : `<p class="note warn">The highlighted line is the problem. ${esc(st.literal ? LIT_HINT : task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
       : sp.tries.length ? (sp.tries[sp.tries.length - 1] === 'none' ? `<p class="note warn">There is a mistake somewhere. Look again: compare each line with what the task asked for.</p>` : `<p class="note warn">That line is fine. Look again, or decide whether there is a mistake at all.</p>`) : ''}</div>`;
     el.querySelector('.lines').onclick = e => {
       const b = e.target.closest('[data-l]'); if (!b || sp.found) return;
@@ -2648,7 +2763,7 @@ function stFix(task, st){
       out.innerHTML = `${judge}<p class="${all ? 'note' : 'note warn'}"><strong>${pass} of ${rs.length} tests pass.</strong>${all ? ' Every test passes.' : ''}</p>
        <ul class="res">${rs.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} ${describe(task, task.tests[i])}${r.passed ? '' : `<br><span class="muted">${r.error ? esc(r.error) : 'Got: <code>' + esc(r.got) + '</code>'}</span>`}</li>`).join('')}</ul>
        ${ro.length ? `<p class="muted">Your own tests</p><ul class="res">${ro.map((r, i) => `<li class="${r.passed ? 'pass' : 'fail'}">${r.passed ? '✓' : '✗'} <code>${esc(own[i].call)}</code> → <code>${esc(own[i].expect)}</code> (${esc(own[i].type)})${r.passed ? '' : ' <span class="muted">got ' + esc(r.error || r.got) + '</span>'}</li>`).join('')}</ul>` : ''}
-       ${!all && st.fails >= 2 ? `<p class="note">Hint: ${esc(task.hint)}${st.missed && task.vague ? ` Also, because your prompt left a gap, ${esc(task.vague.guess)}: the task brief says what it should do.` : ''}</p>` : ''}
+       ${!all && st.fails >= 2 ? `<p class="note">Hint: ${esc(st.literal ? LIT_HINT : task.hint)}${st.missed && task.vague ? ` Also, because your prompt left a gap, ${esc(task.vague.guess)}: the task brief says what it should do.` : ''}</p>` : ''}
        ${all ? `<div class="row"><button class="pri" id="nx">Next: reflect</button></div>` : ''}`;
       if (all) $('#nx').onclick = () => next(task, st);
     } catch(e) { out.innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
@@ -2657,7 +2772,7 @@ function stFix(task, st){
 
 function summary(task, st){
   const p = provenance(st.code, st.ai).filter(Boolean), me = p.filter(x => x === 'me').length, r = st.reflect || {};
-  return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, st.missed ? `My prompt didn't cover: ${st.missed}, so the bot guessed.` : 'My prompt covered the key detail.', '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
+  return [`Spot the Bot · ${YEARS[S.year].label} · ${task.title}`, `Task: ${task.brief}`, '', 'My prompt:', st.prompt, st.missed ? `My prompt didn't cover: ${st.missed}, so the bot guessed.` : st.literal ? 'The bot followed my prompt word for word, and that was not quite what the task needed.' : 'My prompt covered the key detail.', '', "AI's first draft:", st.ai, '', 'My final code:', st.code, '',
     `Lines I wrote or changed: ${me} of ${p.length}`, `Test runs: ${st.runs}`, st.caught != null ? `Some of my own tests failed: ${st.caught ? 'yes' : 'no'}` : '',
     `The bot's first draft was ${botRight(task, st) ? 'right' : 'wrong'}. ${st.verdict ? `I said it ${st.verdict === 'works' ? 'worked' : 'was broken'}: ${st.judged ? 'well judged' : 'not quite'}.` : ''}`,
     `What helped me find the problem: ${Array.isArray(r.how) && r.how.length ? r.how.join(', ') : 'not recorded'}`, `How sure I am that my code is right: ${r.sure || 'not recorded'}`, r.note ? `Note: ${r.note}` : ''].filter(x => x !== '').join('\n');
