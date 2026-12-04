@@ -37,14 +37,14 @@ button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:0.1875rem solid var(--you);outline-offset:0.125rem}
 input,select,textarea{font-size:1rem;border:0.125rem solid var(--soft);border-radius:0.625rem;padding:0.5625rem 0.6875rem;background:var(--paper);min-height:2.75rem}
 input:focus,select:focus,textarea:focus{border-color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:var(--hi);color:var(--band);border-bottom:0.1875rem solid var(--band);padding:0.4375rem max(clamp(0.75rem,3vw,2.5rem),calc((100% - 80rem) / 2 + clamp(0.75rem,3vw,2.5rem)));display:flex;flex-wrap:wrap;gap:0.625rem 1.125rem;align-items:center}
+header{position:sticky;top:0;z-index:5;background:var(--hi);color:var(--band);border-bottom:0.1875rem solid var(--band);padding:0.4375rem max(clamp(0.75rem,3vw,2.5rem),calc((100% - 80rem) / 2 + clamp(0.75rem,3vw,2.5rem)));display:flex;flex-wrap:wrap;gap:0.625rem 0.875rem;align-items:center}
 .brand{font-family:"Archivo Black",sans-serif;font-size:1.3125rem;display:flex;align-items:center;gap:0.625rem;letter-spacing:-.02em}
 .brand svg{width:2.125rem;height:2.125rem;flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:0.375rem}
 .seg button{min-height:2.125rem;padding:0.25rem 0.6875rem;font-size:0.9062rem;border-radius:62.4375rem;border:0.125rem solid var(--band);background:#fff;color:var(--band);box-shadow:none}
 .seg button[aria-pressed=true]{background:var(--band);color:var(--hi)}
-nav.tabs{display:flex;flex-wrap:wrap;gap:0.25rem;margin-left:auto}
-nav.tabs a{padding:0.375rem 0.625rem;font-size:0.9062rem;white-space:nowrap;border-radius:62.4375rem;text-decoration:none;color:var(--band);font-weight:600;border:0.125rem solid transparent}
+nav.tabs{display:flex;flex-wrap:wrap;gap:0.125rem;margin-left:auto}
+nav.tabs a{padding:0.375rem 0.5rem;font-size:0.9062rem;white-space:nowrap;border-radius:62.4375rem;text-decoration:none;color:var(--band);font-weight:600;border:0.125rem solid transparent}
 nav.tabs a:hover{border-color:var(--band)}
 nav.tabs a[aria-current=page]{background:#fff;border-color:var(--band)}
 main{padding:1rem clamp(0.75rem,3vw,2.5rem) 3rem;max-width:80rem;margin:0 auto}
@@ -171,6 +171,11 @@ details summary{cursor:pointer;font-weight:600;margin:0.25rem 0}
 @media(max-width:600px){nav.tabs{flex-wrap:wrap;overflow:visible}#try,[id^=tc-]{flex:1 1 100% !important;width:100% !important}header{gap:0.375rem}h1{font-size:1.5rem}.card{box-shadow:0.1875rem 0.1875rem 0 var(--bot);padding:0.75rem}.hero{gap:0.625rem}.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard .why .mini{display:none}}
 @media(max-width:600px){table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:0.625rem}.stack td{display:flow-root;border:0;padding:0.1875rem 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
 
+[tabindex="-1"]:focus{outline:none}[tabindex="-1"]:focus-visible{outline:0.1875rem solid var(--you);outline-offset:0.25rem;border-radius:0.375rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+.skip{position:absolute;left:0.5rem;top:-4rem;z-index:30;background:var(--bg);color:var(--ink)}.skip:focus{top:0.5rem}
+.card,.note,#stage .big,.grid2>div{scroll-margin-top:6rem}
+#addpt{align-items:flex-end}#addpt label{display:grid;gap:0.125rem;font-size:0.875rem}#addpt input{width:5.5rem}
 /* ---- Accessibility options (as in FlowByte): bigger text and dyslexia-friendly ---- */
 .fsb{min-height:2.375rem;min-width:2.375rem;padding:0.3125rem 0.5rem;border-radius:62.4375rem;background:#fff;color:var(--band);border:0.125rem solid var(--band);box-shadow:none;display:inline-grid;place-items:center}
 .fsb svg{width:1.375rem;height:1.375rem;display:block}
@@ -199,6 +204,7 @@ html.dys :is(code,pre,textarea.code,.mono,.gut){font-family:ui-monospace,"Cascad
 </style>
 </head>
 <body>
+<button class="skip" id="skip" type="button">Skip to content</button>
 <header>
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="17" y1="4" x2="17" y2="9" stroke="#17142a" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="4" r="2.6" fill="#e8401f"/><rect x="5" y="9" width="24" height="20" rx="6" fill="#5b34e0" stroke="#17142a" stroke-width="2.5"/><circle cx="12.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.5" cy="18" r="2.6" fill="#fff"/><path d="M12 24h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="28" cy="27" r="7.5" fill="#ffd84d" fill-opacity=".55" stroke="#17142a" stroke-width="3"/><line x1="33.4" y1="32.4" x2="38" y2="37" stroke="#17142a" stroke-width="3.6" stroke-linecap="round"/></svg>Spot the Bot</div>
   <div class="seg" role="group" aria-label="Year group" id="years"></div>
@@ -210,7 +216,8 @@ html.dys :is(code,pre,textarea.code,.mono,.gut){font-family:ui-monospace,"Cascad
   <label class="dopt"><input type="checkbox" id="optBig"><span><b>Bigger text</b><small>Everything on the page at about 1.3 times the size</small></span></label>
   <label class="dopt"><input type="checkbox" id="optDys"><span><b>Dyslexia-friendly</b><small>OpenDyslexic font, more spacing, softer colours</small></span></label>
 </div>
-<main id="app"><p>Loading Spot the Bot…</p></main>
+<main id="app" tabindex="-1"><p>Loading Spot the Bot…</p></main>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
 
 
 <script>
@@ -2170,6 +2177,19 @@ if (!S.settings.botRight) S.settings.botRight = S.settings.flawed === false ? 'a
 S.order ||= {}; for (const k of Object.keys(S.order)) if (k.startsWith('lab-')) delete S.order[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
+/* ---------------- keyboard and screen-reader helpers ---------------- */
+// Tell screen readers about a result that appears after the page is redrawn.
+const say = t => { const r = $('#sr'); if (!r || !t) return; r.textContent = ''; setTimeout(() => { r.textContent = String(t).replace(/\s+/g, ' ').trim(); }, 60); };
+// After a redraw, put keyboard focus on the new content (not back at the top of the page).
+const focusOn = el => {
+  if (!el) return;
+  if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+  el.focus({preventScroll:true});
+  const r = el.getBoundingClientRect(), top = Math.max(0, $('header').getBoundingClientRect().bottom);
+  if (r.top < top || r.top > innerHeight - 80) el.scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+};
+$('#skip').onclick = () => { const h = $('#app h1, #app h2'); focusOn(h || $('#app')); };
+
 /* ---------------- accessibility options (bigger text, dyslexia-friendly), kept on this device ---------------- */
 function applyDisplay(){
   const d = S.display && typeof S.display === 'object' ? S.display : (S.display = {});
@@ -2331,6 +2351,7 @@ function renderChrome(){
 function render(){
   renderChrome();
   let v = view();
+  document.title = (v === 'exam' && S.year !== 'gcse' ? VIEWS.check : VIEWS[v]) + ' · Spot the Bot';
   if (v === 'exam' && S.year !== 'gcse') { v = 'check'; try { history.replaceState(null, '', location.pathname + location.search + '#check'); } catch(e) {} renderChrome(); }
   clearInterval(examTimer);
   $('#app').onclick = null; $('#app').onchange = null;
@@ -2364,7 +2385,7 @@ function renderLab(){
   <div class="grid">
    <aside><h3>Tasks</h3><div class="tasks">${list.map(t => { const s = S.tasks[t.id]; return `<button data-task="${t.id}" aria-pressed="${t.id === task.id}"><span>${esc(t.title)}</span><span class="tick">${s?.done ? '✓ done' : s ? 'started' : ''}</span></button>`; }).join('')}</div>
    <p class="muted" style="margin-top:0.625rem">AI code comes from built-in examples: nothing you type leaves this device.</p><p class="pystat" id="pystat"></p></aside>
-   <section class="card ${fadeIf('l' + task.id + st.stage)}" aria-live="polite">
+   <section class="card ${fadeIf('l' + task.id + st.stage)}">
     <h2>${esc(task.title)}</h2>
     <ol class="steps">${stages.map((s, i) => `<li class="${i === si ? 'on' : i < si ? 'done' : ''}">${STAGE_NAMES[s]}</li>`).join('')}</ol>
     <div id="stage"></div>
@@ -2374,7 +2395,11 @@ function renderLab(){
   ({prompt:stPrompt, predict:stPredict, spot:stSpot, trace:stTrace, tests:stTests, fix:stFix, reflect:stReflect})[st.stage](task, st);
   if (st.stage !== 'prompt') Py.start().catch(() => {});
 }
-function go(task, st, stage){ st.stage = stage; save(); renderLab(); pyStat(); }
+function go(task, st, stage){
+  st.stage = stage; save(); renderLab(); pyStat();
+  const s = stagesFor(task); say(`Step ${s.indexOf(stage) + 1} of ${s.length}: ${STAGE_NAMES[stage]}`);
+  focusOn($('#stage .big') || $('#stage'));
+}
 function next(task, st){ const s = stagesFor(task); go(task, st, s[s.indexOf(st.stage) + 1]); }
 
 function stPrompt(task, st){
@@ -2382,7 +2407,7 @@ function stPrompt(task, st){
   el.innerHTML = `<p class="big">${esc(task.brief)}</p>
   <label for="pr"><strong>Your prompt to the AI</strong></label>
   <textarea id="pr" rows="4" style="width:100%" placeholder="Describe exactly what the program should do. Do not include your name or anything about you.">${esc(st.prompt)}</textarea>
-  <ul class="checks" id="ck"></ul><div id="pmsg"></div>
+  <ul class="checks" id="ck"></ul><div id="pmsg" aria-live="polite"></div>
   <div class="row"><button class="pri" id="ask">Ask the AI</button></div>`;
   const pr = $('#pr'), ck = $('#ck');
   const upd = () => { st.prompt = pr.value; save(); ck.innerHTML = task.criteria.map(c => `<li class="${new RegExp(c.re, 'i').test(pr.value) ? 'y' : ''}">${esc(c.label)}</li>`).join(''); };
@@ -2431,7 +2456,7 @@ function stPredict(task, st){
   const opts = st.mcOpts || p.options;
   el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
    ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" aria-label="Your prediction" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
-   <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out"></div>`;
+   <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out" aria-live="polite"></div>`;
   $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; st.verdict = null; st.judged = null; go(task, st, 'prompt'); };
   if (y.predict === 'mc') $('#mc').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; st.guess = b.dataset.o; save(); [...$('#mc').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
   else { $('#guess').oninput = e => { st.guess = e.target.value; save(); }; $('#guess').onkeydown = e => { if (e.key === 'Enter') $('#chk').click(); }; }
@@ -2468,7 +2493,7 @@ function stSpot(task, st){
       const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = done && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
       return `<li><button data-l="${i}" class="${cls}" ${done ? 'disabled' : ''} aria-label="Line ${i + 1}: ${esc(l.trim() || 'blank line')}"><span class="ln">${i + 1}</span><code>${esc(l) || ' '}</code></button></li>`; }).join('')}</ol>
     <div class="row"><button id="none" class="${done && right ? 'pri' : ''}" ${done ? 'disabled' : ''} aria-pressed="${sp.tries.includes('none')}">No mistake: the code looks right</button></div>
-    <div id="out">${sp.found ? (right ? `<p class="note"><strong>Well judged!</strong> The bot got this one right. You'll still prove it with the tests.</p>` : `<p class="note"><strong>Spotted it!</strong> ${bugMsg} where the bot went wrong. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
+    <div id="out" aria-live="polite">${sp.found ? (right ? `<p class="note"><strong>Well judged!</strong> The bot got this one right. You'll still prove it with the tests.</p>` : `<p class="note"><strong>Spotted it!</strong> ${bugMsg} where the bot went wrong. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
       : reveal ? (right ? `<p class="note warn">There was no mistake this time: the bot got it right. That happens, which is why you check rather than assume.</p>` : `<p class="note warn">The highlighted line is the problem. ${esc(task.hint)}${gap}</p>`) + `<div class="row"><button class="pri" id="nx">Next: ${right ? 'test it' : 'fix it'}</button></div>`
       : sp.tries.length ? (sp.tries[sp.tries.length - 1] === 'none' ? `<p class="note warn">There is a mistake somewhere. Look again: compare each line with what the task asked for.</p>` : `<p class="note warn">That line is fine. Look again, or decide whether there is a mistake at all.</p>`) : ''}</div>`;
     el.querySelector('.lines').onclick = e => {
@@ -2494,7 +2519,7 @@ async function stTrace(task, st){
   tt.innerHTML = `<p class="muted">Fill in each variable's value every time something changes. Strings go in quotes, like 'a'. The first row is done for you.</p>
    <div class="scroll"><table><thead><tr><th>Step</th>${tr.vars.map(v => `<th class="mono">${esc(v)}</th>`).join('')}</tr></thead><tbody>
    ${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map((v, j) => `<td id="c${i}-${j}"><input class="mono" aria-label="Step ${i + 1} ${esc(tr.vars[j])}" data-i="${i}" data-j="${j}" value="${esc(i === 0 ? v : st.trace[i][j])}" ${i === 0 ? 'readonly' : ''}></td>`).join('')}</tr>`).join('')}
-   </tbody></table></div><div class="row"><button class="pri" id="chk">Check trace</button><button id="show">Show answers</button></div><div id="out"></div>`;
+   </tbody></table></div><div class="row"><button class="pri" id="chk">Check trace</button><button id="show">Show answers</button></div><div id="out" aria-live="polite"></div>`;
   tt.oninput = e => { const t = e.target; if (t.dataset.i) { st.trace[t.dataset.i][t.dataset.j] = t.value; save(); } };
   const mark = reveal => {
     let wrong = 0;
@@ -2524,7 +2549,7 @@ function stTests(task, st){
       <td><input class="mono" data-i="${i}" data-k="expect" value="${esc(t.expect)}" aria-label="Expected value"></td>
       <td id="r${i}" class="muted">${t.res ? esc(t.res) : ''}</td><td><button data-del="${i}" aria-label="Delete test">✕</button></td></tr>`).join('')}
     </tbody></table></div>
-    <div class="row"><button id="add">Add test</button><button class="pri" id="run">Run my tests on the AI's code</button></div><div id="out"></div>`;
+    <div class="row"><button id="add">Add test</button><button class="pri" id="run">Run my tests on the AI's code</button></div><div id="out" aria-live="polite"></div>`;
     $('#tb').oninput = e => { const t = e.target; if (t.dataset.k) { st.own[t.dataset.i][t.dataset.k] = t.value; save(); } };
     $('#tb').onchange = $('#tb').oninput;
     $('#tb').onclick = e => { const b = e.target.closest('[data-del]'); if (b) { st.own.splice(+b.dataset.del, 1); save(); draw(); } };
@@ -2587,7 +2612,7 @@ function stFix(task, st){
    ${editor('code', st.code)}
    <div class="legend"><span><b style="background:var(--bot)"></b>Bot line</span><span><b style="background:var(--you)"></b>Your line</span><span id="share"></span></div>
    <div class="row"><button class="pri" id="run">Run tests</button>${task.kind === 'out' ? `<input id="try" aria-label="Try your own input" placeholder="Try an input, e.g. 8" style="width:11.25rem"><button id="tryb">Run with this input</button>` : `<input id="try" aria-label="Try your own input" class="mono" placeholder="Try a call, e.g. ${esc(task.tests[0].call)}" style="flex:1;min-width:12.5rem"><button id="tryb">Run call</button>`}<button id="reset">Reset to AI code</button></div>
-   <div id="out"></div>`;
+   <div id="out" aria-live="polite"></div>`;
   const share = () => { const p = provenance(st.code, st.ai).filter(Boolean); const me = p.filter(x => x === 'me').length; $('#share').textContent = p.length ? `${Math.round(100 * me / p.length)}% of lines are yours` : ''; };
   wireEditor('code', st.ai, v => { st.code = v; save(); share(); }); share();
   $('#reset').onclick = () => { st.code = st.ai; save(); stFix(task, st); };
@@ -2643,7 +2668,7 @@ function stReflect(task, st){
    <p><strong>${botRight(task, st) ? 'What helped you decide the code was right?' : 'What helped you find the problem?'}</strong> <span class="muted">Tap all that helped.</span></p><div class="chiprow" id="how">${HOW.map(h => `<button data-h="${esc(h)}" aria-pressed="${r.how.includes(h)}">${esc(h)}</button>`).join('')}</div>
    <p><strong>How sure are you that your code is right now?</strong></p><div class="chiprow" id="sure">${['Very sure', 'Fairly sure', 'Not sure'].map(x => `<button data-s="${x}" aria-pressed="${r.sure === x}">${x}</button>`).join('')}</div>
    <details ${r.note ? 'open' : ''}><summary>Add a note (optional)</summary><textarea id="note" rows="2" style="width:100%" placeholder="Anything you want to remember about this task">${esc(r.note)}</textarea></details>
-   <div class="row"><button class="pri" id="fin">Finish task</button><button id="cp">Copy my work</button><span id="cpm" class="muted"></span></div><div id="out"></div>`;
+   <div class="row"><button class="pri" id="fin">Finish task</button><button id="cp">Copy my work</button><span id="cpm" class="muted" aria-live="polite"></span></div><div id="out" aria-live="polite"></div>`;
   $('#how').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; r.how = r.how.includes(h) ? r.how.filter(x => x !== h) : [...r.how, h]; b.setAttribute('aria-pressed', r.how.includes(h)); save(); };
   $('#sure').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; r.sure = b.dataset.s; [...$('#sure').children].forEach(x => x.setAttribute('aria-pressed', x === b)); save(); };
   $('#note').addEventListener('input', e => { r.note = e.target.value; save(); });
@@ -2689,7 +2714,7 @@ function renderExam(){
    ${Q.map((q, n) => `<section class="card" style="margin:0.75rem 0"><h3>${n + 1}. ${esc(q.kind)}: ${esc(q.title)} <span class="muted">[${q.marks} marks]</span></h3><p>${esc(q.ask)}</p>${editor('ex-' + q.id, E.codes[q.id])}
    <div class="row"><input class="mono" id="tc-${q.id}" aria-label="Try a call for question ${n + 1}" placeholder="Try a call, e.g. ${esc(q.tests[0].call)}" style="flex:1;min-width:12.5rem" ${E.done ? 'disabled' : ''}><button data-try="${q.id}" ${E.done ? 'disabled' : ''}>Run call</button></div><div id="to-${q.id}"></div>
    ${E.done ? `<p class="${E.marks[q.id] === q.marks ? 'note' : 'note warn'}"><strong>${E.marks[q.id]} / ${q.marks}</strong>. Tests: ${q.tests.map((t, i) => `<code>${esc(t.call)}</code> → <code>${esc(t.expect)}</code> ${E.detail[q.id][i] ? '✓' : '✗'}`).join(' · ')}</p>` : ''}</section>`).join('')}
-   <div id="exammsg"></div><div class="row">${E.done ? `<p class="big">Total: ${Q.reduce((a, q) => a + (E.marks[q.id] || 0), 0)} / ${total}</p><button class="pri" id="again">Try a new paper</button>` : `<button class="pri" id="sub">Submit paper</button>`}</div>`;
+   <div id="exammsg" aria-live="polite"></div><div class="row">${E.done ? `<p class="big">Total: ${Q.reduce((a, q) => a + (E.marks[q.id] || 0), 0)} / ${total}</p><button class="pri" id="again">Try a new paper</button>` : `<button class="pri" id="sub">Submit paper</button>`}</div>`;
   Q.forEach(q => wireEditor('ex-' + q.id, null, v => { E.codes[q.id] = v; save(); }));
   Q.forEach(q => { const i = $('#tc-' + q.id); if (i) i.onkeydown = e => { if (e.key === 'Enter') el.querySelector(`[data-try="${q.id}"]`)?.click(); }; });
   if (E.done) document.querySelectorAll('#app textarea').forEach(t => t.readOnly = true);
@@ -2716,6 +2741,7 @@ function renderExam(){
       marks[q.id] = detail[q.id].filter(Boolean).length;
     }
     Object.assign(E, {done:true, marks, detail}); save(); renderExam(); pyStat();
+    const tot = $('#app .big'); focusOn(tot); say('Paper marked. ' + (tot?.textContent || ''));
   };
   if (E.done) $('#again').onclick = () => { S.exam = {}; save(); renderExam(); };
   else {
@@ -2754,14 +2780,13 @@ function renderCheck(){
    <section class="card ${fadeIf('c' + key)}"><h3>What is it most likely to be?</h3><div class="verdicts" id="vd">${V.map((v, k) => `<button data-v="${k}" aria-pressed="${a.v === k}" ${a.done ? `disabled${k === it.answer ? ' class="ans"' : ''}` : ''}>${v}</button>`).join('')}</div>
    <h3>Which clues would you use?</h3><ul class="clues">${it.clues.map(([t, good, fb], k) => { const on = a.c.includes(k); const cls = a.done ? ((on && good) || (!on && !good) ? 'good' : 'miss') : ''; return `<li class="${cls}"><label><input type="checkbox" data-c="${k}" ${on ? 'checked' : ''} ${a.done ? 'disabled' : ''}><span>${esc(t)}${a.done ? `<span class="fb">${good ? (on ? 'Useful clue.' : 'Useful clue, but you did not tick it.') : (on ? 'Not a reliable clue, but you ticked it.' : 'Not a reliable clue.')} ${esc(fb || '')}</span>` : ''}</span></label></li>`; }).join('')}</ul>
    <div class="row">${a.done ? '' : '<button class="pri" id="chk">Check</button>'}${i > 0 ? '<button id="prev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="nxt">Next item</button>' : ''}${a.done ? '<button id="redo">Try again</button>' : ''}</div>
-   <div id="out">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : typeof it.reveal === 'object' ? `<div class="fig reveal" style="color:var(--ink)">${chartSVG(it.reveal)}</div>` : it.reveal ? `<div class="fig reveal ph">${SVG[it.reveal]}<span class="phtag">Placeholder image</span></div>` : ''}` : ''}</div></section></div>`;
+   <div id="out" aria-live="polite">${a.done ? `<div class="note ${a.right ? '' : 'warn'}"><p><strong>${a.right ? 'Correct.' : 'The best answer is: ' + V[it.answer] + '.'}</strong> ${esc(it.why)}</p></div>${it.reveal === true ? `<div class="fig reveal" style="color:var(--ink)">${barSVG(true)}</div>` : typeof it.reveal === 'object' ? `<div class="fig reveal" style="color:var(--ink)">${chartSVG(it.reveal)}</div>` : it.reveal ? `<div class="fig reveal ph">${SVG[it.reveal]}<span class="phtag">Placeholder image</span></div>` : ''}` : ''}</div></section></div>`;
   const el = $('#app');
   el.onclick = e => {
     const v = e.target.closest('[data-v]'); if (v && !a.done) { a.v = +v.dataset.v; save(); [...$('#vd').children].forEach(x => x.setAttribute('aria-pressed', x === v)); $('#out').innerHTML = ''; return; }
     const toTop = () => { const g = $('.grid2'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'}); };
-    if (e.target.id === 'chk') { if (a.v == null) { $('#out').innerHTML = '<p class="note warn">Choose an answer first.</p>'; return; } a.done = true; a.right = a.v === it.answer; save(); renderCheck(); $('#out')?.scrollIntoView({block:'nearest', behavior: reduced ? 'auto' : 'smooth'}); }
-    if (e.target.id === 'nxt') { S.ci[S.year] = i + 1; save(); renderCheck(); toTop(); }
-    if (e.target.id === 'prev') { S.ci[S.year] = i - 1; save(); renderCheck(); toTop(); }
+    if (e.target.id === 'chk') { if (a.v == null) { $('#out').innerHTML = '<p class="note warn">Choose an answer first.</p>'; return; } a.done = true; a.right = a.v === it.answer; save(); renderCheck(); focusOn($('#out .note')); say($('#out .note')?.textContent); }
+    if (e.target.id === 'nxt' || e.target.id === 'prev') { S.ci[S.year] = i + (e.target.id === 'nxt' ? 1 : -1); save(); renderCheck(); toTop(); focusOn($('.grid2 > div')); say(`Item ${S.ci[S.year] + 1} of ${list.length}`); }
     if (e.target.id === 'reorder') { delete S.order['check-' + S.year]; S.ci[S.year] = 0; save(); renderCheck(); return; }
     if (e.target.id === 'redo') { S.checks[key] = {v:null, c:[], done:false}; save(); renderCheck(); }
   };
@@ -3151,22 +3176,21 @@ function renderExplain(){
   $('#app').innerHTML = `<div class="hero"><div><h1>Explain it, bot</h1><p>The bot explains some code, but it is not always right. Mark each thing it says as true or false. Run the code to check before you decide.</p></div>
    <div class="panel"><p class="big" style="margin:0">${full} / ${list.length} fully right</p><p class="muted" style="margin:.3em 0 0">Item ${i + 1} of ${list.length} · ${YEARS[S.year].label}</p><p class="pystat" id="pystat"></p></div></div>
    <div class="grid2"><section class="card"><h3>${esc(it.title)}</h3><pre class="code">${esc(it.code)}</pre>
-    <div class="row">${it.inputs.length ? `<label for="exin" class="muted">Inputs</label><input id="exin" class="mono" value="${esc(EXIN[key] ?? it.inputs.join(', '))}" style="width:10rem">` : ''}<button class="pri" id="exrun">Run the code</button></div><div id="exout">${EXOUT[key] || ''}</div></section>
+    <div class="row">${it.inputs.length ? `<label for="exin" class="muted">Inputs</label><input id="exin" class="mono" value="${esc(EXIN[key] ?? it.inputs.join(', '))}" style="width:10rem">` : ''}<button class="pri" id="exrun">Run the code</button></div><div id="exout" aria-live="polite">${EXOUT[key] || ''}</div></section>
    <section class="card ${fadeIf('e' + key)}"><p class="big" style="margin-top:0">${esc(it.ask)}</p>
     <div class="botsays"><svg class="botface" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#17142a" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4" r="2.8" fill="#e8401f"/><rect x="6" y="10" width="28" height="24" rx="7" fill="#5b34e0" stroke="#17142a" stroke-width="2.5"/><circle cx="14" cy="21" r="3" fill="#fff"/><circle cx="26" cy="21" r="3" fill="#fff"/><path d="M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Here's my explanation:</span></div>
     <ol class="claims">${it.claims.map(([t, truth, why], j) => { const m = a.marks[j]; const res = a.done ? (m === truth ? 'good' : 'miss') : '';
       return `<li class="${res}"><p>${esc(t)}</p><div class="tf"><button data-j="${j}" data-v="1" aria-pressed="${m === true}" ${a.done ? 'disabled' : ''}>True</button><button data-j="${j}" data-v="0" aria-pressed="${m === false}" ${a.done ? 'disabled' : ''}>False</button></div>${a.done ? `<p class="fb">${m === truth ? '✓ Right.' : '✗ Not quite.'} It is <strong>${truth ? 'true' : 'false'}</strong>. ${esc(why)}</p>` : ''}</li>`; }).join('')}</ol>
-    <div class="row">${a.done ? '<button id="exredo">Try again</button>' : '<button class="pri" id="exchk">Check my answers</button>'}${i > 0 ? '<button id="exprev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="exnext">Next item</button>' : ''}</div><div id="exmsg">${a.done ? `<p class="note">${it.claims.every((c, j) => a.marks[j] === c[1]) ? 'All right! You checked the bot instead of trusting it.' : 'The bot sounded sure about every claim. That is why checking matters.'}</p>` : ''}</div></section></div>`;
+    <div class="row">${a.done ? '<button id="exredo">Try again</button>' : '<button class="pri" id="exchk">Check my answers</button>'}${i > 0 ? '<button id="exprev">Previous</button>' : ''}${i < list.length - 1 ? '<button id="exnext">Next item</button>' : ''}</div><div id="exmsg" aria-live="polite">${a.done ? `<p class="note">${it.claims.every((c, j) => a.marks[j] === c[1]) ? 'All right! You checked the bot instead of trusting it.' : 'The bot sounded sure about every claim. That is why checking matters.'}</p>` : ''}</div></section></div>`;
   Py.start().catch(() => {});
   const el = $('#app');
   el.onclick = async e => {
     const b = e.target.closest('[data-j]');
     if (b && !a.done) { a.marks[b.dataset.j] = b.dataset.v === '1'; save(); b.parentNode.querySelectorAll('[data-j]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#exmsg').innerHTML = ''; return; }
     const id = e.target.id;
-    if (id === 'exchk') { if (it.claims.some((_, j) => a.marks[j] === undefined)) { $('#exmsg').innerHTML = '<p class="note warn">Mark every claim as true or false first.</p>'; return; } a.done = true; save(); renderExplain(); }
+    if (id === 'exchk') { if (it.claims.some((_, j) => a.marks[j] === undefined)) { $('#exmsg').innerHTML = '<p class="note warn">Mark every claim as true or false first.</p>'; return; } a.done = true; save(); renderExplain(); focusOn($('#exmsg .note')); say(`${it.claims.filter((c, j) => a.marks[j] === c[1]).length} of ${it.claims.length} right. ` + ($('#exmsg .note')?.textContent || '')); }
     if (id === 'exredo') { S.ex[key] = {marks:{}, done:false}; save(); renderExplain(); }
-    if (id === 'exnext') { S.ei[S.year] = i + 1; save(); renderExplain(); }
-    if (id === 'exprev') { S.ei[S.year] = i - 1; save(); renderExplain(); }
+    if (id === 'exnext' || id === 'exprev') { S.ei[S.year] = i + (id === 'exnext' ? 1 : -1); save(); renderExplain(); focusOn($('#app .grid2 h3')); say(`Item ${S.ei[S.year] + 1} of ${list.length}`); }
     if (id === 'exrun') {
       const out = $('#exout'); out.innerHTML = '<p class="note">Running…</p>';
       if (it.inputs.length) EXIN[key] = $('#exin').value;
@@ -3273,7 +3297,7 @@ function renderCards(){
   $('#app').innerHTML = `<div class="hero"><div><h1>Train the Bot: ${esc(set.title)}</h1><p>An AI learns from examples. This bot sorts a new card by finding the training card that <strong>looks most like it</strong> and copying its label.</p></div>
    <div class="panel"><div class="mtabs">${ms.map((m, j) => `<button data-m="${j}" aria-pressed="${j === mi}">${T.st[j]?.done ? '✓ ' : ''}${j + 1}. ${esc(m.name)}</button>`).join('')}</div></div></div>
    <section class="card" style="margin-bottom:1.375rem"><h3>${mi + 1}. ${esc(M.name)}</h3><p>${esc(M.intro)}</p>${left}
-    <div class="row"><button class="pri" id="ctest">${st.tested ? 'Test again' : 'Test the bot'}</button>${res ? `<span class="big">${res.filter(r => r.ok).length} out of ${res.length} right</span>` : ''}</div><div id="cmsg">${msg}</div></section>
+    <div class="row"><button class="pri" id="ctest">${st.tested ? 'Test again' : 'Test the bot'}</button>${res ? `<span class="big">${res.filter(r => r.ok).length} out of ${res.length} right</span>` : ''}</div><div id="cmsg" aria-live="polite">${msg}</div></section>
    ${res ? `<section class="card"><h3>The bot sorted these new cards</h3>${results}</section>` : ''}`;
   $('#app').onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -3289,6 +3313,7 @@ function renderCards(){
       const a = M.test.filter(id => cardPredict(set, tr, id).label === (set.truth(set.parse(id)) ? 'A' : 'B')).length / M.test.length;
       if ((M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && a >= M.target) st.done = true;
       save(); renderCards();
+      say(st.done ? 'Mission complete.' : $('#ctest')?.nextElementSibling?.textContent);
     }
   };
 }
@@ -3373,13 +3398,14 @@ function renderTrain(){
    <div class="panel"><div class="mtabs">${ms.map((m, j) => `<button data-m="${j}" aria-pressed="${j === mi}">${T.st[j]?.done ? '✓ ' : ''}${j + 1}. ${esc(m.name)}</button>`).join('')}</div></div></div>
    <div class="grid2"><section class="card"><div class="legend" style="margin-top:0"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="${CLR.A}"/></svg> ${esc(sc.A)}</span><span><svg width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/></svg> ${esc(sc.B)}</span>${res ? '<span>Hollow shapes = test items · red cross = wrong</span>' : ''}</div>
     <div class="plotwrap"><svg id="plot" viewBox="0 0 440 440" role="img" aria-label="Chart of training examples. ${editable ? 'Click to add an example.' : ''}">${plotSVG(sc, st, res)}</svg></div>
-    ${editable && sc.easy ? `<p class="muted">Training photos: click to add or remove. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())} chosen.</p><div class="tray">${sc.tray.map((t, i) => `<button data-tray="${i}" aria-pressed="${!!st.tray[i]}"><svg width="14" height="14" aria-hidden="true">${t[2] === 'A' ? `<circle cx="7" cy="7" r="6" fill="${CLR.A}"/>` : `<rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/>`}</svg>${esc(t[3])}</button>`).join('')}</div>` : editable ? `<div class="row"><span class="muted">Add:</span><button data-lab="A" aria-pressed="${st.label === 'A'}">● ${esc(sc.A)}</button><button data-lab="B" aria-pressed="${st.label === 'B'}">■ ${esc(sc.B)}</button><button id="undo">Undo</button>${M.type === 'teach' ? '<button id="clear">Clear</button>' : ''}</div><p class="muted">Click the chart to add an example. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())}.</p>` : `<p class="muted">This bot's training data is fixed for this mission.${res ? ' Click a hollow shape to see what the bot compared it with.' : ''}</p>`}
+    ${editable && sc.easy ? `<p class="muted">Training photos: click to add or remove. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())} chosen.</p><div class="tray">${sc.tray.map((t, i) => `<button data-tray="${i}" aria-pressed="${!!st.tray[i]}"><svg width="14" height="14" aria-hidden="true">${t[2] === 'A' ? `<circle cx="7" cy="7" r="6" fill="${CLR.A}"/>` : `<rect x="1" y="1" width="12" height="12" fill="${CLR.B}"/>`}</svg>${esc(t[3])}</button>`).join('')}</div>` : editable ? `<div class="row"><span class="muted">Add:</span><button data-lab="A" aria-pressed="${st.label === 'A'}">● ${esc(sc.A)}</button><button data-lab="B" aria-pressed="${st.label === 'B'}">■ ${esc(sc.B)}</button><button id="undo">Undo</button>${M.type === 'teach' ? '<button id="clear">Clear</button>' : ''}</div><p class="muted">Click the chart to add an example, or type one in below. ${nA} ${esc(sc.A.toLowerCase())}, ${nB} ${esc(sc.B.toLowerCase())}.</p>
+      <form id="addpt" class="row"><label>${esc(sc.x)}<input id="ptx" type="number" min="0" max="10" step="0.1" inputmode="decimal" required></label><label>${esc(sc.y)}<input id="pty" type="number" min="0" max="10" step="0.1" inputmode="decimal" required></label><button>Add ${st.label === 'A' ? '●' : '■'} ${esc(st.label === 'A' ? sc.A : sc.B)}</button></form>` : `<p class="muted">This bot's training data is fixed for this mission.${res ? ' Click a hollow shape to see what the bot compared it with.' : ''}</p>`}
     ${M.type === 'overfit' ? `<div class="row"><span class="muted">k =</span>${[1, 3, 5, 7, 9].map(k => `<button data-k="${k}" aria-pressed="${st.k === k}">${k}</button>`).join('')}</div>` : ''}
    </section>
    <section class="card ${fadeIf('t' + S.year + mi)}"><h3>${mi + 1}. ${esc(M.name)}</h3><p>${esc(M.intro)}</p>
     <div class="row"><button class="pri" id="test">${st.tested ? 'Test again' : 'Test the bot'}</button></div>
     ${res ? `<div class="kv" style="margin:0.375rem 0 0.625rem"><span class="muted">Accuracy on new items</span><strong class="big">${Math.round(acc * 100)}%</strong>${M.type === 'overfit' ? `<span class="muted">Accuracy on its training data</span><strong>${Math.round(trainAcc * 100)}%</strong>` : ''}</div>` : ''}
-    <div id="tmsg">${trainMsg(sc, M, st, res, acc, kAcc, best)}</div></section></div>`;
+    <div id="tmsg" aria-live="polite">${trainMsg(sc, M, st, res, acc, kAcc, best)}</div></section></div>`;
   wireTrain(sc, M, st, mi, T, res, acc, kAcc, best);
 }
 function plotSVG(sc, st, res){
@@ -3430,6 +3456,14 @@ function wireTrain(sc, M, st, mi, T, res, acc, kAcc, best){
     if (!canAdd) { if (res) { const near = res.map((r, i) => [Math.hypot(r.x - x, r.y - y), i]).sort((a, b) => a[0] - b[0])[0]; if (near && near[0] < .8) { st.pick = near[1]; save(); renderTrain(); } } return; }
     st.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10, st.label]); save(); renderTrain();
   });
+  const form = $('#addpt');
+  if (form) form.onsubmit = e => {
+    e.preventDefault();
+    const x = Math.min(10, Math.max(0, +$('#ptx').value)), y = Math.min(10, Math.max(0, +$('#pty').value));
+    if (!Number.isFinite(x) || !Number.isFinite(y) || $('#ptx').value === '' || $('#pty').value === '') return;
+    st.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10, st.label]); save(); renderTrain();
+    say(`Added a ${(st.label === 'A' ? sc.A : sc.B).toLowerCase()} example at ${x}, ${y}.`); $('#ptx')?.focus();
+  };
   el.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.m != null) { T.m = +t.dataset.m; save(); renderTrain(); return; }
@@ -3449,8 +3483,8 @@ function wireTrain(sc, M, st, mi, T, res, acc, kAcc, best){
       if (M.type === 'teach' && (nA < 3 || nB < 3)) { $('#tmsg').innerHTML = `<p class="note warn">Add at least 3 ${esc(sc.A.toLowerCase())} and 3 ${esc(sc.B.toLowerCase())} examples first.</p>`; return; }
       st.tested = true; save();
       const r = evalSet(st.pts, trainTest(sc), st.k), a = r.filter(z => z.ok).length / r.length;
-      if ((M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && a >= M.target) return finish();
-      renderTrain();
+      if ((M.type === 'teach' || (M.type === 'bias' && st.ans === M.q.answer)) && a >= M.target) { finish(); say(`Accuracy on new items ${Math.round(a * 100)}%. Mission complete.`); return; }
+      renderTrain(); say(`Accuracy on new items ${Math.round(a * 100)}%`);
     }
   };
 }
@@ -3461,7 +3495,7 @@ function renderPrivacy(){
   $('#app').innerHTML = `<h1>Privacy: what Spot the Bot does with your information</h1>
   <div class="grid"><section><h2>For pupils</h2>
    <ul><li>You never sign in, and Spot the Bot never asks for your name.</li><li>Your work is saved <strong>only on this device</strong>, in this browser. Nobody else can see it unless you copy it and hand it in.</li><li>Never type your name, email, phone number, address or school into a prompt. Spot the Bot blocks prompts that look like they contain these.</li><li>The AI's code comes from examples built into Spot the Bot, so your prompts never leave this device.</li><li>Every section, including Train the Bot, runs inside this page. Nothing you do is sent to anyone.</li></ul>
-   <div class="row"><button id="wipe">Delete everything saved on this device</button><span id="wm" class="muted"></span></div></section>
+   <div class="row"><button id="wipe">Delete everything saved on this device</button><span id="wm" class="muted" aria-live="polite"></span></div></section>
    <section class="card"><h2>For teachers and the DPO</h2>
    <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Where it goes</th></tr></thead><tbody>
     <tr><td>Accounts, names, emails</td><td>Not collected. No sign-in exists.</td></tr>
