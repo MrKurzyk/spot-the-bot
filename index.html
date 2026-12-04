@@ -2431,8 +2431,10 @@ function stPrompt(task, st){
       const py = await getAI(task, !!st.missed, st); st.literal = false;
       if (!msg.isConnected) return;
       $('#ask').disabled = false;
-      msg.innerHTML = `<div class="note warn"><p><strong>The bot wrote this in JavaScript, not Python.</strong> Your prompt didn't say which programming language to use, so it picked one. Spot the Bot runs Python: add that to your prompt and ask again.</p></div><p class="muted">The bot's answer (JavaScript)</p><pre class="code">${esc(toJS(py))}</pre>`;
-      say('The bot wrote this in JavaScript, not Python. Add Python to your prompt and ask again.');
+      const ans = otherLanguage(py, t, task, st.lastLang); st.lastLang = ans.name; save();
+      const why = ans.asked ? `Your prompt asked for ${ans.name}, so that's what it used.` : `Your prompt didn't say which programming language to use, so it picked one.`;
+      msg.innerHTML = `<div class="note warn"><p><strong>The bot wrote this in ${esc(ans.name)}, not Python.</strong> ${why} Spot the Bot runs Python: ${ans.asked ? 'change your prompt to Python' : 'add that to your prompt'} and ask again.</p></div><p class="muted">The bot's answer (${esc(ans.name)})</p><pre class="code">${esc(ans.code)}</pre>`;
+      say(`The bot wrote this in ${ans.name}, not Python. ${ans.asked ? 'Change' : 'Add'} Python ${ans.asked ? 'in' : 'to'} your prompt and ask again.`);
       return;
     }
     Py.start().catch(() => {});
@@ -2722,6 +2724,1191 @@ function toJS(py){
   });
   while (stack.length) { const b = stack.pop(); out.push(' '.repeat(b.n) + '}'); }
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+/* Turns the small part of Python used in Spot the Bot's tasks into OCR Exam Reference Language or
+   generic pseudocode, for when a pupil forgets to say which language they want. For showing only. */
+function toOther(py, lang){
+  const ERL = lang === 'erl';
+  // ---- expressions ----
+  const lits = [];
+  const hide = s => s.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, m => { lits.push(m.startsWith("'") && !m.includes('"') ? `"${m.slice(1, -1)}"` : m); return `\u0000${lits.length - 1}\u0000`; });
+  const show = s => s.replace(/\u0000(\d+)\u0000/g, (_, i) => lits[+i]);
+  const isLit = s => /^\u0000\d+\u0000$/.test(s.trim());
+  const splitTop = (a, sep) => { const r = []; let d = 0, cur = ''; for (let i = 0; i < a.length; i++) { const ch = a[i]; if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (!d && a.startsWith(sep, i)) { r.push(cur.trim()); cur = ''; i += sep.length - 1; } else cur += ch; } r.push(cur.trim()); return r.filter(x => x !== ''); };
+  const calls = (s, name, fn) => {
+    let out = '', i = 0, m;
+    const re = new RegExp(`(^|[^\\w.])${name}\\(`, 'g');
+    while ((m = re.exec(s))) {
+      const start = m.index + m[1].length, open = start + name.length + 1;
+      let d = 1, j = open;
+      for (; j < s.length && d; j++) { if ('(['.includes(s[j])) d++; else if (')]'.includes(s[j])) d--; }
+      out += s.slice(i, start) + fn(s.slice(open, j - 1)); i = j; re.lastIndex = j;
+    }
+    return out + s.slice(i);
+  };
+  // receiver of a method: a name, a.b, a[i], a call like f(x), or a string
+  const R = '((?:[\\w.]+(?:\\([^()]*\\))?(?:\\[[^\\]]*\\])*)|\\u0000\\d+\\u0000|\\([^()]*\\))';
+  const opWords = s => s
+    .replace(/\bnot\s+in\b/g, '\u0001NOTIN\u0001')
+    .replace(/\bTrue\b/g, ERL ? 'true' : 'TRUE').replace(/\bFalse\b/g, ERL ? 'false' : 'FALSE').replace(/\bNone\b/g, ERL ? 'null' : 'NULL')
+    .replace(/\band\b/g, 'AND').replace(/\bor\b/g, 'OR').replace(/\bnot\s+/g, 'NOT ')
+    .replace(/\s*\/\/\s*/g, ' DIV ').replace(/\s*%\s*/g, ' MOD ').replace(/\s*\*\*\s*/g, ' ^ ');
+  const expr = e => {
+    let s = opWords(e);
+    // chained comparison: a <= b <= c
+    s = s.replace(/([\w.()\[\]-]+)\s*(<=?|>=?)\s*([\w.()\[\]]+)\s*(<=?|>=?)\s*([\w.()\[\]-]+)/g, '$1 $2 $3 AND $3 $4 $5');
+    // membership
+    s = s.replace(new RegExp(`${R}\\s*\\u0001NOTIN\\u0001\\s*${R}`, 'g'), ERL ? 'NOT $2.contains($1)' : '$1 NOT IN $2');
+    s = s.replace(new RegExp(`${R}\\s+in\\s+${R}`, 'g'), ERL ? '$2.contains($1)' : '$1 IN $2');
+    // methods
+    s = s.replace(new RegExp(`${R}\\.upper\\(\\)`, 'g'), ERL ? '$1.upper' : 'UPPER($1)');
+    s = s.replace(new RegExp(`${R}\\.lower\\(\\)`, 'g'), ERL ? '$1.lower' : 'LOWER($1)');
+    s = s.replace(new RegExp(`${R}\\.isdigit\\(\\)`, 'g'), ERL ? '$1.isnumeric' : 'IS_NUMBER($1)');
+    s = s.replace(new RegExp(`${R}\\.isalpha\\(\\)`, 'g'), ERL ? '$1.isalpha' : 'IS_LETTERS($1)');
+    s = s.replace(new RegExp(`${R}\\.split\\(\\)`, 'g'), ERL ? '$1.split(" ")' : 'SPLIT($1, " ")');
+    s = s.replace(new RegExp(`${R}\\.count\\(([^()]*)\\)`, 'g'), ERL ? '$1.count($2)' : 'COUNT($2 IN $1)');
+    // a copy of a list: just the list
+    s = s.replace(/\[\s*:\s*\]/g, '');
+    // slices and negative indexes
+    s = s.replace(new RegExp(`${R}\\[\\s*:\\s*([^\\]:]+)\\]`, 'g'), ERL ? '$1.left($2)' : 'LEFT($1, $2)');
+    s = s.replace(new RegExp(`${R}\\[\\s*([^\\]:]+?)\\s*:\\s*\\]`, 'g'), ERL ? '$1.right($1.length - $2)' : 'RIGHT($1, LEN($1) - $2)');
+    s = s.replace(new RegExp(`${R}\\[\\s*([^\\]:]+?)\\s*:\\s*([^\\]:]+?)\\s*\\]`, 'g'), ERL ? '$1.substring($2, $3 - $2)' : 'SUBSTRING($1, $2, $3 - $2)');
+    s = s.replace(new RegExp(`${R}\\[-(\\d+)\\]`, 'g'), ERL ? '$1[$1.length - $2]' : '$1[LEN($1) - $2]');
+    // built-in functions
+    s = calls(s, 'len', a => ERL ? `${expr(a)}.length` : `LEN(${expr(a)})`);
+    s = calls(s, 'int', a => ERL ? `int(${expr(a)})` : `INT(${expr(a)})`);
+    s = calls(s, 'float', a => ERL ? `float(${expr(a)})` : `REAL(${expr(a)})`);
+    s = calls(s, 'str', a => ERL ? `str(${expr(a)})` : `STRING(${expr(a)})`);
+    s = calls(s, 'ord', a => ERL ? `ASC(${expr(a)})` : `ASCII(${expr(a)})`);
+    s = calls(s, 'chr', a => ERL ? `CHR(${expr(a)})` : `CHAR(${expr(a)})`);
+    s = calls(s, 'sum', a => ERL ? `sum(${expr(a)})` : `SUM(${expr(a)})`);
+    s = calls(s, 'max', a => ERL ? `max(${expr(a)})` : `MAX(${expr(a)})`);
+    s = calls(s, 'min', a => ERL ? `min(${expr(a)})` : `MIN(${expr(a)})`);
+    s = calls(s, 'abs', a => ERL ? `abs(${expr(a)})` : `ABS(${expr(a)})`);
+    s = calls(s, 'round', a => ERL ? `round(${expr(a)})` : `ROUND(${expr(a)})`);
+    s = calls(s, 'input', a => ERL ? `input(${expr(a)})` : 'USERINPUT');
+    if (!ERL) s = s.replace(/([^=!<>])==(?!=)/g, '$1=').replace(/!=/g, '≠').replace(/<=/g, '≤').replace(/>=/g, '≥');
+    return s.replace(/\s{2,}/g, ' ');
+  };
+  // ---- statements ----
+  const src = py.split('\n').map(l => { const h = hide(l), c = h.indexOf('#'); return c < 0 ? {code: h, note: ''} : {code: h.slice(0, c).replace(/\s+$/, ''), note: h.slice(c + 1).trim()}; });
+  const ind = l => l.match(/^ */)[0].length;
+  const words = new Set((py.match(/[A-Za-z_]\w*/g) || []));
+  const free = () => ['i', 'j', 'k', 'n', 'p', 'q', 'x'].find(v => !words.has(v) && (words.add(v), true));
+  const out = [], stack = [];
+  const close = b => { if (b.end) out.push(' '.repeat(b.n) + b.end); };
+  const remark = t => (ERL ? '// ' : '// ') + show(t);
+  // which functions return a value (function) and which don't (procedure)
+  src.forEach(({code}, i) => {
+    if (!code.trim()) return;
+    const n = ind(code), t = code.trim(), pad = ' '.repeat(n);
+    const branch = /^(elif\b|else\s*:)/.test(t);
+    while (stack.length && n <= stack.at(-1).n) {
+      const b = stack.pop();
+      if (branch && n === b.n && b.kind === 'if') { stack.push(b); break; }
+      close(b);
+    }
+    const tail = src[i].note ? '  ' + remark(src[i].note) : '';
+    const emit = l => out.push(pad + show(l) + tail);
+    let m;
+    if ((m = t.match(/^def\s+(\w+)\s*\(([^)]*)\)\s*:$/))) {
+      const body = []; for (let j = i + 1; j < src.length && (!src[j].code.trim() || ind(src[j].code) > n); j++) body.push(src[j].code);
+      const fn = body.some(l => /^\s*return\s+\S/.test(l));
+      emit(ERL ? `${fn ? 'function' : 'procedure'} ${m[1]}(${m[2]})` : `${fn ? 'FUNCTION' : 'PROCEDURE'} ${m[1]}(${m[2]})`);
+      stack.push({n, end: ERL ? (fn ? 'endfunction' : 'endprocedure') : (fn ? 'END FUNCTION' : 'END PROCEDURE')});
+      return;
+    }
+    if ((m = t.match(/^for\s+(\w+)\s+in\s+range\((.*)\)\s*:$/))) {
+      const a = splitTop(m[2], ',').map(expr), v = m[1];
+      const [from, to, step] = a.length === 1 ? ['0', a[0], '1'] : a.length === 2 ? [a[0], a[1], '1'] : a;
+      // Python stops before the end value; both of these include it
+      const last = /^-/.test(step) ? `${to} + 1` : `${to} - 1`;
+      const lastS = last.replace(/ - 1 - 1$/, ' - 2').replace(/^(-?\d+) ([+-]) 1$/, (_, x, op) => String(+x + (op === '+' ? 1 : -1))).replace(/ - 1 \+ 1$/, '').replace(/ \+ 1 - 1$/, '');
+      const st = step === '1' ? '' : ERL ? ` step ${step}` : ` STEP ${step}`;
+      emit(ERL ? `for ${v} = ${from} to ${lastS}${st}` : `FOR ${v} ← ${from} TO ${lastS}${st}`);
+      stack.push({n, end: ERL ? `next ${v}` : 'END FOR'});
+      return;
+    }
+    if ((m = t.match(/^for\s+(\w+)\s+in\s+(.*):$/))) {
+      const seq = expr(m[2]);
+      if (ERL) {
+        const k = free();
+        emit(`for ${k} = 0 to ${seq}.length - 1`); stack.push({n, end: `next ${k}`});
+        out.push(' '.repeat(n + 4) + show(`${m[1]} = ${seq}[${k}]`));
+      } else { emit(`FOR EACH ${m[1]} IN ${seq}`); stack.push({n, end: 'END FOR'}); }
+      return;
+    }
+    if ((m = t.match(/^while\s+(.*):$/))) { emit(ERL ? `while ${expr(m[1])}` : `WHILE ${expr(m[1])}`); stack.push({n, end: ERL ? 'endwhile' : 'END WHILE'}); return; }
+    if ((m = t.match(/^if\s+(.*):$/))) { emit(ERL ? `if ${expr(m[1])} then` : `IF ${expr(m[1])} THEN`); stack.push({n, kind: 'if', end: ERL ? 'endif' : 'END IF'}); return; }
+    if ((m = t.match(/^elif\s+(.*):$/))) { emit(ERL ? `elseif ${expr(m[1])} then` : `ELSE IF ${expr(m[1])} THEN`); return; }
+    if (/^else\s*:$/.test(t)) { emit(ERL ? 'else' : 'ELSE'); return; }
+    if (t === 'pass') { emit(remark('nothing here yet')); return; }
+    if (t === 'break') { emit(ERL ? 'break' : 'BREAK'); return; }
+    if (t === 'continue') { emit(ERL ? 'continue' : 'CONTINUE'); return; }
+    if ((m = t.match(/^return\b\s*(.*)$/))) { emit(ERL ? `return ${expr(m[1])}`.trim() : `RETURN ${expr(m[1])}`.trim()); return; }
+    // a, b = b, a
+    if ((m = t.match(/^([\w[\]+\- ]+?)\s*,\s*([\w[\]+\- ]+?)\s*=\s*(.+?)\s*,\s*(.+)$/))) {
+      if (ERL) { emit(`temp = ${expr(m[1])}`); out.push(pad + show(`${expr(m[1])} = ${expr(m[2])}`)); out.push(pad + show(`${expr(m[2])} = temp`)); }
+      else emit(`SWAP ${expr(m[1])}, ${expr(m[2])}`);
+      return;
+    }
+    // print(...)
+    if ((m = t.match(/^print\((.*)\)$/))) {
+      const args = splitTop(m[1], ',');
+      if (!ERL) { emit(`OUTPUT ${args.map(expr).join(', ')}`); return; }
+      if (args.length <= 1) { emit(`print(${args.map(expr).join('')})`); return; }
+      // ERL's print takes one value: join the parts, with a space between each
+      const parts = args.map(a => isLit(a) ? {lit: +a.match(/\d+/)[0]} : {code: `str(${expr(a)})`});
+      parts.forEach((p, k) => { const nx = parts[k + 1]; if (!nx) return;
+        if (p.lit != null) lits[p.lit] = lits[p.lit].replace(/"$/, ' "'); else if (nx.lit != null) lits[nx.lit] = lits[nx.lit].replace(/^"/, '" '); else p.code += ' + " "'; });
+      emit(`print(${parts.map(p => p.lit != null ? `\u0000${p.lit}\u0000` : p.code).join(' + ')})`);
+      return;
+    }
+    // x.append(v)
+    if ((m = t.match(/^([\w.[\]]+)\.append\((.*)\)$/))) { if (!ERL) calls(m[2], 'input', a => { out.push(pad + show(`OUTPUT ${expr(a)}`)); return ''; }); emit(ERL ? `${m[1]}.append(${expr(m[2])})` : `APPEND ${expr(m[2])} TO ${m[1]}`); return; }
+    if ((m = t.match(/^(\w+)\s*=\s*(\w+)\[\s*:\s*\]$/)) && m[1] === m[2]) { emit(remark(`work on a copy of ${m[1]}`)); return; }
+    // assignment, with input() shown as a prompt then USERINPUT in pseudocode
+    if ((m = t.match(/^([\w.[\]]+)\s*(=|\+=|-=|\*=)\s*(.*)$/)) && !/^==/.test(m[2])) {
+      const rhs0 = m[2] === '=' ? m[3] : `${m[1]} ${m[2][0]} ${m[3]}`;
+      if (!ERL) calls(rhs0, 'input', a => { out.push(pad + show(`OUTPUT ${expr(a)}`)); return ''; });
+      emit(ERL ? `${expr(m[1])} = ${expr(rhs0)}` : `${expr(m[1])} ← ${expr(rhs0)}`);
+      return;
+    }
+    if (!ERL) calls(t, 'input', a => { out.push(pad + show(`OUTPUT ${expr(a)}`)); return ''; });
+    emit(expr(t));
+  });
+  while (stack.length) close(stack.pop());
+  return out.join('\n');
+}
+/* Turns the small part of Python used in Spot the Bot's tasks into C, C++, C#, Java, Visual Basic, Ruby or PHP.
+   For showing only: it is what a chatbot might write when the pupil forgets to say "Python".
+   Types come from the code itself and, for function tasks, from the task's example calls.
+   Throws if the Python can't be read (the caller then picks another language). */
+function toMany(py, lang, hint) {
+  hint = hint || {};
+  // ---------- tokens ----------
+  const tokenize = s => {
+    const out = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === ' ' || c === '\t') { i++; continue; }
+      let m;
+      if ((m = /^\d+\.\d+|^\d+/.exec(s.slice(i)))) { out.push({k: 'num', v: m[0]}); i += m[0].length; continue; }
+      if (c === '"' || c === "'") {
+        let j = i + 1, v = '';
+        while (j < s.length && s[j] !== c) { if (s[j] === '\\') { const e = s[++j]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; } else v += s[j]; j++; }
+        if (j >= s.length) throw new Error('string');
+        out.push({k: 'str', v}); i = j + 1; continue;
+      }
+      if ((m = /^[A-Za-z_]\w*/.exec(s.slice(i)))) { out.push({k: 'name', v: m[0]}); i += m[0].length; continue; }
+      if ((m = /^(\*\*|\/\/|==|!=|<=|>=|\+=|-=|\*=|[-+*/%<>=()[\],:.])/.exec(s.slice(i)))) { out.push({k: 'op', v: m[0]}); i += m[0].length; continue; }
+      throw new Error('token ' + c);
+    }
+    return out;
+  };
+  // ---------- expressions ----------
+  const parseExpr = toks => {
+    let p = 0;
+    const peek = (v, k) => p < toks.length && toks[p].v === v && (!k || toks[p].k === k);
+    const eat = v => { if (!peek(v)) throw new Error('expected ' + v); p++; };
+    const isKw = v => p < toks.length && toks[p].k === 'name' && toks[p].v === v;
+    const or = () => { let l = and(); while (isKw('or')) { p++; l = {t: 'bin', op: 'or', l, r: and()}; } return l; };
+    const and = () => { let l = not(); while (isKw('and')) { p++; l = {t: 'bin', op: 'and', l, r: not()}; } return l; };
+    const not = () => { if (isKw('not')) { p++; return {t: 'not', x: not()}; } return cmp(); };
+    const cmpOp = () => {
+      if (p < toks.length && toks[p].k === 'op' && ['==', '!=', '<', '>', '<=', '>='].includes(toks[p].v)) return toks[p++].v;
+      if (isKw('in')) { p++; return 'in'; }
+      if (isKw('not') && toks[p + 1] && toks[p + 1].v === 'in') { p += 2; return 'not in'; }
+      return null;
+    };
+    const cmp = () => {
+      const xs = [sum()], ops = []; let o;
+      while ((o = cmpOp())) { ops.push(o); xs.push(sum()); }
+      if (!ops.length) return xs[0];
+      // a < b < c  ->  a < b and b < c
+      let r = {t: 'cmp', op: ops[0], l: xs[0], r: xs[1]};
+      for (let k = 1; k < ops.length; k++) r = {t: 'bin', op: 'and', l: r, r: {t: 'cmp', op: ops[k], l: xs[k], r: xs[k + 1]}};
+      return r;
+    };
+    const sum = () => { let l = term(); while (peek('+', 'op') || peek('-', 'op')) { const op = toks[p++].v; l = {t: 'bin', op, l, r: term()}; } return l; };
+    const term = () => { let l = unary(); while (['*', '/', '//', '%'].some(o => peek(o, 'op'))) { const op = toks[p++].v; l = {t: 'bin', op, l, r: unary()}; } return l; };
+    const unary = () => { if (peek('-', 'op')) { p++; const x = unary(); return x.t === 'num' ? {...x, v: '-' + x.v} : {t: 'neg', x}; } if (peek('+', 'op')) { p++; return unary(); } return power(); };
+    const power = () => { const l = postfix(); if (peek('**', 'op')) { p++; return {t: 'bin', op: '**', l, r: unary()}; } return l; };
+    const args = close => { const a = []; while (!peek(close)) { a.push(or()); if (peek(',')) p++; else break; } eat(close); return a; };
+    const postfix = () => {
+      let x = atom();
+      for (;;) {
+        if (peek('(', 'op')) { p++; const a = args(')'); x = x.t === 'attr' ? {t: 'meth', obj: x.obj, name: x.name, args: a} : {t: 'call', f: x.id, args: a}; }
+        else if (peek('[', 'op')) {
+          p++; let a = null, b = null, sl = false;
+          if (!peek(':')) a = or();
+          if (peek(':')) { p++; sl = true; if (!peek(']')) b = or(); }
+          eat(']'); x = sl ? {t: 'slice', obj: x, a, b} : {t: 'idx', obj: x, i: a};
+        } else if (peek('.', 'op')) { p++; x = {t: 'attr', obj: x, name: toks[p++].v}; }
+        else return x;
+      }
+    };
+    const atom = () => {
+      const k = toks[p]; if (!k) throw new Error('end');
+      p++;
+      if (k.k === 'num') return {t: 'num', v: k.v};
+      if (k.k === 'str') { let v = k.v; while (p < toks.length && toks[p].k === 'str') v += toks[p++].v; return {t: 'str', v}; }
+      if (k.k === 'name') {
+        if (k.v === 'True' || k.v === 'False') return {t: 'bool', v: k.v === 'True'};
+        if (k.v === 'None') return {t: 'none'};
+        if (['and', 'or', 'not', 'in', 'if', 'else', 'for', 'lambda'].includes(k.v)) throw new Error('kw ' + k.v);
+        return {t: 'name', id: k.v};
+      }
+      if (k.v === '(') { const x = or(); if (peek(',')) throw new Error('tuple'); eat(')'); return x; }
+      if (k.v === '[') return {t: 'list', els: args(']')};
+      throw new Error('atom ' + k.v);
+    };
+    const x = or(); if (p !== toks.length) throw new Error('left over'); return x;
+  };
+  const PE = s => parseExpr(tokenize(s));
+  const splitTop = s => { const r = []; let d = 0, q = null, cur = ''; for (const ch of s) { if (q) { if (ch === q) q = null; cur += ch; continue; } if (ch === '"' || ch === "'") q = ch; if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (!d && ch === ',') { r.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) r.push(cur.trim()); return r; };
+  // ---------- statements ----------
+  const stripComment = l => { let q = null; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '\\') i++; else if (ch === q) q = null; } else if (ch === '"' || ch === "'") q = ch; else if (ch === '#') return [l.slice(0, i).replace(/\s+$/, ''), l.slice(i + 1).trim()]; } return [l, '']; };
+  const lines = py.replace(/\t/g, '    ').split('\n').map(l => { const [code, note] = stripComment(l); return {n: code.match(/^ */)[0].length, code: code.trim(), note}; }).filter(l => l.code || l.note);
+  let li = 0;
+  const block = n0 => {
+    const body = [];
+    while (li < lines.length) {
+      const L = lines[li];
+      if (!L.code) { body.push({t: 'note', note: L.note}); li++; continue; }
+      if (L.n < n0) break;
+      if (L.n > n0) throw new Error('indent');
+      li++; body.push(stmt(L));
+    }
+    return body;
+  };
+  const sub = L => { const nx = lines.slice(li).find(x => x.code); if (!nx || nx.n <= L.n) throw new Error('empty block'); return block(nx.n); };
+  const stmt = L => {
+    const t = L.code; let m; const note = L.note;
+    if ((m = t.match(/^def\s+(\w+)\s*\(([^)]*)\)\s*:$/))) return {t: 'def', name: m[1], params: m[2].split(',').map(s => s.trim()).filter(Boolean), body: sub(L), note};
+    if ((m = t.match(/^for\s+(\w+)\s+in\s+(.+):$/))) return {t: 'for', v: m[1], it: PE(m[2]), body: sub(L), note};
+    if ((m = t.match(/^while\s+(.+):$/))) return {t: 'while', c: PE(m[1]), body: sub(L), note};
+    if ((m = t.match(/^if\s+(.+):$/))) {
+      const r = {t: 'if', arms: [{c: PE(m[1]), body: sub(L)}], note};
+      for (;;) {
+        const nx = lines[li]; if (!nx || !nx.code || nx.n !== L.n) break;
+        if ((m = nx.code.match(/^elif\s+(.+):$/))) { li++; r.arms.push({c: PE(m[1]), body: sub(nx)}); }
+        else if (/^else\s*:$/.test(nx.code)) { li++; r.els = sub(nx); break; }
+        else break;
+      }
+      return r;
+    }
+    if (/^(elif|else)\b/.test(t)) throw new Error('stray else');
+    if (t === 'pass' || t === 'break' || t === 'continue') return {t, note};
+    if ((m = t.match(/^return\b\s*(.*)$/))) return {t: 'return', x: m[1] ? PE(m[1]) : null, note};
+    if ((m = t.match(/^print\((.*)\)$/)) && /^print\(/.test(t)) {
+      const call = PE(t); return {t: 'print', args: call.args, note};
+    }
+    const parts = (() => { let d = 0, q = null; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '\\') i++; else if (ch === q) q = null; continue; } if (ch === '"' || ch === "'") q = ch; else if ('(['.includes(ch)) d++; else if (')]'.includes(ch)) d--; else if (!d) { const two = t.slice(i, i + 2); if (['+=', '-=', '*='].includes(two)) return [t.slice(0, i), two, t.slice(i + 2)]; if (ch === '=' && !'=!<>'.includes(t[i - 1]) && t[i + 1] !== '=') return [t.slice(0, i), '=', t.slice(i + 1)]; } } return null; })();
+    if (parts) {
+      const [lhs, op, rhs] = parts.map(s => s.trim());
+      const L2 = splitTop(lhs), R2 = splitTop(rhs);
+      if (L2.length === 2 && R2.length === 2 && op === '=') return {t: 'swap', a: PE(L2[0]), b: PE(L2[1]), note};
+      if (L2.length !== 1 || R2.length !== 1) throw new Error('tuple');
+      const target = PE(lhs); let x = PE(rhs);
+      if (op !== '=') x = {t: 'bin', op: op[0], l: target, r: x};
+      return {t: 'assign', target, x, note};
+    }
+    return {t: 'expr', x: PE(t), note};
+  };
+  const prog = block(0);
+  if (li < lines.length) throw new Error('indent');
+
+  // ---------- types ----------
+  // 'int' 'float' 'str' 'char' 'bool' '?' or {k:'list', e} or {k:'rec', f:[...]}
+  const L = (e) => ({k: 'list', e});
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const known = t => t && t !== '?' && !(t.k === 'list' && !known(t.e));
+  const merge = (a, b) => {
+    if (!a || a === '?') return b || '?'; if (!b || b === '?') return a;
+    if ((a === 'int' && b === 'float') || (a === 'float' && b === 'int')) return 'float';
+    if ((a === 'char' && b === 'str') || (a === 'str' && b === 'char')) return 'str';
+    if (a.k === 'list' && b.k === 'list') return L(merge(a.e, b.e));
+    return a;
+  };
+  const isStr = t => t === 'str' || t === 'char';
+  const isList = t => t && t.k === 'list';
+  const litType = n => {
+    if (n.t === 'num') return n.v.includes('.') ? 'float' : 'int';
+    if (n.t === 'str') return 'str'; if (n.t === 'bool') return 'bool';
+    if (n.t === 'list') {
+      if (!n.els.length) return L('?');
+      const ts = n.els.map(litType);
+      if (ts.every(x => same(x, ts[0]))) return L(ts[0]);
+      if (ts.every(x => !isList(x))) return {k: 'rec', f: ts};
+      return L(ts.reduce(merge));
+    }
+    return '?';
+  };
+  const fnSig = {};
+  const scopes = new Map();
+  const envOf = node => scopes.get(node);
+  const typeOf = (n, env) => {
+    switch (n.t) {
+      case 'num': case 'str': case 'bool': case 'list': return n.t === 'list' && n.els.length ? L(n.els.map(e => typeOf(e, env)).reduce(merge)) : litType(n);
+      case 'none': return '?';
+      case 'name': return env[n.id] || n.ty || '?';
+      case 'raw': return n.ty;
+      case 'neg': return typeOf(n.x, env);
+      case 'not': case 'cmp': return 'bool';
+      case 'bin': {
+        if (n.op === 'and' || n.op === 'or') return 'bool';
+        const a = typeOf(n.l, env), b = typeOf(n.r, env);
+        if (n.op === '/') return 'float';
+        if (n.op === '+') { if (isStr(a) || isStr(b)) return 'str'; if (isList(a) || isList(b)) return merge(a, b); }
+        if (n.op === '*' && (isStr(a) || isStr(b))) return 'str';
+        if (a === 'float' || b === 'float') return 'float';
+        return a === '?' ? b : a;
+      }
+      case 'idx': { const o = typeOf(n.obj, env); if (isStr(o)) return 'char'; if (isList(o)) return o.e; if (o.k === 'rec') return n.i.t === 'num' ? o.f[+n.i.v] || '?' : '?'; return '?'; }
+      case 'slice': { const o = typeOf(n.obj, env); return o === 'char' ? 'str' : o; }
+      case 'meth': {
+        const o = typeOf(n.obj, env);
+        if (['upper', 'lower', 'strip'].includes(n.name)) return o;
+        if (/^is/.test(n.name) || ['startswith', 'endswith'].includes(n.name)) return 'bool';
+        if (n.name === 'split') return L('str');
+        if (['count', 'find', 'index'].includes(n.name)) return 'int';
+        return '?';
+      }
+      case 'call': {
+        const a = n.args[0] ? typeOf(n.args[0], env) : '?';
+        switch (n.f) {
+          case 'int': case 'len': case 'ord': case 'round': return 'int';
+          case 'float': return 'float';
+          case 'str': case 'input': return 'str';
+          case 'chr': return 'char';
+          case 'sum': return isList(a) ? a.e : 'int';
+          case 'max': case 'min': return n.args.length === 1 && isList(a) ? a.e : n.args.map(x => typeOf(x, env)).reduce(merge);
+          case 'abs': return a;
+          case 'range': return L('int');
+          case 'bool': return 'bool';
+          case 'list': return a;
+          case 'sorted': return a;
+        }
+        return fnSig[n.f] ? fnSig[n.f].ret : '?';
+      }
+    }
+    return '?';
+  };
+  // types from the task's example calls
+  const fromCalls = name => {
+    const calls = (hint.calls || []).map(c => { try { return PE(c.call); } catch (e) { return null; } }).filter(c => c && c.t === 'call' && c.f === name);
+    const params = [], ret = (hint.calls || []).map(c => { try { return c.expect ? litType(PE(c.expect)) : '?'; } catch (e) { return '?'; } }).find(known);
+    calls.forEach(c => c.args.forEach((a, k) => { const t = litType(a); if (!known(params[k])) params[k] = known(t) || !params[k] ? t : params[k]; }));
+    return {params, ret};
+  };
+  const walk = (body, f) => body.forEach(s => { f(s); if (s.body) walk(s.body, f); if (s.arms) s.arms.forEach(a => walk(a.body, f)); if (s.els) walk(s.els, f); });
+  const walkX = (s, f) => { const go = n => { if (!n || typeof n !== 'object') return; if (n.t) f(n); for (const k of ['l', 'r', 'x', 'obj', 'i', 'a', 'b', 'c', 'it', 'target']) if (n[k]) go(n[k]); for (const k of ['args', 'els']) if (Array.isArray(n[k])) n[k].forEach(go); }; ['x', 'c', 'it', 'target', 'a', 'b'].forEach(k => go(s[k])); (s.args || []).forEach(go); (s.arms || []).forEach(a => go(a.c)); };
+  const defs = prog.filter(s => s.t === 'def');
+  const main = prog.filter(s => s.t !== 'def');
+  const infer = (body, env, sig) => {
+    for (let pass = 0; pass < 3; pass++) walk(body, s => {
+      if (s.t === 'assign' && s.target.t === 'name') env[s.target.id] = merge(env[s.target.id], typeOf(s.x, env));
+      if (s.t === 'assign' && s.target.t === 'idx' && s.target.obj.t === 'name') { const o = env[s.target.obj.id]; if (isList(o)) env[s.target.obj.id] = L(merge(o.e, typeOf(s.x, env))); }
+      if (s.t === 'for') { const it = typeOf(s.it, env); env[s.v] = merge(env[s.v], isStr(it) ? 'char' : isList(it) ? it.e : it.k === 'rec' ? '?' : 'int'); }
+      if (s.t === 'expr' && s.x.t === 'meth' && s.x.name === 'append' && s.x.obj.t === 'name') { const o = env[s.x.obj.id]; env[s.x.obj.id] = L(merge(o && o.e, typeOf(s.x.args[0], env))); }
+      if (s.t === 'return' && s.x && sig) sig.ret = merge(sig.ret, typeOf(s.x, env));
+    });
+    // a list that is returned takes the function's list type
+    if (sig && isList(sig.ret)) walk(body, s => { if (s.t === 'return' && s.x && s.x.t === 'name' && isList(env[s.x.id])) env[s.x.id] = merge(env[s.x.id], sig.ret); });
+    for (const k in env) { if (env[k] === '?') env[k] = 'int'; if (isList(env[k]) && !known(env[k].e)) env[k] = L(env[k].e && env[k].e.k === 'list' ? L('int') : 'int'); }
+  };
+  defs.forEach(d => {
+    const h = fromCalls(d.name);
+    const sig = fnSig[d.name] = {params: d.params.map((p, k) => h.params[k] || '?'), ret: h.ret || null, hasRet: false};
+    walk(d.body, s => { if (s.t === 'return' && s.x) sig.hasRet = true; });
+  });
+  defs.forEach(d => {
+    const sig = fnSig[d.name], env = {};
+    d.params.forEach((p, k) => { env[p] = sig.params[k]; });
+    // guess an unknown parameter's type from how it is used
+    walk(d.body, s => walkX(s, n => {
+      if (n.t === 'meth' && n.obj.t === 'name' && env[n.obj.id] === '?' && /^(upper|lower|is|split|count|strip)/.test(n.name)) env[n.obj.id] = 'str';
+      if (n.t === 'idx' && n.obj.t === 'name' && env[n.obj.id] === '?') env[n.obj.id] = L('?');
+    }));
+    // what the code returns decides; the example calls fill any gap
+    const told = sig.ret; sig.ret = null;
+    infer(d.body, env, sig);
+    if (!known(sig.ret) && told) sig.ret = told;
+    d.params.forEach((p, k) => { sig.params[k] = env[p]; });
+    if (!sig.hasRet) sig.ret = null; else if (!known(sig.ret)) sig.ret = sig.ret && isList(sig.ret) ? L('int') : 'int';
+    scopes.set(d, env);
+  });
+  const mainEnv = {}; infer(main, mainEnv, null); scopes.set(prog, mainEnv);
+
+  // where each variable is first set, and whether it can be declared there
+  const declPlan = (body, params) => {
+    const first = {}, uses = {}, inline = new Set();
+    const visit = (b, path) => b.forEach((s, k) => {
+      const here = path.concat(k);
+      const note = id => { (uses[id] = uses[id] || []).push(here); };
+      walkX(s, n => { if (n.t === 'name') note(n.id); });
+      if (s.t === 'assign' && s.target.t === 'name' && !params.includes(s.target.id) && !first[s.target.id]) { first[s.target.id] = here; }
+      if (s.t === 'for') note(s.v);
+      if (s.body) visit(s.body, here.concat('b'));
+      if (s.arms) s.arms.forEach((a, j) => visit(a.body, here.concat('a' + j)));
+      if (s.els) visit(s.els, here.concat('e'));
+    });
+    visit(body, []);
+    const before = (a, b) => { for (let i = 0; i < Math.min(a.length, b.length); i++) { if (a[i] === b[i]) continue; return typeof a[i] === 'number' && typeof b[i] === 'number' ? a[i] < b[i] : false; } return a.length <= b.length; };
+    for (const id in first) {
+      const f = first[id], scope = f.slice(0, -1);
+      const ok = (uses[id] || []).every(u => same(u.slice(0, scope.length), scope) && before(f, u));
+      if (ok) inline.add(id);
+    }
+    return {first, inline};
+  };
+
+  // ---------- writing ----------
+  const C = lang === 'c', CPP = lang === 'cpp', CS = lang === 'cs', JAVA = lang === 'java', VB = lang === 'vb', RB = lang === 'ruby', PHP = lang === 'php';
+  const BRACES = C || CPP || CS || JAVA || PHP;
+  const helpers = new Set(), heads = new Set();
+  const out = []; let depth = 0;
+  const w = s => out.push('    '.repeat(depth) + s);
+  const cmt = VB ? "' " : RB ? '# ' : '// ';
+  const RESERVED = {c: 'double float int char long short void case default auto', cpp: 'double float int char long short void case default auto new delete class', cs: 'double float int char long short void case default new class string object base', java: 'double float int char long short void case default new class final', vb: 'Double Integer String Char Single Long Short Case Default New Class End Next Step Sub Function Error Date', ruby: 'end next def class case', php: ''}[lang].split(' ');
+  const safe = id => RESERVED.some(r => r.toLowerCase() === id.toLowerCase()) ? (id === 'double' ? 'double_it' : id + '_value') : id;
+  const v = id => PHP ? '$' + id : safe(id);
+  const quote = s => {
+    if (VB) return '"' + s.replace(/"/g, '""').replace(/\n/g, '" & vbLf & "') + '"';
+    let q = JSON.stringify(s);
+    if (PHP) q = q.replace(/\$/g, '\\$');
+    if (RB) q = q.replace(/#\{/g, '\\#{');
+    if (C) q = q.replace(/%/g, '%%');
+    return q;
+  };
+  const charLit = s => VB ? `"${s === '"' ? '""' : s}"c` : `'${s === "'" ? "\\'" : s === '\\' ? '\\\\' : s}'`;
+  const box = {int: 'Integer', float: 'Double', str: 'String', char: 'Character', bool: 'Boolean'};
+  const TN = (t, boxed) => {
+    if (isList(t)) {
+      if (CPP) return `vector<${TN(t.e)}>`;
+      if (CS) return `List<${TN(t.e)}>`;
+      if (JAVA) return `ArrayList<${TN(t.e, true)}>`;
+      if (VB) return `List(Of ${TN(t.e)})`;
+      if (C) return TN(t.e) + '*';
+    }
+    if (t && t.k === 'rec') {
+      if (CPP) return `pair<${t.f.map(x => TN(x)).join(', ')}>`;
+      if (CS) return `(${t.f.map((x, k) => TN(x) + ' ' + RECF(t, k)).join(', ')})`;
+      if (JAVA) { helpers.add('record'); return 'Entry'; }
+      if (VB) return `Tuple(Of ${t.f.map(x => TN(x)).join(', ')})`;
+      if (C) { helpers.add('struct'); return 'struct entry'; }
+    }
+    const base = {
+      c: {int: 'int', float: 'double', str: 'char*', char: 'char', bool: 'bool'},
+      cpp: {int: 'int', float: 'double', str: 'string', char: 'char', bool: 'bool'},
+      cs: {int: 'int', float: 'double', str: 'string', char: 'char', bool: 'bool'},
+      java: {int: 'int', float: 'double', str: 'String', char: 'char', bool: 'boolean'},
+      vb: {int: 'Integer', float: 'Double', str: 'String', char: 'Char', bool: 'Boolean'},
+    }[lang];
+    if (JAVA && boxed) return box[t] || 'Integer';
+    return base[t] || base.int;
+  };
+  let REC = null;
+  const RECF = (t, k) => (t.f[k] === 'str' ? ['name', 'label'] : ['number', 'value'])[t.f.slice(0, k).filter(x => (x === 'str') === (t.f[k] === 'str')).length] || 'item' + (k + 1);
+  let env = {};
+  const T = n => typeOf(n, env);
+  const PREC = {or: 1, and: 2, not: 3, cmp: 4, '+': 5, '-': 5, '*': 6, '/': 6, '//': 6, '%': 6, neg: 7, '**': 8};
+  const precOf = n => n.t === 'bin' ? PREC[n.op] : n.t === 'cmp' ? 4 : n.t === 'not' ? 3 : n.t === 'neg' ? 7 : 9;
+  const P = (n, min) => { const s = E(n); return precOf(n) < min ? `(${s})` : s; };
+  const LEN = (n) => {
+    const t = T(n), x = E(n);
+    if (C) { if (isStr(t)) { heads.add('string.h'); return `strlen(${x})`; } return `${x}_len`; }
+    if (CPP) return isStr(t) ? `${x}.length()` : `${x}.size()`;
+    if (CS || VB) return isStr(t) ? `${x}.Length` : `${x}.Count`;
+    if (JAVA) return isStr(t) ? `${x}.length()` : `${x}.size()`;
+    if (RB) return `${x}.length`;
+    if (PHP) return isStr(t) ? `strlen(${x})` : `count(${x})`;
+  };
+  const asStr = n => { // a value used where text is needed
+    const t = T(n);
+    if (t === 'str') return E(n);
+    if (t === 'char') return CPP ? `string(1, ${E(n)})` : CS ? `${P(n, 9)}.ToString()` : JAVA ? `String.valueOf(${E(n)})` : VB ? `CStr(${E(n)})` : E(n);
+    if (CPP) return `to_string(${E(n)})`;
+    if (CS || VB) return `${P(n, 9)}.ToString()`;
+    if (JAVA) return `String.valueOf(${E(n)})`;
+    if (RB) return `${P(n, 9)}.to_s`;
+    if (PHP) return `strval(${E(n)})`;
+    return E(n);
+  };
+  const strEq = (a, b, neg) => {
+    const ta = T(a), tb = T(b);
+    const one = n => n.t === 'str' && n.v.length === 1;
+    if ((ta === 'char' && one(b)) || (tb === 'char' && one(a)) || (ta === 'char' && tb === 'char')) {
+      const ea = a.t === 'str' ? charLit(a.v) : E(a), eb = b.t === 'str' ? charLit(b.v) : E(b);
+      return `${ea} ${neg ? (VB ? '<>' : '!=') : (VB ? '=' : '==')} ${eb}`;
+    }
+    if (ta === 'char' || tb === 'char') {
+      const [c, t] = ta === 'char' ? [a, b] : [b, a], op = neg ? '!=' : '==';
+      if (C) return `${E(c)} ${op} ${P(t, 9)}[0]`;
+      if (CPP) return `string(1, ${E(c)}) ${op} ${E(t)}`;
+      if (JAVA) return `${neg ? '!' : ''}String.valueOf(${E(c)}).equals(${E(t)})`;
+      if (CS) return `${P(c, 9)}.ToString() ${op} ${E(t)}`;
+    }
+    if (C) { heads.add('string.h'); return `strcmp(${E(a)}, ${E(b)}) ${neg ? '!=' : '=='} 0`; }
+    if (JAVA) return `${neg ? '!' : ''}${P(a, 9)}.equals(${asStr(b)})`;
+    return null;
+  };
+  const contains = (needle, hay, neg) => {
+    const th = T(hay), tn = T(needle);
+    const nd = needle.t === 'str' && needle.v.length === 1 && isStr(th) && !(RB || PHP) ? charLit(needle.v) : E(needle);
+    const h = P(hay, 9);
+    let s;
+    if (isStr(th)) {
+      if (C) { heads.add('string.h'); s = tn === 'char' || (needle.t === 'str' && needle.v.length === 1) ? `strchr(${E(hay)}, ${nd}) != NULL` : `strstr(${E(hay)}, ${nd}) != NULL`; }
+      else if (CPP) s = `${hay.t === 'str' ? `string(${E(hay)})` : h}.find(${nd}) != string::npos`;
+      else if (CS || VB) s = `${h}.Contains(${nd})`;
+      else if (JAVA) s = tn === 'char' || nd.startsWith("'") ? `${h}.indexOf(${nd}) >= 0` : `${h}.contains(${nd})`;
+      else if (RB) s = `${h}.include?(${nd})`;
+      else if (PHP) s = `str_contains(${E(hay)}, ${nd})`;
+    } else {
+      if (C) { helpers.add('in_list'); s = `in_list(${E(hay)}, ${E(hay)}_len, ${nd})`; }
+      else if (CPP) { heads.add('algorithm'); s = `find(${h}.begin(), ${h}.end(), ${nd}) != ${h}.end()`; }
+      else if (CS || VB || JAVA) s = `${h}.${CS || VB ? 'Contains' : 'contains'}(${nd})`;
+      else if (RB) s = `${h}.include?(${nd})`;
+      else if (PHP) s = `in_array(${nd}, ${E(hay)})`;
+    }
+    if (!neg) return s;
+    if (C && s.includes('!=')) return s.replace(' != ', ' == ');
+    if (CPP && s.includes('!=')) return s.replace(' != ', ' == ');
+    if (JAVA && s.includes('>= 0')) return s.replace('>= 0', '< 0');
+    return VB ? `Not ${s}` : `!${s}`;
+  };
+  const idx = (o, i) => { // turns a negative index into one from the end
+    if (i.t === 'num' && i.v.startsWith('-')) return {t: 'bin', op: '-', l: {t: 'call', f: 'len', args: [o]}, r: {t: 'num', v: i.v.slice(1)}};
+    if (i.t === 'neg') return {t: 'bin', op: '-', l: {t: 'call', f: 'len', args: [o]}, r: i.x};
+    return i;
+  };
+  const E = n => {
+    switch (n.t) {
+      case 'num': return n.v;
+      case 'str': return quote(n.v);
+      case 'bool': return VB ? (n.v ? 'True' : 'False') : n.v ? 'true' : 'false';
+      case 'none': return C ? 'NULL' : CPP ? 'nullptr' : VB ? 'Nothing' : RB ? 'nil' : 'null';
+      case 'name': return v(n.id);
+      case 'raw': return n.s;
+      case 'neg': return '-' + P(n.x, 7);
+      case 'not': return (VB ? 'Not ' : RB || BRACES ? '!' : 'not ') + P(n.x, 8);
+      case 'list': {
+        const els = n.els.map(E).join(', '), t = T(n);
+        if (CPP || C) return `{${els}}`;
+        if (CS) return `new ${TN(t)} {${els}}`;
+        if (JAVA) return n.els.length ? `new ArrayList<>(List.of(${els}))` : 'new ArrayList<>()';
+        if (VB) return n.els.length ? `New ${TN(t)} From {${els}}` : `New ${TN(t)}()`;
+        return `[${els}]`;
+      }
+      case 'cmp': {
+        if (n.op === 'in' || n.op === 'not in') return contains(n.l, n.r, n.op === 'not in');
+        if ((n.op === '==' || n.op === '!=') && (isStr(T(n.l)) || isStr(T(n.r)))) { const s = strEq(n.l, n.r, n.op === '!='); if (s) return s; }
+        const op = VB ? {'==': '=', '!=': '<>'}[n.op] || n.op : n.op;
+        return `${P(n.l, 5)} ${op} ${P(n.r, 5)}`;
+      }
+      case 'bin': {
+        const ta = T(n.l), tb = T(n.r);
+        if (n.op === 'and' || n.op === 'or') return `${P(n.l, PREC[n.op])} ${VB ? (n.op === 'and' ? 'AndAlso' : 'OrElse') : RB || BRACES ? (n.op === 'and' ? '&&' : '||') : n.op} ${P(n.r, PREC[n.op] + 1)}`;
+        if (n.op === '+' && (isStr(ta) || isStr(tb))) {
+          if (C) throw new Error('C text');
+          if (VB) return `${P(n.l, 5)} & ${P(n.r, 6)}`;
+          if (PHP) return `${P(n.l, 5)} . ${P(n.r, 6)}`;
+          if (CPP && (n.l.t === 'str' || ta === 'char') && (n.r.t === 'str' || tb === 'char')) return `string(${n.l.t === 'str' ? E(n.l) : `1, ${E(n.l)}`}) + ${P(n.r, 6)}`;
+          if ((JAVA || CS) && ta === 'char' && tb === 'char') return `"" + ${E(n.l)} + ${E(n.r)}`;
+          if (RB && (ta === 'char') !== (tb === 'char')) return `${P(n.l, 5)} + ${P(n.r, 6)}`;
+          return `${P(n.l, 5)} + ${P(n.r, 6)}`;
+        }
+        if (n.op === '+' && (isList(ta) || isList(tb))) {
+          if (CPP) { helpers.add('join_lists'); return `join_lists(${E(n.l)}, ${E(n.r)})`; }
+          if (CS || VB) { heads.add('linq'); return `${P(n.l, 9)}.Concat(${E(n.r)}).ToList()`; }
+          if (JAVA) { helpers.add('join_lists'); return `joinLists(${E(n.l)}, ${E(n.r)})`; }
+          if (PHP) { const all = []; const go = q => { if (q.t === 'bin' && q.op === '+' && isList(T(q))) { go(q.l); go(q.r); } else all.push(E(q)); }; go(n); return `array_merge(${all.join(', ')})`; }
+        }
+        if (n.op === '*' && (isStr(ta) || isStr(tb))) {
+          const [s, k] = isStr(ta) ? [n.l, n.r] : [n.r, n.l];
+          if (C) { if (s.t === 'bin') throw new Error('C text'); helpers.add('repeat'); return `repeat(${E(s)}, ${E(k)})`; }
+          if (CPP) return T(s) === 'char' || (s.t === 'str' && s.v.length === 1) ? `string(${E(k)}, ${s.t === 'str' ? charLit(s.v) : E(s)})` : (helpers.add('repeat'), `repeat(${E(s)}, ${E(k)})`);
+          if (CS) { heads.add('linq'); return `string.Concat(Enumerable.Repeat(${E(s)}, ${E(k)}))`; }
+          if (JAVA) return `${P(s, 9)}.repeat(${E(k)})`;
+          if (VB) return `String.Concat(Enumerable.Repeat(${E(s)}, ${E(k)}))`;
+          if (RB) return `${P(s, 9)} * ${P(k, 7)}`;
+          if (PHP) return `str_repeat(${E(s)}, ${E(k)})`;
+        }
+        if (n.op === '/') {
+          if ((C || CPP || CS || JAVA) && ta !== 'float' && tb !== 'float') {
+            if (n.r.t === 'num' && !n.r.v.includes('.')) return `${P(n.l, 6)} / ${n.r.v}.0`;
+            return `(double) ${P(n.l, 7)} / ${P(n.r, 7)}`;
+          }
+          if (RB && ta !== 'float' && tb !== 'float') return n.r.t === 'num' && !n.r.v.includes('.') ? `${P(n.l, 6)} / ${n.r.v}.0` : `${P(n.l, 9)}.to_f / ${P(n.r, 7)}`;
+          return `${P(n.l, 6)} / ${P(n.r, 7)}`;
+        }
+        if (n.op === '//') { if (VB) return `${P(n.l, 6)} \\ ${P(n.r, 7)}`; if (PHP) return `intdiv(${E(n.l)}, ${E(n.r)})`; return `${P(n.l, 6)} / ${P(n.r, 7)}`; }
+        if (n.op === '%') return `${P(n.l, 6)} ${VB ? 'Mod' : '%'} ${P(n.r, 7)}`;
+        if (n.op === '**') {
+          if (C || CPP) { heads.add('math'); return `(int) pow(${E(n.l)}, ${E(n.r)})`; }
+          if (CS) return `(int) Math.Pow(${E(n.l)}, ${E(n.r)})`;
+          if (JAVA) return `(int) Math.pow(${E(n.l)}, ${E(n.r)})`;
+          if (VB) return `${P(n.l, 9)} ^ ${P(n.r, 9)}`;
+          return `${P(n.l, 9)} ** ${P(n.r, 8)}`;
+        }
+        return `${P(n.l, PREC[n.op])} ${n.op} ${P(n.r, PREC[n.op] + 1)}`;
+      }
+      case 'idx': {
+        const o = n.obj, i = idx(o, n.i), to = T(o);
+        if (to && to.k === 'rec' && n.i.t === 'num') {
+          const k = +n.i.v;
+          if (CPP) return `${P(o, 9)}.${k ? 'second' : 'first'}`;
+          if (VB) return `${P(o, 9)}.Item${k + 1}`;
+          if (JAVA) return `${P(o, 9)}.${RECF(to, k)}()`;
+          if (CS || C) return `${P(o, 9)}.${RECF(to, k)}`;
+        }
+        if (JAVA) return isStr(to) ? `${P(o, 9)}.charAt(${E(i)})` : `${P(o, 9)}.get(${E(i)})`;
+        if (VB) return `${P(o, 9)}(${E(i)})`;
+        return `${P(o, 9)}[${E(i)}]`;
+      }
+      case 'slice': {
+        const o = n.obj, to = T(o), x = P(o, 9);
+        const a = n.a ? idx(o, n.a) : {t: 'num', v: '0'}, b = n.b ? idx(o, n.b) : null;
+        const lenB = b || {t: 'call', f: 'len', args: [o]};
+        const span = () => a.t === 'num' && a.v === '0' ? E(lenB) : (lenB.t === 'num' && a.t === 'num' ? String(+lenB.v - +a.v) : `${P(lenB, 5)} - ${P(a, 6)}`);
+        if (isStr(to)) {
+          if (C) { helpers.add('substring'); return `substring(${E(o)}, ${E(a)}, ${E(lenB)})`; }
+          if (CPP) return b ? `${x}.substr(${E(a)}, ${span()})` : `${x}.substr(${E(a)})`;
+          if (CS || VB) return b ? `${x}.Substring(${E(a)}, ${span()})` : `${x}.Substring(${E(a)})`;
+          if (JAVA) return b ? `${x}.substring(${E(a)}, ${E(b)})` : `${x}.substring(${E(a)})`;
+          if (RB) return b ? `${x}[${E(a)}...${E(b)}]` : `${x}[${E(a)}..]`;
+          if (PHP) return b ? `substr(${E(o)}, ${E(a)}, ${span()})` : `substr(${E(o)}, ${E(a)})`;
+        }
+        if (CPP) return `${TN(to)}(${x}.begin() + ${P(a, 5)}, ${b ? `${x}.begin() + ${P(b, 5)}` : `${x}.end()`})`;
+        if (CS || VB) return `${x}.GetRange(${E(a)}, ${span()})`;
+        if (JAVA) return `new ArrayList<>(${x}.subList(${E(a)}, ${b ? E(b) : `${x}.size()`}))`;
+        if (RB) return b ? `${x}[${E(a)}...${E(b)}]` : `${x}[${E(a)}..]`;
+        if (PHP) return b ? `array_slice(${E(o)}, ${E(a)}, ${span()})` : `array_slice(${E(o)}, ${E(a)})`;
+        if (C) throw new Error('C list');
+        return x;
+      }
+      case 'meth': return M(n);
+      case 'call': return CALL(n);
+    }
+    throw new Error('expr ' + n.t);
+  };
+  const M = n => {
+    const o = n.obj, to = T(o), x = P(o, 9), ch = to === 'char', a = n.args.map(E);
+    const up = n.name === 'upper';
+    switch (n.name) {
+      case 'upper': case 'lower':
+        if (ch) { if (C || CPP) { heads.add('ctype'); return `${up ? 'toupper' : 'tolower'}(${E(o)})`; } if (CS || VB) return `Char.${up ? 'ToUpper' : 'ToLower'}(${E(o)})`.replace(/^Char/, CS ? 'char' : 'Char'); if (JAVA) return `Character.${up ? 'toUpperCase' : 'toLowerCase'}(${E(o)})`; }
+        if (C || CPP) { helpers.add(up ? 'to_upper' : 'to_lower'); return `${up ? 'to_upper' : 'to_lower'}(${E(o)})`; }
+        if (CS || VB) return `${x}.${up ? 'ToUpper' : 'ToLower'}()`;
+        if (JAVA) return `${x}.${up ? 'toUpperCase' : 'toLowerCase'}()`;
+        if (RB) return `${x}.${up ? 'upcase' : 'downcase'}`;
+        if (PHP) return `${up ? 'strtoupper' : 'strtolower'}(${E(o)})`;
+        break;
+      case 'isdigit': case 'isalpha': case 'isupper': case 'islower': {
+        const what = {isdigit: ['isdigit', 'IsDigit', 'isDigit', '/\\A\\d+\\z/', 'ctype_digit'], isalpha: ['isalpha', 'IsLetter', 'isLetter', '/\\A[a-zA-Z]+\\z/', 'ctype_alpha'], isupper: ['isupper', 'IsUpper', 'isUpperCase', '/\\A[A-Z]+\\z/', 'ctype_upper'], islower: ['islower', 'IsLower', 'isLowerCase', '/\\A[a-z]+\\z/', 'ctype_lower']}[n.name];
+        if (ch) { if (C || CPP) { heads.add('ctype'); return `${what[0]}(${E(o)})`; } if (CS) return `char.${what[1]}(${E(o)})`; if (VB) return `Char.${what[1]}(${E(o)})`; if (JAVA) return `Character.${what[2]}(${E(o)})`; }
+        if (C || CPP) { helpers.add('all_' + what[0]); return `all_${what[0].slice(2)}(${E(o)})`; }
+        if (CS) { heads.add('linq'); return `${x}.All(char.${what[1]})`; }
+        if (VB) return `${x}.All(AddressOf Char.${what[1]})`;
+        if (JAVA) return `${x}.matches("${{isdigit: '\\\\d+', isalpha: '[a-zA-Z]+', isupper: '[A-Z]+', islower: '[a-z]+'}[n.name]}")`;
+        if (RB) return `${x}.match?(${what[3]})`;
+        if (PHP) return `${what[4]}(${E(o)})`;
+        break;
+      }
+      case 'split':
+        if (C) throw new Error('split');
+        if (CPP) { helpers.add('split'); return `split(${E(o)})`; }
+        if (CS) { heads.add('linq'); return `${x}.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList()`; }
+        if (VB) return `${x}.Split({" "c}, StringSplitOptions.RemoveEmptyEntries).ToList()`;
+        if (JAVA) return `new ArrayList<>(Arrays.asList(${x}.trim().split("\\\\s+")))`;
+        if (RB) return `${x}.split`;
+        if (PHP) return `preg_split('/\\s+/', trim(${E(o)}))`;
+        break;
+      case 'count': {
+        const sub = n.args[0], one = sub.t === 'str' && sub.v.length === 1;
+        if (C) { helpers.add('count_char'); return `count_char(${E(o)}, ${one ? charLit(sub.v) : a[0]})`; }
+        if (CPP) { heads.add('algorithm'); return `count(${x}.begin(), ${x}.end(), ${one ? charLit(sub.v) : a[0]})`; }
+        if (CS) { heads.add('linq'); return `${x}.Count(c => c == ${one ? charLit(sub.v) : a[0]})`; }
+        if (VB) return `${x}.Count(Function(c) c = ${one ? charLit(sub.v) : a[0]})`;
+        if (JAVA) return `(int) ${x}.chars().filter(c -> c == ${one ? charLit(sub.v) : a[0]}).count()`;
+        if (RB) return `${x}.count(${a[0]})`;
+        if (PHP) return `substr_count(${E(o)}, ${a[0]})`;
+        break;
+      }
+      case 'strip': return C ? E(o) : CPP ? E(o) : CS || VB ? `${x}.Trim()` : JAVA ? `${x}.trim()` : RB ? `${x}.strip` : `trim(${E(o)})`;
+      case 'append': return null;
+    }
+    throw new Error('method ' + n.name);
+  };
+  const CALL = n => {
+    const a0 = n.args[0], t0 = a0 ? T(a0) : '?';
+    if (n.f === 'len' && a0 && a0.t === 'meth' && a0.name === 'split' && C) { helpers.add('count_words'); return `word_count(${E(a0.obj)})`; }
+    const a = n.args.map(E);
+    switch (n.f) {
+      case 'len':
+        if (a0.t === 'meth' && a0.name === 'split' && !a0.args.length) {
+          const x = P(a0.obj, 9);
+          if (C) { helpers.add('count_words'); return `word_count(${E(a0.obj)})`; }
+          if (CS) return `${x}.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length`;
+          if (VB) return `${x}.Split({" "c}, StringSplitOptions.RemoveEmptyEntries).Length`;
+          if (JAVA) return `${x}.trim().split("\\s+").length`;
+          if (PHP) return `str_word_count(${E(a0.obj)})`;
+        }
+        return LEN(a0);
+      case 'int':
+        if (t0 === 'float') return C || CPP || CS || JAVA ? `(int) ${P(a0, 7)}` : VB ? `CInt(Math.Floor(${a[0]}))` : RB ? `${P(a0, 9)}.to_i` : `(int) ${P(a0, 7)}`;
+        if (t0 === 'char') return C || CPP || CS ? `${P(a0, 6)} - '0'` : JAVA ? `Character.getNumericValue(${a[0]})` : VB ? `CInt(CStr(${a[0]}))` : RB ? `${P(a0, 9)}.to_i` : `(int) ${a[0]}`;
+        if (t0 === 'int') return a[0];
+        return C ? `atoi(${a[0]})` : CPP ? `stoi(${a[0]})` : CS ? `int.Parse(${a[0]})` : JAVA ? `Integer.parseInt(${a[0]})` : VB ? `CInt(${a[0]})` : RB ? `${P(a0, 9)}.to_i` : `(int) ${P(a0, 7)}`;
+      case 'float':
+        return C ? `atof(${a[0]})` : CPP ? `stod(${a[0]})` : CS ? `double.Parse(${a[0]})` : JAVA ? `Double.parseDouble(${a[0]})` : VB ? `CDbl(${a[0]})` : RB ? `${P(a0, 9)}.to_f` : `(float) ${P(a0, 7)}`;
+      case 'str': return asStr(a0);
+      case 'ord': if ((C || CPP || CS || JAVA) && a0.t === 'str' && a0.v.length === 1) return `(int) ${charLit(a0.v)}`;
+        return C || CPP || CS || JAVA ? `(int) ${P(a0, 7)}` : VB ? `AscW(${a[0]})` : RB ? `${P(a0, 9)}.ord` : `ord(${a[0]})`;
+      case 'chr': return C || CPP || CS || JAVA ? `(char) (${a[0]})`.replace(/\((\w+)\)$/, '$1') : VB ? `ChrW(${a[0]})` : RB ? `${P(a0, 9)}.chr` : `chr(${a[0]})`;
+      case 'abs': return C || CPP ? `abs(${a[0]})` : CS || VB ? `Math.Abs(${a[0]})` : JAVA ? `Math.abs(${a[0]})` : RB ? `${P(a0, 9)}.abs` : `abs(${a[0]})`;
+      case 'round': return C || CPP ? (heads.add('math'), `(int) round(${a[0]})`) : CS ? `(int) Math.Round(${a[0]})` : VB ? `CInt(Math.Round(${a[0]}))` : JAVA ? `(int) Math.round(${a[0]})` : RB ? `${P(a0, 9)}.round` : `round(${a[0]})`;
+      case 'max': case 'min': {
+        const mx = n.f === 'max';
+        if (n.args.length === 1) {
+          if (C) { helpers.add(n.f + '_list'); return `${n.f}_list(${a[0]}, ${a[0]}_len)`; }
+          if (CPP) { heads.add('algorithm'); return `*${n.f}_element(${a[0]}.begin(), ${a[0]}.end())`; }
+          if (CS || VB) { heads.add('linq'); return `${P(a0, 9)}.${mx ? 'Max' : 'Min'}()`; }
+          if (JAVA) return `Collections.${n.f}(${a[0]})`;
+          if (RB) return `${P(a0, 9)}.${n.f}`;
+          return `${n.f}(${a[0]})`;
+        }
+        const nest = (f, xs) => xs.length === 2 ? f(xs[0], xs[1]) : f(xs[0], nest(f, xs.slice(1)));
+        if (C) return nest((p, q) => `(${p} ${mx ? '>' : '<'} ${q} ? ${p} : ${q})`, a);
+        if (CPP) return nest((p, q) => `${n.f}(${p}, ${q})`, a);
+        if (CS || VB) return nest((p, q) => `Math.${mx ? 'Max' : 'Min'}(${p}, ${q})`, a);
+        if (JAVA) return nest((p, q) => `Math.${n.f}(${p}, ${q})`, a);
+        if (RB) return `[${a.join(', ')}].${n.f}`;
+        return `${n.f}(${a.join(', ')})`;
+      }
+      case 'sum':
+        if (C) { helpers.add('sum'); return `sum(${a[0]}, ${a[0]}_len)`; }
+        if (CPP) { heads.add('numeric'); return `accumulate(${a[0]}.begin(), ${a[0]}.end(), 0)`; }
+        if (CS || VB) { heads.add('linq'); return `${P(a0, 9)}.Sum()`; }
+        if (JAVA) return `${P(a0, 9)}.stream().mapToInt(Integer::intValue).sum()`;
+        if (RB) return `${P(a0, 9)}.sum`;
+        return `array_sum(${a[0]})`;
+      case 'input': throw new Error('input here');
+      case 'range': throw new Error('range here');
+    }
+    if (fnSig[n.f]) {
+      if (C) return `${safe(n.f)}(${n.args.map((x, k) => isList(fnSig[n.f].params[k]) ? `${E(x)}, ${E(x)}_len` : E(x)).join(', ')})`;
+      return `${safe(n.f)}(${a.join(', ')})`;
+    }
+    throw new Error('call ' + n.f);
+  };
+
+  // ---------- input ----------
+  let temps = 0;
+  const READ = {
+    java: {str: 'input.nextLine()', int: 'Integer.parseInt(input.nextLine())', float: 'Double.parseDouble(input.nextLine())'},
+    cs: {str: 'Console.ReadLine()', int: 'int.Parse(Console.ReadLine())', float: 'double.Parse(Console.ReadLine())'},
+    vb: {str: 'Console.ReadLine()', int: 'CInt(Console.ReadLine())', float: 'CDbl(Console.ReadLine())'},
+    ruby: {str: 'gets.chomp', int: 'gets.to_i', float: 'gets.to_f'},
+  };
+  const isInput = n => n && n.t === 'call' && n.f === 'input';
+  const readKind = n => isInput(n) ? 'str' : n && n.t === 'call' && (n.f === 'int' || n.f === 'float') && isInput(n.args[0]) ? n.f : null;
+  const inputOf = n => isInput(n) ? n : n.args[0];
+  const prompt = n => { const p = n.args[0]; if (!p) return; if (C) { heads.add('stdio'); w(`printf(${E(p)});`); } else if (CPP) w(`cout << ${E(p)};`); else if (CS || VB) w(`Console.Write(${E(p)})${CS ? ';' : ''}`); else if (JAVA) w(`System.out.print(${E(p)});`); else if (RB) w(`print ${E(p)}`); };
+  // read straight into a variable that is already declared (C and C++)
+  const readInto = (name, kind) => {
+    if (C) return kind === 'str' ? `scanf(" %99[^\\n]", ${name});` : kind === 'int' ? `scanf("%d", &${name});` : `scanf("%lf", &${name});`;
+    return kind === 'str' ? `getline(cin >> ws, ${name});` : `cin >> ${name};`;
+  };
+  // rewrites input() calls inside an expression so they can be used there
+  const lift = node => {
+    const go = n => {
+      if (!n || typeof n !== 'object') return n;
+      const k = readKind(n);
+      if (k) {
+        const ip = inputOf(n);
+        if (PHP) { const r = `readline(${ip.args[0] ? E(ip.args[0]) : ''})`; return {t: 'raw', s: k === 'str' ? r : `(${k}) ${r}`, ty: k === 'float' ? 'float' : k}; }
+        prompt(ip);
+        if (C || CPP) {
+          const name = temps++ ? 'entry' + temps : 'entry';
+          w(C ? (k === 'str' ? `char ${name}[100];` : `${TN(k)} ${name};`) : `${TN(k)} ${name};`);
+          w(readInto(name, k));
+          return {t: 'name', id: name, ty: k === 'float' ? 'float' : k};
+        }
+        return {t: 'raw', s: READ[lang][k], ty: k === 'float' ? 'float' : k};
+      }
+      const c = Array.isArray(n) ? [] : {...n};
+      for (const key in n) c[key] = typeof n[key] === 'object' ? go(n[key]) : n[key];
+      return c;
+    };
+    return go(node);
+  };
+  // ---------- statements out ----------
+  const open = (head) => { if (BRACES) w(head + ' {'); else w(head); depth++; };
+  const shut = (end) => { depth--; if (BRACES) w('}'); else w(end); };
+  const semi = s => BRACES ? s + ';' : s;
+  let declared = new Set(), plan = null, curSig = null, cRet = null;
+  const declare = (id, t, init) => {
+    if (RB || PHP) return `${v(id)} = ${init}`;
+    if (VB) return `Dim ${id} As ${isList(t) && /^New /.test(init) ? init.replace(/^New /, 'New ').replace(/\(\)$/, '()') : TN(t) + (init !== null ? ' = ' + init : '')}`.replace(`Dim ${id} As New`, `Dim ${id} As New`);
+    if (C && t === 'str') return init === null ? `char ${id}[100];` : `char ${id}[100] = ${init};`;
+    if (C && isList(t)) return `${TN(t.e)} ${id}[100];\n${'    '.repeat(depth)}int ${id}_len = 0;`;
+    if (CS && init !== null && !isList(t) && (init.startsWith('new ') || init.startsWith('Console.'))) return `${init.startsWith('Console.') ? 'string' : 'var'} ${id} = ${init};`;
+    return `${TN(t)} ${id}${init !== null ? ' = ' + init : ''};`;
+  };
+  const defaultOf = t => isList(t) ? (C ? null : CPP ? null : CS ? `new ${TN(t)}()` : JAVA ? 'new ArrayList<>()' : VB ? `New ${TN(t)}()` : '[]') : t === 'str' ? (C ? null : '""') : t === 'bool' ? (VB ? 'False' : 'false') : t === 'char' ? (VB ? '" "c' : "' '") : t === 'float' ? '0.0' : '0';
+  const note = s => s.note ? '  ' + cmt + s.note : '';
+  const S = s => {
+    const N = note(s);
+    switch (s.t) {
+      case 'note': w(cmt + s.note); return;
+      case 'pass': w(cmt + 'nothing here yet'); return;
+      case 'break': w(semi(VB ? 'Exit For' : 'break') + N); return;
+      case 'continue': w(semi(VB ? 'Continue For' : RB ? 'next' : 'continue') + N); return;
+      case 'return': {
+        if (!s.x) { w(semi(VB ? 'Return' : 'return') + N); return; }
+        const x = lift(s.x);
+        if (C && T(x) === 'str' && x.t !== 'name' && x.t !== 'str') {
+          const name = 'result';
+          if (!declared.has(name)) { w(`static char ${name}[100];`); declared.add(name); }
+          cConcat(name, x); w(`return ${name};` + N); return;
+        }
+        if ((CS || JAVA || CPP) && curSig && curSig.ret === 'str' && T(x) === 'char') { w(`return ${asStr(x)};` + N); return; }
+        w(semi(`${VB ? 'Return' : 'return'} ${E(x)}`) + N); return;
+      }
+      case 'print': return PRINT(s.args, N);
+      case 'swap': {
+        const ta = T(s.a);
+        if (RB) { w(`${E(s.a)}, ${E(s.b)} = ${E(s.b)}, ${E(s.a)}` + N); return; }
+        if (PHP) { w(`[${E(s.a)}, ${E(s.b)}] = [${E(s.b)}, ${E(s.a)}];` + N); return; }
+        if (CPP) { w(`swap(${E(s.a)}, ${E(s.b)});` + N); return; }
+        w((VB ? `Dim temp As ${TN(ta)} = ${E(s.a)}` : `${TN(ta)} temp = ${E(s.a)};`) + N);
+        ASSIGN(s.a, s.b, ''); ASSIGN(s.b, {t: 'name', id: 'temp'}, '');
+        return;
+      }
+      case 'assign': return ASSIGN(s.target, s.x, N);
+      case 'expr': {
+        const x = s.x;
+        if (x.t === 'meth' && x.name === 'append') {
+          const o = E(x.obj); let val = lift(x.args[0]);
+          const ev = E(val);
+          if (C) { const et = env[x.obj.id] && env[x.obj.id].e; if (et === 'str') heads.add('string.h'); w(`${o}[${o}_len++] = ${et === 'str' ? `strdup(${ev})` : ev};` + N); }
+          else if (CPP) w(`${o}.push_back(${ev});` + N);
+          else if (CS || VB) w(semi(`${o}.Add(${ev})`) + N);
+          else if (JAVA) w(`${o}.add(${ev});` + N);
+          else if (RB) w(`${o} << ${ev}` + N);
+          else w(`${o}[] = ${ev};` + N);
+          return;
+        }
+        const k = readKind(x);
+        if (k) { const l = lift(x); if (!(C || CPP) && l.t === 'raw' && !PHP) w(semi(l.s.replace(/^(CInt|Integer\.parseInt|int\.Parse)\((.*)\)$/, '$2')) + N); else if (PHP) w(`${l.s};` + N); return; }
+        w(semi(E(lift(x))) + N); return;
+      }
+      case 'if': {
+        s.arms.forEach((arm, k) => {
+          const c = E(lift(arm.c));
+          if (k === 0) open(VB ? `If ${c} Then` : RB ? `if ${c}` : `if (${c})`);
+          else { depth--; if (BRACES) w(`} else if (${c}) {`.replace('else if', PHP ? 'elseif' : 'else if')); else w(VB ? `ElseIf ${c} Then` : `elsif ${c}`); depth++; }
+          if (k === 0 && N) out[out.length - 1] += N;
+          arm.body.forEach(S);
+        });
+        if (s.els) { depth--; w(BRACES ? '} else {' : VB ? 'Else' : 'else'); depth++; s.els.forEach(S); }
+        shut(VB ? 'End If' : 'end');
+        return;
+      }
+      case 'while': {
+        const c = E(lift(s.c));
+        open((VB ? `While ${c}` : RB ? `while ${c}` : `while (${c})`) + N);
+        s.body.forEach(S); shut(VB ? 'End While' : 'end'); return;
+      }
+      case 'for': return FOR(s, N);
+    }
+    throw new Error('stmt ' + s.t);
+  };
+  const FOR = (s, N) => {
+    const i = s.v, it = s.it, id = v(i);
+    if (it.t === 'call' && it.f === 'range') {
+      const a = it.args.map(x => x);
+      const [from, to, step] = a.length === 1 ? [{t: 'num', v: '0'}, a[0], null] : a.length === 2 ? [a[0], a[1], null] : a;
+      const st = step ? E(step) : '1', down = /^-/.test(st);
+      const decl = env[i] && !declared.has(i);
+      if (RB) {
+        if (!step) open(from.t === 'num' && from.v === '0' ? `${P(to, 9)}.times do |${i}|` : `(${E(from)}...${E(to)}).each do |${i}|`);
+        else { const last = to.t === 'num' ? String(+to.v + (down ? 1 : -1)) : `${P(to, 5)} ${down ? '+' : '-'} 1`; open(st === '-1' ? `${P(from, 9)}.downto(${last}) do |${i}|` : `${P(from, 9)}.step(${last}, ${st}) do |${i}|`); }
+      } else if (VB) {
+        const last = (to.t === 'num' ? String(+to.v + (down ? 1 : -1)) : `${P(to, 5)} ${down ? '+' : '-'} 1`).replace(/ - 1 - 1$/, ' - 2');
+        open(`For ${i} As Integer = ${E(from)} To ${last}${step ? ` Step ${st}` : ''}`);
+      } else {
+        const ty = PHP ? '' : 'int ';
+        const inc = !step ? `${id}++` : st === '-1' ? `${id}--` : down ? `${id} -= ${st.slice(1)}` : `${id} += ${st}`;
+        open(`for (${ty}${id} = ${E(from)}; ${id} ${down ? '>' : '<'} ${P(to, 5)}; ${inc})`);
+      }
+      if (N) out[out.length - 1] += N;
+      const was = declared.has(i); declared.add(i);
+      s.body.forEach(S); if (!was) declared.delete(i);
+      shut(VB ? `Next` : 'end');
+      return;
+    }
+    const ti = T(it), et = isStr(ti) ? 'char' : isList(ti) ? ti.e : 'int';
+    const seq = E(it);
+    if (C) {
+      const k = ['i', 'j', 'k', 'n', 'p'].find(x => !env[x] && !declared.has(x)) || 'idx';
+      const len = isStr(ti) ? (heads.add('string.h'), `strlen(${seq})`) : `${seq}_len`;
+      open(`for (int ${k} = 0; ${k} < ${len}; ${k}++)`); declared.add(k);
+      w(`${et === 'str' ? 'char*' : TN(et)} ${i} = ${seq}[${k}];`);
+    } else if (CPP) open(`for (${isList(et) || (et && et.k) ? 'auto' : TN(et)} ${i} : ${seq})`);
+    else if (CS) open(`foreach (${isList(et) || (et && et.k) ? 'var' : TN(et)} ${i} in ${seq})`);
+    else if (JAVA) open(`for (${isList(et) || (et && et.k) ? 'var' : TN(et)} ${i} : ${isStr(ti) ? `${P(it, 9)}.toCharArray()` : seq})`);
+    else if (VB) open(`For Each ${i} As ${TN(et)} In ${seq}`);
+    else if (RB) open(`${P(it, 9)}.${isStr(ti) ? 'each_char' : 'each'} do |${i}|`);
+    else open(`foreach (${isStr(ti) ? `str_split(${seq})` : seq} as ${id})`);
+    if (N) out[out.length - 1] += N;
+    const was = declared.has(i); declared.add(i);
+    s.body.forEach(S); if (!was) declared.delete(i);
+    shut(VB ? 'Next' : 'end');
+  };
+  // C: build a string from parts with snprintf
+  const flatten = n => n.t === 'bin' && n.op === '+' && isStr(T(n)) ? [...flatten(n.l), ...flatten(n.r)] : n.t === 'call' && n.f === 'str' ? [n.args[0]] : [n];
+  const fmtOf = n => { const t = T(n); return t === 'int' || t === 'bool' ? '%d' : t === 'float' ? '%g' : t === 'char' ? '%c' : '%s'; };
+  const cFormat = parts => { let f = '', args = []; parts.forEach(p => { if (p.t === 'str') f += p.v.replace(/%/g, '%%'); else { f += fmtOf(p); args.push(E(p)); } }); return [f, args]; };
+  const cConcat = (name, x) => {
+    heads.add('stdio'); heads.add('string.h');
+    const parts = flatten(x);
+    if (parts[0].t === 'name' && parts[0].id === name && parts.length === 2 && T(parts[1]) === 'str') { w(`strcat(${name}, ${E(parts[1])});`); return; }
+    if (parts.length === 1 && T(parts[0]) === 'str') { w(`strcpy(${name}, ${E(parts[0])});`); return; }
+    const [f, args] = cFormat(parts);
+    const self = parts.some(p => JSON.stringify(p).includes(`"id":"${name}"`));
+    if (self) { if (!declared.has('temp')) { w('char temp[100];'); declared.add('temp'); } w(`snprintf(temp, sizeof temp, ${JSON.stringify(f)}${args.map(a => ', ' + a).join('')});`); w(`strcpy(${name}, temp);`); }
+    else w(`snprintf(${name}, sizeof ${name}, ${JSON.stringify(f)}${args.map(a => ', ' + a).join('')});`);
+  };
+  const ASSIGN = (target, x0, N) => {
+    // reading straight into a variable
+    const k = readKind(x0);
+    if (target.t === 'name' && k && (C || CPP)) {
+      const id = target.id, t = env[id];
+      prompt(inputOf(x0));
+      if (!declared.has(id)) { w(declare(id, t, null)); declared.add(id); }
+      w(readInto(id, k) + N); return;
+    }
+    if (target.t === 'name' && x0.t === 'slice' && x0.obj.t === 'name' && x0.obj.id === target.id && !x0.a && !x0.b) {
+      // items = items[:] makes a copy
+      if (CS) w(`${target.id} = new ${TN(env[target.id])}(${target.id});` + N);
+      else if (JAVA) w(`${target.id} = new ArrayList<>(${target.id});` + N);
+      else if (VB) w(`${target.id} = New ${TN(env[target.id])}(${target.id})` + N);
+      else if (RB) w(`${target.id} = ${target.id}.dup` + N);
+      else w(cmt + (PHP ? 'PHP copies the array when it is passed in' : C ? 'this changes the list it was given' : 'the list was copied when it was passed in'));
+      return;
+    }
+    const x = lift(x0);
+    if (target.t === 'name') {
+      const id = target.id, t = env[id] || T(x);
+      if (!declared.has(id) && !(RB || PHP)) {
+        declared.add(id);
+        if (C && t === 'str') {
+          if (keep.has(id)) { w(`static char ${id}[100];  ${cmt}static, so it still exists after the function ends`); if (x.t === 'str') { heads.add('string.h'); w(`strcpy(${id}, ${E(x)});` + N); } else cConcat(id, x); return; }
+          if (x.t === 'str') { w(`char ${id}[100] = ${E(x)};` + N); return; } w(`char ${id}[100];`); cConcat(id, x); return; }
+        if (C && isList(t)) { if (x.t === 'list' && x.els.length) { w(`${TN(t.e)} ${id}[100] = ${E(x)};` + N); w(`int ${id}_len = ${x.els.length};`); return; } w(declare(id, t, null) + N); return; }
+        if (CPP && isList(t) && x.t === 'list' && !x.els.length) { w(`${TN(t)} ${id};` + N); return; }
+        let init = E(x);
+        if ((CS || JAVA) && t === 'str' && T(x) === 'char') init = asStr(x);
+        if (CS && isList(t) && x.t === 'list' && !x.els.length) init = `new ${TN(t)}()`;
+        if (VB && isList(t) && x.t === 'list') { w(`Dim ${id} As ${x.els.length ? init.replace(/^New /, 'New ') : `New ${TN(t)}()`}` + N); return; }
+        w(declare(id, t, init) + N); return;
+      }
+      if (C && t === 'str') { cConcat(id, x); return; }
+      if (C && isList(t) && x.t === 'list' && !x.els.length) { w(`${id}_len = 0;` + N); return; }
+      if (C && isList(t)) throw new Error('C list');
+      const ev = (CS || JAVA || CPP) && t === 'str' && T(x) === 'char' ? asStr(x) : E(x);
+      // x = x + 1  ->  x += 1
+      if (x.t === 'bin' && ['+', '-', '*'].includes(x.op) && x.l.t === 'name' && x.l.id === id && !(VB && isStr(t)) && !(C && isStr(t)) && (!isList(t) || RB)) {
+        const r = P(x.r, 6);
+        if (x.op === '+' && r === '1' && BRACES && !isStr(t)) { w(`${v(id)}++;` + N); return; }
+        if (PHP && x.op === '+' && isStr(t)) { w(`${v(id)} .= ${r};` + N); return; }
+        w(semi(`${v(id)} ${x.op}= ${r}`) + N); return;
+      }
+      if (VB && x.t === 'bin' && x.op === '+' && isStr(t) && x.l.t === 'name' && x.l.id === id) { w(`${id} &= ${P(x.r, 6)}` + N); return; }
+      w(semi(`${v(id)} = ${ev}`) + N); return;
+    }
+    if (target.t === 'idx' && JAVA && !isStr(T(target.obj))) { w(`${E(target.obj)}.set(${E(idx(target.obj, target.i))}, ${E(x)});` + N); return; }
+    w(semi(`${E(target)} = ${E(x)}`) + N);
+  };
+  const PRINT = (args0, N) => {
+    const args = args0.map(lift);
+    if (!args.length) { w(C ? 'printf("\\n");' : CPP ? 'cout << endl;' : CS || VB ? semi('Console.WriteLine()') : JAVA ? 'System.out.println();' : RB ? 'puts' : 'echo "\\n";'); return; }
+    if (args.length === 1 && isList(T(args[0]))) {
+      const x = E(args[0]), t = T(args[0]);
+      if (C) { heads.add('stdio'); w('printf("[");'); open(`for (int k = 0; k < ${x}_len; k++)`); w(`printf("%s${fmtOf({t: 'raw', ty: t.e}) === '%s' ? '%s' : fmtOf({t: 'raw', ty: t.e})}", k > 0 ? ", " : "", ${x}[k]);`.replace('"%s%s"', '"%s%s"')); shut(); w('printf("]\\n");' + N); return; }
+      if (CPP) { w('cout << "[";'); open(`for (int k = 0; k < ${x}.size(); k++)`); w(`cout << (k > 0 ? ", " : "") << ${x}[k];`); shut(); w('cout << "]" << endl;' + N); return; }
+      if (CS) { w(`Console.WriteLine("[" + string.Join(", ", ${x}) + "]");` + N); return; }
+      if (VB) { w(`Console.WriteLine("[" & String.Join(", ", ${x}) & "]")` + N); return; }
+      if (JAVA) { w(`System.out.println(${x});` + N); return; }
+      if (RB) { w(`p ${x}` + N); return; }
+      w(`echo "[" . implode(", ", ${x}) . "]\\n";` + N); return;
+    }
+    if (C) {
+      heads.add('stdio');
+      const parts = []; args.forEach((a, k) => { if (k) parts.push({t: 'str', v: ' '}); parts.push(...flatten(a)); });
+      const [f, as] = cFormat(parts);
+      w(`printf(${JSON.stringify(f + '\n')}${as.map(a => ', ' + a).join('')});` + N); return;
+    }
+    // the pieces to print, with Python's spaces between values merged into the text
+    const parts = []; args.forEach((a, k) => { if (k) parts.push({text: ' '}); if (a.t === 'str') parts.push({text: a.v}); else parts.push({x: a}); });
+    const merged = []; parts.forEach(q => { const last = merged[merged.length - 1]; if (q.text != null && last && last.text != null) last.text += q.text; else merged.push({...q}); });
+    const lit = t => quote(t);
+    if (CPP) { w(`cout << ${merged.map(q => q.text != null ? lit(q.text) : flatten(q.x).map(p => P(p, 6)).join(' << ')).join(' << ')} << endl;` + N); return; }
+    if (CS) {
+      if (merged.length === 1) { w(`Console.WriteLine(${merged[0].text != null ? lit(merged[0].text) : E(merged[0].x)});` + N); return; }
+      w(`Console.WriteLine($"${merged.map(q => q.text != null ? JSON.stringify(q.text).slice(1, -1).replace(/[{}]/g, m => m + m) : `{${E(q.x)}}`).join('')}");` + N); return;
+    }
+    if (RB) {
+      if (merged.length === 1) { w(`puts ${merged[0].text != null ? lit(merged[0].text) : E(merged[0].x)}` + N); return; }
+      w(`puts "${merged.map(q => q.text != null ? JSON.stringify(q.text).slice(1, -1).replace(/#\{/g, '\\#{') : `#{${E(q.x)}}`).join('')}"` + N); return;
+    }
+    if (PHP) {
+      const last = merged[merged.length - 1];
+      if (last.text != null) last.text += '\n'; else merged.push({text: '\n'});
+      w(`echo ${merged.map(q => q.text != null ? lit(q.text) : P(q.x, 6)).join(' . ')};` + N); return;
+    }
+    const pieces = merged.map((q, k) => q.text != null ? lit(q.text) : JAVA && merged.length > 1 && k === 0 && !isStr(T(q.x)) && !(merged[1] && merged[1].text != null) ? asStr(q.x) : P(q.x, 6));
+    if (JAVA) { w(`System.out.println(${pieces.join(' + ')});` + N); return; }
+    w(`Console.WriteLine(${pieces.join(' & ')})` + N);
+  };
+  // ---------- whole program ----------
+  const params = (d, sig) => d.params.map((p, k) => {
+    const t = sig.params[k];
+    if (RB) return p; if (PHP) return '$' + p;
+    p = safe(p); if (VB) return `${p} As ${TN(t)}`;
+    if (C) return isList(t) ? `${TN(t.e)} ${p}[], int ${p}_len` : t === 'str' ? `const char *${p}` : `${TN(t)} ${p}`;
+    return `${TN(t)} ${p}`;
+  }).join(', ');
+  let keep = new Set();
+  const body = (stmts, node, sig, prm) => {
+    const saved = env; env = scopes.get(node); curSig = sig;
+    keep = new Set(); if (C && sig && sig.ret === 'str') walk(stmts, s => { if (s.t === 'return' && s.x && s.x.t === 'name') keep.add(s.x.id); });
+    declared = new Set(prm); plan = declPlan(stmts, prm);
+    // declare up front any variable used outside the block where it is first set
+    if (!(RB || PHP)) for (const id in plan.first) if (!plan.inline.has(id)) {
+      const t = env[id]; const d0 = defaultOf(t);
+      w(C && t === 'str' ? `char ${id}[100] = "";` : C && isList(t) ? declare(id, t, null) : CPP && isList(t) ? `${TN(t)} ${id};` : declare(id, t, d0));
+      declared.add(id);
+    }
+    stmts.forEach(S);
+    env = saved;
+  };
+  defs.forEach((d, k) => {
+    const sig = fnSig[d.name];
+    if (k) w('');
+    if (d.note) w(cmt + d.note);
+    const p = params(d, sig);
+    const ret = sig.ret;
+    if (RB) open(`def ${safe(d.name)}(${p})`);
+    else if (PHP) open(`function ${safe(d.name)}(${p})`);
+    else if (VB) open(ret ? `Function ${safe(d.name)}(${p}) As ${TN(ret)}` : `Sub ${safe(d.name)}(${p})`);
+    else if (JAVA) open(`public static ${ret ? TN(ret) : 'void'} ${safe(d.name)}(${p})`);
+    else if (CS) open(`static ${ret ? TN(ret) : 'void'} ${safe(d.name)}(${p})`);
+    else if (C) { if (isList(ret) || sig.params.some(t => isList(t) && isList(t.e))) throw new Error('C list'); open(`${ret ? (ret === 'str' ? 'char*' : TN(ret)) : 'void'} ${safe(d.name)}(${p})`); }
+    else open(`${ret ? TN(ret) : 'void'} ${safe(d.name)}(${p})`);
+    body(d.body, d, sig, d.params);
+    shut(VB ? (ret ? 'End Function' : 'End Sub') : 'end');
+  });
+  const hasMain = main.some(s => s.t !== 'note');
+  if (hasMain) {
+    const uses = JSON.stringify(main).includes('"f":"input"');
+    if (defs.length) w('');
+    if (C) { open('int main(void)'); body(main, prog, null, []); w('return 0;'); shut(); }
+    else if (CPP) { open('int main()'); body(main, prog, null, []); w('return 0;'); shut(); }
+    else if (JAVA) {
+      // functions go inside the class too
+      const fns = out.splice(0); depth = 0;
+      open('public class Main'); fns.forEach(l => out.push(l ? '    ' + l : l)); if (fns.length) w('');
+      open('public static void main(String[] args)'); if (uses) w('Scanner input = new Scanner(System.in);');
+      body(main, prog, null, []); shut(); shut();
+      if (uses) heads.add('scanner');
+    } else if (VB) {
+      const fns = out.splice(0); depth = 0;
+      open('Module Program'); fns.forEach(l => out.push(l ? '    ' + l : l)); if (fns.length) w('');
+      open('Sub Main()'); body(main, prog, null, []); shut('End Sub'); shut('End Module');
+    } else { const fns = out.splice(0); body(main, prog, null, []); const m = out.splice(0); out.push(...m, ...(fns.length ? [''] : []), ...fns); if (CS && fns.length) { /* C# local functions follow top-level code */ } }
+  }
+  const H = [];
+  const rec = Object.values(fnSig).flatMap(s => [...s.params, s.ret]).concat(Object.values(mainEnv)).map(t => t && t.k === 'list' ? t.e : t).find(t => t && t.k === 'rec');
+  if (helpers.has('record') && rec) H.push(`record Entry(${rec.f.map((x, k) => `${TN(x)} ${RECF(rec, k)}`).join(', ')}) {}`);
+  if (helpers.has('struct') && rec) H.push(`struct entry {\n${rec.f.map((x, k) => `    ${x === 'str' ? 'const char *' : TN(x) + ' '}${RECF(rec, k)};`).join('\n')}\n};`);
+  if (C) {
+    if (helpers.has('substring')) H.push('char *substring(const char *s, int start, int end) {\n    static char part[100];\n    snprintf(part, sizeof part, "%.*s", end - start, s + start);\n    return part;\n}');
+    for (const [h, f, t] of [['all_isdigit', 'digit', 'isdigit'], ['all_isalpha', 'alpha', 'isalpha'], ['all_isupper', 'upper', 'isupper'], ['all_islower', 'lower', 'islower']]) if (helpers.has(h)) H.push(`bool all_${f}(const char *s) {\n    if (strlen(s) == 0) return false;\n    for (int k = 0; s[k] != '\\0'; k++) {\n        if (!${t}(s[k])) return false;\n    }\n    return true;\n}`);
+    if (helpers.has('to_upper') || helpers.has('to_lower')) for (const u of ['upper', 'lower']) if (helpers.has('to_' + u)) H.push(`char *to_${u}(const char *s) {\n    static char out[100];\n    int k = 0;\n    for (; s[k] != '\\0'; k++) out[k] = to${u}(s[k]);\n    out[k] = '\\0';\n    return out;\n}`);
+    if (helpers.has('in_list')) H.push('bool in_list(int items[], int len, int value) {\n    for (int k = 0; k < len; k++) {\n        if (items[k] == value) return true;\n    }\n    return false;\n}');
+    if (helpers.has('sum')) H.push('int sum(int items[], int len) {\n    int total = 0;\n    for (int k = 0; k < len; k++) total += items[k];\n    return total;\n}');
+    if (helpers.has('repeat')) H.push('char *repeat(const char *s, int times) {\n    static char out[100];\n    out[0] = \'\\0\';\n    for (int k = 0; k < times; k++) strcat(out, s);\n    return out;\n}');
+    if (helpers.has('count_words')) H.push('int word_count(const char *s) {\n    int words = 0;\n    bool in_word = false;\n    for (int k = 0; s[k] != \'\\0\'; k++) {\n        if (s[k] == \' \') in_word = false;\n        else if (!in_word) { in_word = true; words++; }\n    }\n    return words;\n}');
+    if (helpers.has('count_char')) H.push('int count_char(const char *s, char c) {\n    int n = 0;\n    for (int k = 0; s[k] != \'\\0\'; k++) {\n        if (s[k] == c) n++;\n    }\n    return n;\n}');
+    for (const f of ['max', 'min']) if (helpers.has(f + '_list')) H.push(`int ${f}_list(int items[], int len) {\n    int best = items[0];\n    for (int k = 1; k < len; k++) {\n        if (items[k] ${f === 'max' ? '>' : '<'} best) best = items[k];\n    }\n    return best;\n}`);
+  }
+  if (CPP) {
+    for (const [h, f, t] of [['all_isdigit', 'digit', 'isdigit'], ['all_isalpha', 'alpha', 'isalpha'], ['all_isupper', 'upper', 'isupper'], ['all_islower', 'lower', 'islower']]) if (helpers.has(h)) H.push(`bool all_${f}(string s) {\n    if (s.empty()) return false;\n    for (char c : s) {\n        if (!${t}(c)) return false;\n    }\n    return true;\n}`);
+    for (const u of ['upper', 'lower']) if (helpers.has('to_' + u)) H.push(`string to_${u}(string s) {\n    for (char &c : s) c = to${u}(c);\n    return s;\n}`);
+    if (helpers.has('split')) H.push('vector<string> split(string s) {\n    vector<string> words;\n    stringstream in(s);\n    string word;\n    while (in >> word) words.push_back(word);\n    return words;\n}');
+    if (helpers.has('join_lists')) H.push('vector<int> join_lists(vector<int> a, vector<int> b) {\n    a.insert(a.end(), b.begin(), b.end());\n    return a;\n}');
+    if (helpers.has('repeat')) H.push('string repeat(string s, int n) {\n    string out;\n    for (int k = 0; k < n; k++) out += s;\n    return out;\n}');
+  }
+  if (JAVA && helpers.has('join_lists')) H.push('public static ArrayList<Integer> joinLists(ArrayList<Integer> a, ArrayList<Integer> b) {\n    ArrayList<Integer> both = new ArrayList<>(a);\n    both.addAll(b);\n    return both;\n}');
+  // ---------- headers and helpers ----------
+  const top = [];
+  if (C && hasMain) { heads.add('stdio'); }
+  const allText = () => out.join('\n') + '\n' + H.join('\n');
+  if (C) {
+    if (heads.has('stdio') || hasMain || /printf/.test(allText())) top.push('#include <stdio.h>');
+    if (/\b(bool|true|false)\b/.test(allText())) top.push('#include <stdbool.h>');
+    if (/\batoi|atof|strdup|abs\(/.test(allText())) top.push('#include <stdlib.h>');
+    if (heads.has('string.h') || helpers.size) top.push('#include <string.h>');
+    if (heads.has('ctype') || [...helpers].some(h => /^(all_|to_)/.test(h))) top.push('#include <ctype.h>');
+    if (heads.has('math')) top.push('#include <math.h>');
+  }
+  if (CPP) {
+    const txt = out.join('\n');
+    if (hasMain || /\bcout|cin\b/.test(txt)) top.push('#include <iostream>');
+    if (/\bstring\b/.test(txt) || helpers.size) top.push('#include <string>');
+    if (/\bvector</.test(txt) || helpers.has('split') || helpers.has('join_lists')) top.push('#include <vector>');
+    if (heads.has('algorithm')) top.push('#include <algorithm>');
+    if (heads.has('numeric')) top.push('#include <numeric>');
+    if (heads.has('ctype') || [...helpers].some(h => /^(all_|to_)/.test(h))) top.push('#include <cctype>');
+    if (heads.has('math')) top.push('#include <cmath>');
+    if (helpers.has('split')) top.push('#include <sstream>');
+    top.push('using namespace std;');
+  }
+  if (CS) { if (hasMain) top.push('using System;'); if (/\bList</.test(out.join('\n')) && hasMain) top.push('using System.Collections.Generic;'); if (heads.has('linq') && hasMain) top.push('using System.Linq;'); }
+  if (JAVA && hasMain) { const txt = out.join('\n'); if (heads.has('scanner')) top.push('import java.util.Scanner;'); if (/ArrayList|List\.of/.test(txt)) top.push('import java.util.ArrayList;', 'import java.util.List;'); }
+  if (VB && hasMain) { /* nothing needed */ }
+  if (PHP) top.push('<?php');
+  let text = out.join('\n');
+  if (JAVA && hasMain && H.length) text = text.replace('public class Main {\n', 'public class Main {\n' + H.filter(h => !h.startsWith('record')).map(h => h.replace(/^/gm, '    ')).join('\n\n') + '\n\n') , H.splice(0, H.length, ...H.filter(h => h.startsWith('record')));
+  return [top.join('\n'), H.join('\n\n'), text].filter(Boolean).join('\n\n').replace(/\n{3,}/g, '\n\n');
+}
+// The languages the bot uses when the prompt doesn't say Python. A pupil who names one gets that one.
+const LANGS = [
+  {name: 'JavaScript', re: /\bjava\s*script\b|\bjs\b|\bnode(\.?js)?\b/i, make: py => toJS(py)},
+  {name: 'OCR Exam Reference Language', re: /\bexam reference\b|\berl\b/i, make: py => toOther(py, 'erl')},
+  {name: 'pseudocode', re: /\bpseudo[\s-]?code\b/i, make: py => toOther(py, 'pseudo')},
+  {name: 'C', re: /\b(using|use|written in|write (it|this|the code|the program) in|in the)\s+c\b(?![+#])|\bc (language|code|program(ming)?)\b|\bthe c programming\b/i, make: (py, h) => toMany(py, 'c', h)},
+  {name: 'C++', re: /\bc\s*\+\+|\bcpp\b|\bc plus plus\b/i, make: (py, h) => toMany(py, 'cpp', h)},
+  {name: 'C#', re: /\bc\s*#|\bc sharp\b|\bcsharp\b/i, make: (py, h) => toMany(py, 'cs', h)},
+  {name: 'Java', re: /\bjava\b(?!\s*script)/i, make: (py, h) => toMany(py, 'java', h)},
+  {name: 'Visual Basic', re: /\bvisual basic\b|\bvb(\.net)?\b/i, make: (py, h) => toMany(py, 'vb', h)},
+  {name: 'Ruby', re: /\bruby\b/i, make: (py, h) => toMany(py, 'ruby', h)},
+  {name: 'PHP', re: /\bphp\b/i, make: (py, h) => toMany(py, 'php', h)},
+];
+// Writes the bot's answer in another language: the one the prompt names, or a random one that isn't the last one used.
+function otherLanguage(py, prompt, task, last) {
+  const hint = {calls: [...(task.tests || []), task.predict || {}].filter(c => c && c.call)};
+  const asked = LANGS.find(l => l.re.test(prompt));
+  const order = asked ? [asked] : LANGS.filter(l => l.name !== last).sort(() => Math.random() - 0.5);
+  for (const l of [...order, ...LANGS]) {
+    try { const code = l.make(py, hint); if (code && code.trim()) return {name: l.name, code, asked: l === asked}; } catch (e) { /* this one can't show it: try another */ }
+  }
+  return {name: 'JavaScript', code: toJS(py), asked: false};
 }
 // The bot only writes Python if the prompt says so (Python, or a .py file).
 const asksPython = t => /\bpython\b|\.py\b/i.test(t);
