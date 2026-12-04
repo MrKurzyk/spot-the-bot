@@ -230,7 +230,7 @@ print(a + b)`,
   hint:'input() always gives text. Text + text joins it together. What turns text into a whole number?'},
  {id:'y7-hot', title:'Is it hot?', kind:'out',
   brief:'Ask the AI for a program that asks for the temperature and prints It\'s hot! if it is more than 25, otherwise It\'s not hot.',
-  criteria:[C('Says to ask for the temperature','input|ask|enter|temperature'),C('Gives the rule (more than 25)','25|more than|greater|over|bigger'),C('Says both messages','hot')],
+  criteria:[C('Says to ask for the temperature','input|ask|enter|temperature'),C('Gives the rule (more than 25)','25|more than|greater|over|bigger|above|higher|hotter'),C('Says both messages','hot')],
   correct:`temp = int(input("What is the temperature? "))
 if temp > 25:
     print("It's hot!")
@@ -248,7 +248,7 @@ else:
 y8:[
  {id:'y8-count', title:'Countdown', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that counts down 5, 4, 3, 2, 1 using a loop, then prints Blast off!',
-  criteria:[C('Says to use a loop','loop|repeat|for|range'),C('Says the numbers (5 down to 1)','5|five|1|one|down'),C('Says to print Blast off!','blast')],
+  criteria:[C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says the numbers (5 down to 1)','5|five|1|one|down'),C('Says to print Blast off!','blast')],
   correct:`for i in range(5, 0, -1):
     print(i)
 print("Blast off!")`,
@@ -261,7 +261,7 @@ print("Blast off!")`,
   hint:'range stops BEFORE the second number. To include 1, where must it stop?'},
  {id:'y8-repeat', title:'Repeat a message', kind:'out',
   brief:'Ask the AI for a program that asks how many times, then prints Hello! that many times.',
-  criteria:[C('Says to ask how many times','input|ask|how many'),C('Says to use a loop','loop|repeat|for|range'),C('Says what to print','hello|print')],
+  criteria:[C('Says to ask how many times','input|ask|how many'),C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says what to print','hello|print')],
   correct:`times = int(input("How many times? "))
 for i in range(times):
     print("Hello!")`,
@@ -273,7 +273,7 @@ for i in range(times - 1):
   hint:'range(times) already repeats exactly "times" times. Why take 1 away?'},
  {id:'y8-total', title:'Add up three scores', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that uses a loop to ask for 3 scores, adds them up, and prints the total.',
-  criteria:[C('Says to use a loop','loop|repeat|for|range'),C('Says 3 scores','3|three|scores'),C('Says to add them up','add|total|sum')],
+  criteria:[C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says 3 scores','3|three|scores'),C('Says to add them up','add|total|sum')],
   correct:`total = 0
 for i in range(3):
     score = int(input("Enter a score: "))
@@ -292,7 +292,7 @@ print("Total:", total)`,
 y9:[
  {id:'y9-double', title:'Double it', kind:'fn', fn:'double',
   brief:'Ask the AI for a function double(n) that returns the number n multiplied by 2.',
-  criteria:[C('Names the function','double|function'),C('Says what it does (times 2)','2|two|times|multipl|double'),C('Says it returns the answer','return')],
+  criteria:[C('Names the function','doubl|function'),C('Says what it does (times 2)','2|two|times|multipl|doubl'),C('Says it returns the answer','return')],
   correct:`def double(n):
     return n * 2`,
   flawed:`def double(n):
@@ -534,7 +534,7 @@ print(money * 12)`,
 TASKS.y8.push(
  {id:'y8-table10', title:'Times table to 10', kind:'out',
   brief:'Ask the AI for a program that asks for a number and uses a loop to print that number times 1, times 2, up to times 10 (just the answers).',
-  criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a loop','loop|repeat|for|range'),C('Says how far (up to 10)','10|ten')],
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says how far (up to 10)','10|ten')],
   correct:`n = int(input("Which number? "))
 for i in range(1, 11):
     print(n * i)`,
@@ -546,7 +546,7 @@ for i in range(1, 10):
   hint:'range(1, 10) stops before 10. Which stop value gives you times 10?'},
  {id:'y8-letters', title:'Count the letters', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that asks for a word and uses a loop to count how many letters it has, then prints the count.',
-  criteria:[C('Says to ask for a word','input|ask|word'),C('Says to use a loop','loop|for|each|repeat'),C('Says to count','count|how many|number of')],
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each|repeat'),C('Says to count','count|how many|number of')],
   correct:`word = input("Type a word: ")
 count = 0
 for letter in word:
@@ -581,7 +581,7 @@ print("Correct!")`,
   hint:'The loop should keep going while the guess is NOT the secret. Which sign means "not equal"?'},
  {id:'y8-shop', title:'Shopping total', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that has a list of prices [2, 5, 3], uses a loop to add them up, and prints Total: and the answer.',
-  criteria:[C('Mentions the list of prices','list|prices|\\['),C('Says to use a loop','loop|for|each'),C('Says to add them up','add|total|sum')],
+  criteria:[C('Mentions the list of prices','list|prices|\\['),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each'),C('Says to add them up','add|total|sum')],
   correct:`prices = [2, 5, 3]
 total = 0
 for p in prices:
@@ -625,7 +625,7 @@ TASKS.y9.push(
   hint:'A square gives the right answer by luck. Try a rectangle with different sides.'},
  {id:'y9-teen', title:'Is it a teenager?', kind:'fn', fn:'is_teen',
   brief:'Ask the AI for a function is_teen(age) that returns True if age is 13 to 19 (including 13 and 19), otherwise False.',
-  criteria:[C('Gives both ages (13 and 19)','13|19'),C('Says the ends are included','includ|inclusive|or equal|>=|<='),C('Says it returns True/False','true|false|return')],
+  criteria:[C('Gives both ages (13 and 19)','13|19'),C('Says the ends are included','includ|inclusive|or equal|>=|<=|at least|at most|or more|or less|or over|or under|or older|or younger'),C('Says it returns True/False','true|false|return')],
   correct:`def is_teen(age):
     return 13 <= age <= 19`,
   flawed:`def is_teen(age):
@@ -651,7 +651,7 @@ TASKS.y9.push(
   hint:'Which number does the code return when a is smaller?'},
  {id:'y9-letter', title:'Count one letter', kind:'fn', fn:'count_letter',
   brief:'Ask the AI for a function count_letter(word, letter) that returns how many times the letter appears in the word.',
-  criteria:[C('Names the inputs','word|letter'),C('Says to check each letter (loop)','loop|each|for|every'),C('Says it returns a count','count|how many|return')],
+  criteria:[C('Names the inputs','word|letter'),C('Says to check each letter (loop)','loop|each|for each|for every|for loop|for \\w+ in|go through|every'),C('Says it returns a count','count|how many|return')],
   correct:`def count_letter(word, letter):
     count = 0
     for ch in word:
@@ -778,7 +778,7 @@ TASKS.gcse.push(
   hint:'Which string method checks for a CAPITAL letter?'},
  {id:'g-grid', title:'Count in a 2D grid', kind:'fn', fn:'count_in_grid',
   brief:'Ask the AI for count_in_grid(grid, target) that returns how many times target appears anywhere in a 2D list.',
-  criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Mentions nested loops','nested|loop|each row|for'),C('Says it returns a count','count|how many|return')],
+  criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Mentions nested loops','nested|loop|each row|for each|for every|for loop|for \\w+ in|go through'),C('Says it returns a count','count|how many|return')],
   correct:`def count_in_grid(grid, target):
     count = 0
     for row in grid:
@@ -1080,7 +1080,7 @@ print(side + side)`},
   hint:'side × 4 is the perimeter, the distance round the edge. Area is side × side.'},
  {id:'y7-morning', title:'Good morning', kind:'out',
   brief:'Ask the AI for a program that asks for the hour (0 to 23). If it is less than 12, print Good morning, otherwise print Good afternoon.',
-  criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before'),C('Says both messages','morning|afternoon')],
+  criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before|under|earlier'),C('Says both messages','morning|afternoon')],
   correct:`hour = int(input("What hour is it? "))
 if hour < 12:
     print("Good morning")
@@ -1161,7 +1161,7 @@ print(hours * 3600)`},
   hint:'How many minutes are in one hour?'},
  {id:'y7-even', title:'Odd or even', kind:'out',
   brief:'Ask the AI for a program that asks for a number and prints Even if it divides by 2 exactly, otherwise Odd. (Hint: % gives the remainder.)',
-  criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divide|2|two'),C('Says both messages','even|odd')],
+  criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divid|2|two'),C('Says both messages','even|odd')],
   correct:`number = int(input("Type a number: "))
 if number % 2 == 0:
     print("Even")
@@ -1236,7 +1236,7 @@ else:
   hint:'input() gives text, like "4". Is the text "4" the same as the number 4?'},
  {id:'y7-speed', title:'Speed', kind:'out',
   brief:'Ask the AI for a program that asks for a distance in metres and a time in seconds, then prints the speed (distance ÷ time).',
-  criteria:[C('Says to ask for distance and time','distance|time|input'),C('Gives the formula (distance ÷ time)','divide|÷|/|per'),C('Says to print it','print|show|speed')],
+  criteria:[C('Says to ask for distance and time','distance|time|input'),C('Gives the formula (distance ÷ time)','divid|÷|/|per'),C('Says to print it','print|show|speed')],
   correct:`distance = int(input("Distance in metres: "))
 time = int(input("Time in seconds: "))
 print(distance / time)`,
@@ -1253,7 +1253,7 @@ print(distance * time)`},
 TASKS.y8.push(
  {id:'y8-evens', title:'Even numbers', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that uses a loop to print the even numbers from 2 to 10.',
-  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says the range (2 to 10)','2|10|ten'),C('Says even numbers','even|step|2s|twos')],
+  criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says the range (2 to 10)','2|10|ten'),C('Says even numbers','even|step|2s|twos')],
   correct:`for n in range(2, 11, 2):
     print(n)`,
   flawed:`for n in range(2, 10, 2):
@@ -1288,7 +1288,7 @@ print(total)`},
   hint:'Your trace shows the last number added. Did it include n?'},
  {id:'y8-biggest', title:'Biggest in a list', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that has a list of scores [4, 9, 2, 7] and uses a loop to find and print the biggest one.',
-  criteria:[C('Mentions the list','list|scores|\\['),C('Says to find the biggest','biggest|largest|highest|max'),C('Says to use a loop','loop|for|each')],
+  criteria:[C('Mentions the list','list|scores|\\['),C('Says to find the biggest','biggest|largest|highest|max'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each')],
   correct:`scores = [4, 9, 2, 7]
 biggest = scores[0]
 for s in scores:
@@ -1312,7 +1312,7 @@ print(biggest)`},
   hint:'Your trace shows when biggest changes. Should it change when s is smaller, or bigger?'},
  {id:'y8-average3', title:'Average of three', kind:'out',
   brief:'Ask the AI for a program that uses a loop to ask for 3 numbers, then prints their average (total ÷ 3).',
-  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says 3 numbers','3|three'),C('Says average (÷ 3)','average|mean|divide|÷|/')],
+  criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says 3 numbers','3|three'),C('Says average (÷ 3)','average|mean|divid|÷|/')],
   correct:`total = 0
 for i in range(3):
     total = total + int(input("Number: "))
@@ -1330,7 +1330,7 @@ print(total)`},
   hint:'How many numbers are there? That is what you divide by.'},
  {id:'y8-backwards', title:'Word backwards', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that asks for a word and uses a loop to build it backwards, then prints it.',
-  criteria:[C('Says to ask for a word','input|ask|word'),C('Says backwards / reverse','backward|reverse'),C('Says to use a loop','loop|for|each')],
+  criteria:[C('Says to ask for a word','input|ask|word'),C('Says backwards / reverse','backward|revers'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each')],
   correct:`word = input("Type a word: ")
 backwards = ""
 for letter in word:
@@ -1375,7 +1375,7 @@ print(count)`},
   hint:'banana works, but sun does not. Which vowel is missing from the list?'},
  {id:'y8-triangle', title:'Star triangle', kind:'out',
   brief:'Ask the AI for a program that asks for a number n and prints a triangle of stars: 1 star, then 2, up to n.',
-  criteria:[C('Says to ask for a number','input|ask|number|how many'),C('Says to use a loop','loop|for|range|repeat'),C('Describes the triangle (1 up to n)','triangle|1 star|one star|up to|grow')],
+  criteria:[C('Says to ask for a number','input|ask|number|how many'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Describes the triangle (1 up to n)','triangle|1 star|one star|up to|grow')],
   correct:`n = int(input("How many rows? "))
 for i in range(1, n + 1):
     print("*" * i)`,
@@ -1390,7 +1390,7 @@ for i in range(n):
   hint:'range(n) starts at 0. What does "*" * 0 print?'},
  {id:'y8-list', title:'Shopping list', kind:'out',
   brief:'Ask the AI for a program that uses a loop to ask for 3 items, adds each one to a list, then prints the list.',
-  criteria:[C('Says to use a loop','loop|for|range|repeat'),C('Says to add to a list','list|append|add'),C('Says 3 items','3|three')],
+  criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says to add to a list','list|append|add'),C('Says 3 items','3|three')],
   correct:`items = []
 for i in range(3):
     items.append(input("Item: "))
@@ -1477,7 +1477,7 @@ print(count)`},
   hint:'A multiple of 3 has remainder 0 when divided by 3. What remainder does the code check for?'},
  {id:'y8-doubling', title:'Keep doubling', kind:'out', fn:'<module>',
   brief:'Ask the AI for a program that starts at 1 and keeps doubling while the number is less than 100, then prints the final number.',
-  criteria:[C('Says to start at 1','1|one|start'),C('Says the limit (100)','100|hundred'),C('Says to double','double|times 2|\\* 2|×')],
+  criteria:[C('Says to start at 1','1|one|start'),C('Says the limit (100)','100|hundred'),C('Says to double','doubl|times 2|\\* 2|×|multipl|x ?2')],
   correct:`n = 1
 while n < 100:
     n = n * 2
@@ -1547,7 +1547,7 @@ TASKS.y9.push(
   hint:'Test a capital letter. What makes "E" count?'},
  {id:'y9-mean', title:'Mean of a list', kind:'fn', fn:'mean',
   brief:'Ask the AI for a function mean(nums) that returns the mean (average) of a list of numbers.',
-  criteria:[C('Names the function','mean|average|function'),C('Says total ÷ how many','divide|÷|/|sum|total|len|how many'),C('Says it returns the answer','return')],
+  criteria:[C('Names the function','mean|average|function'),C('Says total ÷ how many','divid|÷|/|sum|total|len|how many'),C('Says it returns the answer','return')],
   correct:`def mean(nums):
     return sum(nums) / len(nums)`,
   flawed:`def mean(nums):
@@ -1559,7 +1559,7 @@ TASKS.y9.push(
   hint:'What should you divide the total by? Why take 1 away?'},
  {id:'y9-percent', title:'Percentage', kind:'fn', fn:'percent',
   brief:'Ask the AI for a function percent(score, total) that returns the score as a percentage of the total.',
-  criteria:[C('Names the inputs','score|total|percent'),C('Says score ÷ total × 100','100|divide|÷|/'),C('Says it returns the answer','return')],
+  criteria:[C('Names the inputs','score|total|percent'),C('Says score ÷ total × 100','100|divid|÷|/'),C('Says it returns the answer','return')],
   correct:`def percent(score, total):
     return score / total * 100`,
   flawed:`def percent(score, total):
@@ -1583,7 +1583,7 @@ TASKS.y9.push(
   hint:'Ada Ali works by luck. Which name should the second letter come from?'},
  {id:'y9-evens', title:'Count the evens', kind:'fn', fn:'count_even',
   brief:'Ask the AI for a function count_even(nums) that returns how many even numbers are in a list.',
-  criteria:[C('Names the function or input','count_even|nums|list'),C('Says how to spot even (% 2)','%|remainder|even|divide'),C('Says it returns a count','count|how many|return')],
+  criteria:[C('Names the function or input','count_even|nums|list'),C('Says how to spot even (% 2)','%|remainder|even|divid'),C('Says it returns a count','count|how many|return')],
   correct:`def count_even(nums):
     count = 0
     for n in nums:
@@ -1618,7 +1618,7 @@ TASKS.y9.push(
   hint:'A list of 3 items has positions 0, 1 and 2. Is there a position 3?'},
  {id:'y9-contains', title:'Is it in the list?', kind:'fn', fn:'contains',
   brief:'Ask the AI for a function contains(items, target) that uses a loop to return True if target is in the list, otherwise False.',
-  criteria:[C('Names the inputs','items|target|contains'),C('Says to use a loop','loop|for|each|check every'),C('Says True/False','true|false|return')],
+  criteria:[C('Names the inputs','items|target|contains'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each|check every'),C('Says True/False','true|false|return')],
   correct:`def contains(items, target):
     for item in items:
         if item == target:
@@ -1650,7 +1650,7 @@ TASKS.y9.push(
   hint:'Half price works by luck. The code works out the discount, but does it take it off the price?'},
  {id:'y9-age', title:'Valid age', kind:'fn', fn:'valid_age',
   brief:'Ask the AI for a function valid_age(age) that returns True if age is from 0 to 120 (including both), otherwise False.',
-  criteria:[C('Gives both limits (0 and 120)','0|120'),C('Says both ends are included','includ|inclusive|or equal|>=|<='),C('Says True/False','true|false|return')],
+  criteria:[C('Gives both limits (0 and 120)','0|120'),C('Says both ends are included','includ|inclusive|or equal|>=|<=|at least|at most|or more|or less|or over|or under|or older|or younger'),C('Says True/False','true|false|return')],
   correct:`def valid_age(age):
     return 0 <= age <= 120`,
   flawed:`def valid_age(age):
@@ -1751,7 +1751,7 @@ TASKS.gcse.push(
   hint:'Test both boundaries, 0 and 100. "Inclusive" means they are valid.'},
  {id:'g-tobinary', title:'Denary to binary', kind:'fn', fn:'to_binary',
   brief:'Ask the AI for to_binary(n) that returns an 8-bit binary string for a number from 0 to 255, like "00000101" for 5.',
-  criteria:[C('Says 8 bits','8|eight|bit'),C('Mentions dividing by 2 / remainders','2|remainder|divide|%'),C('Says it returns a string','string|return')],
+  criteria:[C('Says 8 bits','8|eight|bit'),C('Mentions dividing by 2 / remainders','2|remainder|divid|%'),C('Says it returns a string','string|return')],
   correct:`def to_binary(n):
     bits = ""
     for i in range(8):
@@ -1775,7 +1775,7 @@ TASKS.gcse.push(
   hint:'255 works by luck because all its bits are 1. Which end should each new bit go on?'},
  {id:'g-todenary', title:'Binary to denary', kind:'fn', fn:'to_denary',
   brief:'Ask the AI for to_denary(bits) that converts a binary string like "101" to its denary value.',
-  criteria:[C('Says the input is a binary string','binary|string|bits'),C('Mentions place values / doubling','place|double|2|power'),C('Says it returns a number','return|number|denary')],
+  criteria:[C('Says the input is a binary string','binary|string|bits'),C('Mentions place values / doubling','place|doubl|2|power'),C('Says it returns a number','return|number|denary')],
   correct:`def to_denary(bits):
     total = 0
     for b in bits:
@@ -2130,7 +2130,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const KEY = 'pairlab:v1';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
-S.year ||= 'y7'; S.tasks ||= {}; S.checks ||= {}; S.exam ||= {}; S.cur ||= {}; S.ci ||= {};
+if (!S || typeof S !== 'object' || Array.isArray(S)) S = {};
+if (!YEARS[S.year]) S.year = 'y7';
+for (const k of ['tasks', 'checks', 'exam', 'cur', 'ci', 'order', 'settings']) if (S[k] != null && (typeof S[k] !== 'object' || Array.isArray(S[k]))) delete S[k]; S.tasks ||= {}; S.checks ||= {}; S.exam ||= {}; S.cur ||= {}; S.ci ||= {};
 S.settings = Object.assign({flawed:true, examMins:30, shuffle:true}, S.settings || {});
 if (!S.settings.botRight) S.settings.botRight = S.settings.flawed === false ? 'always' : 'sometimes';
 S.order ||= {}; for (const k of Object.keys(S.order)) if (k.startsWith('lab-')) delete S.order[k];
@@ -2165,7 +2167,10 @@ const Py = {
       .catch(e => { this.status = 'failed'; this.ready = null; pyStat(); throw e; });
     return this.ready;
   },
-  async exec(src, inputs){
+  // Skulpt keeps one set of settings for the whole page, and long runs pause every 100 ms,
+  // so runs that overlap could swap output. Queue them: one run at a time.
+  exec(src, inputs){ const p = (this.lock || Promise.resolve()).then(() => this.exec1(src, inputs)); this.lock = p.catch(() => {}); return p; },
+  async exec1(src, inputs){
     await this.start();
     let printed = '', transcript = '';
     const q = (inputs || []).map(String);
@@ -2252,7 +2257,12 @@ function linkSettings(){
   if (q.get('shuffle') === '0' || q.get('shuffle') === '1') { T.shuffle = q.get('shuffle') === '1'; changed = true; }
   const ex = parseInt(q.get('exam'), 10); if (ex >= 5 && ex <= 120) { T.examMins = ex; changed = true; }
   if (YEARS[q.get('year')]) { S.year = q.get('year'); changed = true; }
-  if (changed) save();
+  if (changed) {
+    save();
+    // Settings are now kept on this device. Remove them from the address, so reloading
+    // the page doesn't undo a year group the pupil has since chosen.
+    try { history.replaceState(null, '', location.pathname + '#' + view()); } catch(e) {}
+  }
 }
 function renderChrome(){
   $('#years').innerHTML = Object.entries(YEARS).map(([k, y]) => `<button data-year="${k}" aria-pressed="${S.year === k}">${y.label}</button>`).join('');
@@ -2288,6 +2298,7 @@ function curTask(){ const list = labList(); return list.find(t => t.id === S.cur
 function renderLab(){
   const list = labList(), task = curTask(), st = tState(task.id), stages = stagesFor(task), y = YEARS[S.year];
   if (!stages.includes(st.stage)) { st.stage = stages.includes('spot') ? 'spot' : 'fix'; save(); }
+  if (st.stage !== 'prompt' && !st.ai) { st.stage = 'prompt'; save(); }
   const si = stages.indexOf(st.stage);
   $('#app').innerHTML = `
   <div style="margin-bottom:0.875rem"><h1>${esc(y.label)}: code with an AI partner</h1><p style="margin:.2em 0 0;font-size:0.9688rem">${esc(y.blurb)} Sometimes the bot is right and sometimes it isn't. Your job is to find out.</p></div>
@@ -2360,7 +2371,7 @@ function stPredict(task, st){
   }
   const opts = st.mcOpts || p.options;
   el.innerHTML = `<p class="big">Predict before you run.</p>${st.missed ? `<div class="note warn"><p><strong>Your prompt left a gap.</strong> It didn't cover: <em>${esc(st.missed)}</em>. The bot had to guess that part, so check it carefully, or improve your prompt.</p></div>` : ''}${aiBlock(st)}<div class="row" style="margin-top:0"><button id="redo">Improve my prompt</button></div><p><strong>${esc(p.ask)}</strong></p>
-   ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
+   ${y.predict === 'mc' ? `<div class="mcq" id="mc">${opts.map(o => `<button data-o="${esc(o)}" aria-pressed="${st.guess === o}">${esc(o)}</button>`).join('')}</div>` : `<div class="row"><input id="guess" class="mono" aria-label="Your prediction" value="${esc(st.guess)}" placeholder="Your prediction" style="flex:1"></div>`}
    <div class="row"><button class="pri" id="chk">Check my prediction</button></div><div id="out"></div>`;
   $('#redo').onclick = () => { st.ai = ''; st.code = ''; st.guess = ''; st.spot = null; st.trace = null; st.mcOpts = null; st.missed = null; st.verdict = null; st.judged = null; go(task, st, 'prompt'); };
   if (y.predict === 'mc') $('#mc').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; st.guess = b.dataset.o; save(); [...$('#mc').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
@@ -2371,6 +2382,7 @@ function stPredict(task, st){
     const c = task.kind === 'out' ? {inputs:p.inputs} : {call:p.call};
     try {
       const [ai, good] = await Promise.all([Py.run(st.ai, [c]), Py.run(task.correct, [c])]);
+      if (!out.isConnected) return; // the pupil moved on while Python was running
       const pick = r => { if (r.error) return 'An error message'; if (task.kind !== 'out') return r.got; const ls = r.got ? r.got.split('\n') : []; if (p.count) return String(ls.filter(l => l.trim() === p.count).length); if (p.line != null) return ls.at(p.line) ?? 'Nothing'; return r.got || 'Nothing happens'; };
       const actual = pick(ai[0]), wanted = pick(good[0]);
       const right = norm(actual) === norm(st.guess) || (actual === 'An error message' && /error|crash/i.test(st.guess));
@@ -2464,11 +2476,12 @@ function stTests(task, st){
       out.innerHTML = '<p class="note">Running…</p>';
       try {
         const rs = await Py.run(st.ai, ready.map(t => ({call:t.call, expect:t.expect})));
+        if (!out.isConnected) return;
         rs.forEach((r, k) => ready[k].res = r.error ? (r.badExpect ? 'Expected value is not valid Python' : r.error) : (r.passed ? 'pass' : 'FAIL, got ' + r.got));
         st.caught = rs.some(r => !r.passed && !r.badExpect); save(); draw();
         $('#out').innerHTML = (st.caught ? `<p class="note"><strong>Some of your tests failed.</strong> Either the bot's code is wrong, or your expected answer is. Check which before you decide.</p>` : `<p class="note">All your tests passed. Does that mean the code works, or did your tests miss something? Decide next.</p>`) + `<div class="row"><button class="pri" id="nx">Next: test and fix</button></div>`;
         $('#nx').onclick = () => next(task, st);
-      } catch(e) { $('#out').innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
+      } catch(e) { if (out.isConnected) out.innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
     };
   };
   draw();
@@ -2513,16 +2526,18 @@ function stFix(task, st){
   el.innerHTML = `<p class="big">Run the tests. If any fail, fix the code until they all pass.</p>
    ${editor('code', st.code)}
    <div class="legend"><span><b style="background:var(--bot)"></b>Bot line</span><span><b style="background:var(--you)"></b>Your line</span><span id="share"></span></div>
-   <div class="row"><button class="pri" id="run">Run tests</button>${task.kind === 'out' ? `<input id="try" placeholder="Try an input, e.g. 8" style="width:11.25rem"><button id="tryb">Run with this input</button>` : `<input id="try" class="mono" placeholder="Try a call, e.g. ${esc(task.tests[0].call)}" style="flex:1;min-width:12.5rem"><button id="tryb">Run call</button>`}<button id="reset">Reset to AI code</button></div>
+   <div class="row"><button class="pri" id="run">Run tests</button>${task.kind === 'out' ? `<input id="try" aria-label="Try your own input" placeholder="Try an input, e.g. 8" style="width:11.25rem"><button id="tryb">Run with this input</button>` : `<input id="try" aria-label="Try your own input" class="mono" placeholder="Try a call, e.g. ${esc(task.tests[0].call)}" style="flex:1;min-width:12.5rem"><button id="tryb">Run call</button>`}<button id="reset">Reset to AI code</button></div>
    <div id="out"></div>`;
   const share = () => { const p = provenance(st.code, st.ai).filter(Boolean); const me = p.filter(x => x === 'me').length; $('#share').textContent = p.length ? `${Math.round(100 * me / p.length)}% of lines are yours` : ''; };
   wireEditor('code', st.ai, v => { st.code = v; save(); share(); }); share();
   $('#reset').onclick = () => { st.code = st.ai; save(); stFix(task, st); };
+  $('#try').onkeydown = e => { if (e.key === 'Enter') $('#tryb').click(); };
   $('#tryb').onclick = async () => {
     const v = $('#try').value.trim(); if (!v) return;
     const c = task.kind === 'out' ? {inputs:v.split(',').map(s => s.trim())} : {call:v};
-    try { const [r] = await Py.run(st.code, [c]); $('#out').innerHTML = `<pre class="code">${esc(r.error ? (r.transcript || '') + '\n' + r.error : (task.kind === 'out' ? r.transcript : v + '  →  ' + r.got))}</pre>`; }
-    catch(e) { $('#out').innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
+    const out = $('#out');
+    try { const [r] = await Py.run(st.code, [c]); if (out.isConnected) out.innerHTML = `<pre class="code">${esc(r.error ? (r.transcript || '') + '\n' + r.error : (task.kind === 'out' ? r.transcript : v + '  →  ' + r.got))}</pre>`; }
+    catch(e) { if (out.isConnected) out.innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; }
   };
   $('#run').onclick = async () => {
     const out = $('#out'); out.innerHTML = '<p class="note">Running tests…</p>';
@@ -2530,9 +2545,13 @@ function stFix(task, st){
     try {
       const rs = await Py.run(st.code, task.tests.map(t => task.kind === 'out' ? {inputs:t.inputs, contains:t.contains} : {call:t.call, expect:t.expect}));
       const ro = own.length ? await Py.run(st.code, own.map(t => ({call:t.call, expect:t.expect}))) : [];
+      if (!out.isConnected) return;
       st.runs++; const pass = rs.filter(r => r.passed).length, all = pass === rs.length;
       if (!all) st.fails++;
       let judge = '';
+      // Judge the pupil's call against the bot's own code (the correct version passes every test,
+      // the others fail at least one), even if they edited the code before running the tests.
+      if (st.judged == null && st.verdict && st.code !== st.ai) st.judged = (st.verdict === 'works') === botRight(task, st);
       if (st.judged == null && st.verdict && st.code === st.ai) {
         st.judged = (st.verdict === 'works') === all;
         judge = st.verdict === 'works' ? (all ? '<p class="note"><strong>Well judged.</strong> You said it works, and every test agrees: the bot got this one right.</p>' : '<p class="note warn"><strong>You thought it worked, but the tests found a problem.</strong> Good thing you checked.</p>')
@@ -2608,16 +2627,18 @@ function renderExam(){
   const Q = E.qs.map(id => B.all.find(q => q.id === id)).filter(Boolean), total = Q.reduce((a, q) => a + q.marks, 0);
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Exam practice</h1>${E.done ? '' : '<div class="timer" id="tm" aria-live="off"></div>'}</div><p class="pystat" id="pystat"></p>
    ${Q.map((q, n) => `<section class="card" style="margin:0.75rem 0"><h3>${n + 1}. ${esc(q.kind)}: ${esc(q.title)} <span class="muted">[${q.marks} marks]</span></h3><p>${esc(q.ask)}</p>${editor('ex-' + q.id, E.codes[q.id])}
-   <div class="row"><input class="mono" id="tc-${q.id}" placeholder="Try a call, e.g. ${esc(q.tests[0].call)}" style="flex:1;min-width:12.5rem" ${E.done ? 'disabled' : ''}><button data-try="${q.id}" ${E.done ? 'disabled' : ''}>Run call</button></div><div id="to-${q.id}"></div>
+   <div class="row"><input class="mono" id="tc-${q.id}" aria-label="Try a call for question ${n + 1}" placeholder="Try a call, e.g. ${esc(q.tests[0].call)}" style="flex:1;min-width:12.5rem" ${E.done ? 'disabled' : ''}><button data-try="${q.id}" ${E.done ? 'disabled' : ''}>Run call</button></div><div id="to-${q.id}"></div>
    ${E.done ? `<p class="${E.marks[q.id] === q.marks ? 'note' : 'note warn'}"><strong>${E.marks[q.id]} / ${q.marks}</strong>. Tests: ${q.tests.map((t, i) => `<code>${esc(t.call)}</code> → <code>${esc(t.expect)}</code> ${E.detail[q.id][i] ? '✓' : '✗'}`).join(' · ')}</p>` : ''}</section>`).join('')}
    <div id="exammsg"></div><div class="row">${E.done ? `<p class="big">Total: ${Q.reduce((a, q) => a + (E.marks[q.id] || 0), 0)} / ${total}</p><button class="pri" id="again">Try a new paper</button>` : `<button class="pri" id="sub">Submit paper</button>`}</div>`;
   Q.forEach(q => wireEditor('ex-' + q.id, null, v => { E.codes[q.id] = v; save(); }));
+  Q.forEach(q => { const i = $('#tc-' + q.id); if (i) i.onkeydown = e => { if (e.key === 'Enter') el.querySelector(`[data-try="${q.id}"]`)?.click(); }; });
   if (E.done) document.querySelectorAll('#app textarea').forEach(t => t.readOnly = true);
   el.onclick = async e => {
     const b = e.target.closest('[data-try]'); if (!b) return;
     const id = b.dataset.try, call = $('#tc-' + id).value.trim(); if (!call) return;
-    try { const [r] = await Py.run(E.codes[id], [{call}]); $('#to-' + id).innerHTML = `<pre class="code">${esc(call + '  →  ' + (r.error || r.got))}</pre>`; }
-    catch(err) { $('#to-' + id).innerHTML = `<p class="note warn">${esc(runErr(err))}</p>`; }
+    const to = $('#to-' + id);
+    try { const [r] = await Py.run(E.codes[id], [{call}]); if (to.isConnected) to.innerHTML = `<pre class="code">${esc(call + '  →  ' + (r.error || r.got))}</pre>`; }
+    catch(err) { if (to.isConnected) to.innerHTML = `<p class="note warn">${esc(runErr(err))}</p>`; }
   };
   const submit = async () => {
     clearInterval(examTimer);
@@ -3398,12 +3419,12 @@ function renderTeacher(){
   $('#app').onclick = null; $('#app').onchange = null;
   $('#app').innerHTML = `<h1>Settings link</h1><p>Choose the settings, then share the link with your class. Every computer that opens it uses these settings, and keeps them until another settings link is opened.</p>
   <div class="grid even"><section class="card">
-   <h3>Open in</h3><div class="row"><select id="yr"><option value="">The pupil's last year group</option>${Object.entries(YEARS).map(([k, y]) => `<option value="${k}">${y.label}</option>`).join('')}</select>
-    <select id="pg">${[['check','Real or fake?'],['lab','Code with AI'],['explain','Explain it, bot'],['train','Train the Bot'],['exam','Exam practice (GCSE)']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
-   <h3>How often is the bot right?</h3><div class="row"><select id="br">${[['never','Never: every task has a mistake'],['sometimes','Sometimes (recommended): Y7 25%, Y8 30%, Y9 35%, GCSE 40%'],['often','Often: about twice as often'],['always','Always: no deliberate mistakes']].map(([v, l]) => `<option value="${v}" ${T.botRight === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+   <h3>Open in</h3><div class="row"><select id="yr" aria-label="Year group"><option value="">The pupil's last year group</option>${Object.entries(YEARS).map(([k, y]) => `<option value="${k}">${y.label}</option>`).join('')}</select>
+    <select id="pg" aria-label="Section">${[['check','Real or fake?'],['lab','Code with AI'],['explain','Explain it, bot'],['train','Train the Bot'],['exam','Exam practice (GCSE)']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+   <h3>How often is the bot right?</h3><div class="row"><select id="br" aria-label="How often the bot is right">${[['never','Never: every task has a mistake'],['sometimes','Sometimes (recommended): Y7 25%, Y8 30%, Y9 35%, GCSE 40%'],['often','Often: about twice as often'],['always','Always: no deliberate mistakes']].map(([v, l]) => `<option value="${v}" ${T.botRight === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
    <p class="muted">On "Sometimes", Year 7's first 3 tasks always have a mistake. A vague prompt still gets a guessed version, whatever this is set to.</p>
    <h3>Order of challenges</h3><div class="row"><label><input type="checkbox" id="sh" ${T.shuffle ? 'checked' : ''} style="min-height:auto;width:1.25rem;height:1.25rem"> Shuffle Real or fake items into a different order for each pupil</label></div>
-   <h3>Exam practice length</h3><div class="row"><input id="em" type="number" min="5" max="120" value="${T.examMins}" style="width:6.875rem"><span>minutes</span></div>
+   <h3>Exam practice length</h3><div class="row"><input id="em" type="number" aria-label="Exam length in minutes" min="5" max="120" value="${T.examMins}" style="width:6.875rem"><span>minutes</span></div>
    <h3>Your link</h3><input id="lk" readonly aria-label="Settings link" style="width:100%">
    <div class="row"><button class="pri" id="cp">Copy link</button><span id="sm" class="muted" aria-live="polite"></span></div>
    <p class="muted">Tip: put it on the board or in Teams. Pupils can still switch year group or section after it opens.</p>
