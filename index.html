@@ -83,6 +83,7 @@ pre.code{margin:0;padding:0.75rem 0.875rem;background:var(--paper);border:0.125r
 .res li.pass{border-left-color:var(--bot)}.res li.fail{border-left-color:var(--you)}
 .res code{font-size:0.875rem}
 p.note{max-width:none}
+.brief{max-width:none;margin:0.25rem 0 0.875rem;padding:0.5rem 0.75rem;border-left:0.375rem solid var(--hi);background:var(--panel);border-radius:0.5rem;font-size:0.9688rem}
 .note code{white-space:pre-wrap}
 .note{border:0.125rem solid var(--bot);padding:0.5rem 0.75rem;background:var(--panel);border-radius:0.75rem;margin:0.625rem 0}
 .warn{border-color:var(--you);background:light-dark(#fff1ec,#2e1a1a)}
@@ -2391,6 +2392,7 @@ function renderLab(){
    <section class="card ${fadeIf('l' + task.id + st.stage)}">
     <h2>${esc(task.title)}</h2>
     <ol class="steps">${stages.map((s, i) => `<li class="${i === si ? 'on' : i < si ? 'done' : ''}">${STAGE_NAMES[s]}</li>`).join('')}</ol>
+    ${st.stage !== 'prompt' ? `<p class="brief"><strong>The task:</strong> ${esc(task.brief.replace(/^Ask the AI for /, ''))}</p>` : ''}
     <div id="stage"></div>
    </section>
   </div>`;
@@ -2413,7 +2415,7 @@ function stPrompt(task, st){
   <ul class="checks" id="ck"></ul><div id="pmsg" aria-live="polite"></div>
   <div class="row"><button class="pri" id="ask">Ask the AI</button></div>`;
   const pr = $('#pr'), ck = $('#ck');
-  const upd = () => { st.prompt = pr.value; save(); ck.innerHTML = task.criteria.map(c => `<li class="${new RegExp(c.re, 'i').test(pr.value) ? 'y' : ''}">${esc(c.label)}</li>`).join(''); };
+  const upd = () => { st.prompt = pr.value; save(); ck.innerHTML = `<li class="${asksPython(pr.value) ? 'y' : ''}">Says to use Python</li>` + task.criteria.map(c => `<li class="${new RegExp(c.re, 'i').test(pr.value) ? 'y' : ''}">${esc(c.label)}</li>`).join(''); };
   pr.addEventListener('input', upd); upd();
   $('#ask').onclick = async () => {
     const t = pr.value.trim(), msg = $('#pmsg');
@@ -2424,6 +2426,15 @@ function stPrompt(task, st){
     const key = task.vague ? task.criteria[task.vague.c] : null;
     st.missed = key && !new RegExp(key.re, 'i').test(t) ? key.label : null;
     $('#ask').disabled = true; msg.innerHTML = `<p class="note">The AI is writing code…</p>`;
+    if (!asksPython(t)) {
+      // the bot answers in another language: show it, and stay on Ask until the prompt says Python
+      const py = await getAI(task, !!st.missed, st); st.literal = false;
+      if (!msg.isConnected) return;
+      $('#ask').disabled = false;
+      msg.innerHTML = `<div class="note warn"><p><strong>The bot wrote this in JavaScript, not Python.</strong> Your prompt didn't say which programming language to use, so it picked one. Spot the Bot runs Python: add that to your prompt and ask again.</p></div><p class="muted">The bot's answer (JavaScript)</p><pre class="code">${esc(toJS(py))}</pre>`;
+      say('The bot wrote this in JavaScript, not Python. Add Python to your prompt and ask again.');
+      return;
+    }
     Py.start().catch(() => {});
     st.ai = await getAI(task, !!st.missed, st);
     st.code = st.ai; st.guess = ''; st.trace = null; st.spot = null; st.mcOpts = null; st.own = []; st.verdict = null; st.judged = null; save();
@@ -2547,6 +2558,174 @@ const LIT = (() => {
     }
   };
 })();
+/* Turns the small part of Python used in Spot the Bot's tasks into the JavaScript a bot might
+   write instead. For showing only: the JavaScript is never run. */
+function toJS(py){
+  // keep strings safe while converting the rest
+  const lits = [];
+  const hide = s => s.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, m => { lits.push(m); return `\u0000${lits.length - 1}\u0000`; });
+  const show = s => s.replace(/\u0000(\d+)\u0000/g, (_, i) => lits[+i]);
+  const bal = (s, i) => { let d = 0; for (let j = i; j < s.length; j++) { if (s[j] === '(' || s[j] === '[') d++; if (s[j] === ')' || s[j] === ']') { d--; if (d < 0) return j; } if (d === 0 && s[j] === ',') return -2; } return -1; };
+  // call(name, args) helper: find f( ... ) with balanced brackets and rewrite it
+  const calls = (s, name, fn) => {
+    let out = '', i = 0;
+    const re = new RegExp(`(^|[^\\w.])${name}\\(`, 'g');
+    let m;
+    while ((m = re.exec(s))) {
+      const start = m.index + m[1].length, open = start + name.length + 1;
+      let d = 1, j = open;
+      for (; j < s.length && d; j++) { if ('(['.includes(s[j])) d++; else if (')]'.includes(s[j])) d--; }
+      const inner = s.slice(open, j - 1);
+      out += s.slice(i, start) + fn(inner);
+      i = j; re.lastIndex = j;
+    }
+    return out + s.slice(i);
+  };
+  const splitPlus = a => { const r = []; let d = 0, cur = ''; for (const ch of a) { if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (ch === '+' && !d) { r.push(cur.trim()); cur = ''; } else cur += ch; } r.push(cur.trim()); return r; };
+  const splitArgs = a => { const r = []; let d = 0, cur = ''; for (const ch of a) { if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (ch === ',' && !d) { r.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) r.push(cur.trim()); return r; };
+  const RECV = '([\\w.]+(?:\\([^()]*\\))?(?:\\[[^\\]]*\\])*|\\u0000\\d+\\u0000)';
+  // a // b  ->  Math.floor(a / b), where a may be in brackets
+  const floorDiv = s => {
+    let k;
+    while ((k = s.indexOf('//')) >= 0) {
+      let a = k - 1; while (s[a] === ' ') a--;
+      let st = a;
+      if (s[a] === ')') { let d = 0; for (; st >= 0; st--) { if (s[st] === ')') d++; if (s[st] === '(') { d--; if (!d) break; } } }
+      else { while (st > 0 && /[\w.\]\[]/.test(s[st - 1])) st--; }
+      let b = k + 2; while (s[b] === ' ') b++;
+      let en = b; while (en < s.length && /[\w.]/.test(s[en])) en++;
+      s = s.slice(0, st) + `Math.floor(${s.slice(st, a + 1)} / ${s.slice(b, en)})` + s.slice(en);
+    }
+    return s;
+  };
+  const expr = e => {
+    let s = e;
+    // Python-only operators and names
+    s = s.replace(/\bnot\s+in\b/g, '\u0001NOTIN\u0001');
+    s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
+    s = s.replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\s+/g, '!');
+    s = s.replace(/([^=!<>])==(?!=)/g, '$1===').replace(/!=(?!=)/g, '!==');
+    // chained comparison: a <= b <= c
+    s = s.replace(/([\w.()\[\]-]+)\s*(<=?|>=?)\s*([\w.()\[\]]+)\s*(<=?|>=?)\s*([\w.()\[\]-]+)/g, '$1 $2 $3 && $3 $4 $5');
+    // membership: x in y  /  x not in y
+    s = s.replace(new RegExp(`${RECV}\\s*\\u0001NOTIN\\u0001\\s*${RECV}`, 'g'), '!$2.includes($1)');
+    s = s.replace(new RegExp(`${RECV}\\s+in\\s+${RECV}`, 'g'), '$2.includes($1)');
+    // slices and negative indexes
+    s = s.replace(/\[::-1\]/g, '.split("").reverse().join("")');
+    s = s.replace(/\[(-?[\w.]*)\s*:\s*(-?[\w.+\- ]*)\]/g, (m, a, b) => `.slice(${a || 0}${b.trim() ? ', ' + b.trim() : ''})`);
+    s = s.replace(/\[-(\d+)\]/g, '.at(-$1)');
+    // methods
+    s = s.replace(new RegExp(`${RECV}\\.isdigit\\(\\)`, 'g'), '/^\\d+$/.test($1)');
+    s = s.replace(new RegExp(`${RECV}\\.isalpha\\(\\)`, 'g'), '/^[a-zA-Z]+$/.test($1)');
+    s = s.replace(new RegExp(`${RECV}\\.isupper\\(\\)`, 'g'), '/^[A-Z]+$/.test($1)');
+    s = s.replace(new RegExp(`${RECV}\\.islower\\(\\)`, 'g'), '/^[a-z]+$/.test($1)');
+    s = s.replace(/\.upper\(\)/g, '.toUpperCase()').replace(/\.lower\(\)/g, '.toLowerCase()').replace(/\.strip\(\)/g, '.trim()');
+    s = s.replace(/\.append\(/g, '.push(').replace(/\.find\(/g, '.indexOf(').replace(/\.split\(\)/g, '.split(" ")');
+    s = s.replace(new RegExp(`${RECV}\\.count\\(([^()]*)\\)`, 'g'), '$1.split($2).length - 1');
+    s = s.replace(/(\u0000\d+\u0000)\.join\(([^()]*)\)/g, '$2.join($1)');
+    // text repeated: "ab" * 3
+    s = s.replace(/(\u0000\d+\u0000)\s*\*\s*([\w.()]+)/g, '$1.repeat($2)');
+    s = s.replace(/(\([^()]*\u0000\d+\u0000[^()]*\))\s*\*\s*([\w.]+)/g, '$1.repeat($2)');
+    s = floorDiv(s);
+    // built-in functions
+    s = calls(s, 'len', a => `${expr(a)}.length`);
+    s = calls(s, 'int', a => `parseInt(${expr(a)})`);
+    s = calls(s, 'float', a => `parseFloat(${expr(a)})`);
+    s = calls(s, 'str', a => `String(${expr(a)})`);
+    s = calls(s, 'abs', a => `Math.abs(${expr(a)})`);
+    s = calls(s, 'round', a => `Math.round(${expr(a)})`);
+    s = calls(s, 'ord', a => `${expr(a)}.charCodeAt(0)`);
+    s = calls(s, 'chr', a => `String.fromCharCode(${expr(a)})`);
+    s = calls(s, 'sum', a => `${expr(a)}.reduce((a, b) => a + b, 0)`);
+    s = calls(s, 'max', a => splitArgs(a).length > 1 ? `Math.max(${expr(a)})` : `Math.max(...${expr(a)})`);
+    s = calls(s, 'min', a => splitArgs(a).length > 1 ? `Math.min(${expr(a)})` : `Math.min(...${expr(a)})`);
+    s = calls(s, 'input', a => `prompt(${expr(a)})`);
+    s = calls(s, 'print', a => `console.log(${expr(a)})`);
+    return s;
+  };
+  const src = py.split('\n').map(l => {
+    const h = hide(l), c = h.indexOf('#');
+    return c < 0 ? {code: h, note: ''} : {code: h.slice(0, c).replace(/\s+$/, ''), note: h.slice(c + 1).trim()};
+  });
+  // variables first set inside a block (an if or a loop) need declaring at the top of their scope,
+  // or JavaScript would forget them when the block ends
+  const pre = {}, out = [], stack = [];
+  const ind = l => l.match(/^ */)[0].length;
+  // pre-pass: work out which names need declaring up front, per scope
+  {
+    let sc = [{base: 0, first: {}, line: -1}];
+    const info = [];
+    src.forEach(({code}, i) => {
+      if (!code.trim()) return;
+      const n = ind(code), t = code.trim();
+      while (sc.length > 1 && n <= sc.at(-1).base - 4) { info.push(sc.pop()); }
+      const d = t.match(/^def\s+\w+\s*\(([^)]*)\)\s*:/);
+      if (d) { sc.push({base: n + 4, first: Object.fromEntries(d[1].split(',').map(x => x.trim()).filter(Boolean).map(x => [x, -1])), line: i}); return; }
+      const a = t.match(/^([A-Za-z_]\w*)\s*=(?!=)/) || t.match(/^([A-Za-z_]\w*)\s*[+\-*/]=/);
+      const cur = sc.at(-1);
+      if (a && !(a[1] in cur.first)) cur.first[a[1]] = n;
+    });
+    info.push(...sc);
+    info.forEach(s => { pre[s.line] = Object.entries(s.first).filter(([, n]) => n > s.base).map(([k]) => k); });
+  }
+  const curScope = [{decl: new Set(), base: 0}];
+  if (pre[-1] && pre[-1].length) { out.push(`let ${pre[-1].join(', ')};`); pre[-1].forEach(v => curScope[0].decl.add(v)); }
+  src.forEach(({code, note}, i) => {
+    if (!code.trim()) { if (note) out.push(' '.repeat(ind(code)) + '// ' + show(note)); else out.push(''); return; }
+    const n = ind(code), pad = ' '.repeat(n);
+    let t = code.trim();
+    const cont = /^(elif\b|else\s*:)/.test(t);
+    while (stack.length && n <= stack.at(-1).n) {
+      const b = stack.pop();
+      if (b.fn) curScope.pop();
+      if (cont && n === b.n) { out.push(' '.repeat(b.n) + '}'); break; }
+      out.push(' '.repeat(b.n) + '}');
+    }
+    const tail = note ? ' // ' + show(note) : '';
+    const scope = curScope.at(-1);
+    let m, line;
+    if ((m = t.match(/^def\s+(\w+)\s*\(([^)]*)\)\s*:$/))) {
+      line = `function ${m[1]}(${m[2]}) {`;
+      const s = {decl: new Set(m[2].split(',').map(x => x.trim()).filter(Boolean)), base: n + 4};
+      (pre[i] || []).forEach(v => s.decl.add(v));
+      curScope.push(s); stack.push({n, fn: true});
+      out.push(pad + line + tail);
+      if (pre[i] && pre[i].length) out.push(' '.repeat(n + 4) + `let ${pre[i].join(', ')};`);
+      return;
+    }
+    if ((m = t.match(/^for\s+(\w+)\s+in\s+range\((.*)\)\s*:$/))) {
+      const a = splitArgs(m[2]).map(expr), v = m[1];
+      const [from, to, step] = a.length === 1 ? ['0', a[0], '1'] : a.length === 2 ? [a[0], a[1], '1'] : a;
+      const neg = /^-/.test(step);
+      line = `for (let ${v} = ${from}; ${v} ${neg ? '>' : '<'} ${to}; ${step === '1' ? v + '++' : step === '-1' ? v + '--' : neg ? `${v} -= ${step.slice(1)}` : `${v} += ${step}`}) {`;
+      stack.push({n}); out.push(pad + show(line) + tail); return;
+    }
+    if ((m = t.match(/^for\s+(\w+)\s+in\s+(.*):$/))) { stack.push({n}); out.push(pad + show(`for (const ${m[1]} of ${expr(m[2])}) {`) + tail); return; }
+    if ((m = t.match(/^while\s+(.*):$/))) { stack.push({n}); out.push(pad + show(`while (${expr(m[1])}) {`) + tail); return; }
+    if ((m = t.match(/^if\s+(.*):$/))) { stack.push({n}); out.push(pad + show(`if (${expr(m[1])}) {`) + tail); return; }
+    if ((m = t.match(/^elif\s+(.*):$/))) { out[out.length - 1] = out.at(-1).replace(/\}\s*$/, `} else if (${show(expr(m[1]))}) {`) + tail; stack.push({n}); return; }
+    if (/^else\s*:$/.test(t)) { out[out.length - 1] = out.at(-1).replace(/\}\s*$/, '} else {') + tail; stack.push({n}); return; }
+    if (t === 'pass') { out.push(pad + '// nothing here yet' + tail); return; }
+    if (/^(break|continue)$/.test(t)) { out.push(pad + t + ';' + tail); return; }
+    if ((m = t.match(/^return\b\s*(.*)$/))) { out.push(pad + show(`return${m[1] ? ' ' + expr(m[1]) : ''};`) + tail); return; }
+    if ((m = t.match(/^([\w[\]]+)\s*,\s*([\w[\]+\- ]+)\s*=\s*(.+),\s*(.+)$/))) { out.push(pad + show(`[${expr(m[1].trim())}, ${expr(m[2].trim())}] = [${expr(m[3].trim())}, ${expr(m[4].trim())}];`) + tail); return; }
+    if ((m = t.match(/^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/))) {
+      const fresh = !scope.decl.has(m[1]); scope.decl.add(m[1]);
+      scope.lists ||= new Set();
+      if (/^\[/.test(m[2].trim())) scope.lists.add(m[1]);
+      let rhs = expr(m[2]);
+      const terms = splitPlus(rhs);
+      if (terms.length > 1 && scope.lists.has(terms[0]) ) rhs = `${terms[0]}.concat(${terms.slice(1).join(', ')})`;
+      out.push(pad + show(`${fresh ? 'let ' : ''}${m[1]} = ${rhs};`) + tail); return;
+    }
+    out.push(pad + show(expr(t) + ';') + tail);
+  });
+  while (stack.length) { const b = stack.pop(); out.push(' '.repeat(b.n) + '}'); }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+// The bot only writes Python if the prompt says so (Python, or a .py file).
+const asksPython = t => /\bpython\b|\.py\b/i.test(t);
+
 const LIT_HINT = "The bot did exactly what your prompt said, but that isn't what the task asks for. Compare the code with the task brief.";
 
 async function getAI(task, missed, st){
