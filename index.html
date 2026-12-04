@@ -492,9 +492,9 @@ y7:[
   clues:[['A reverse image search finds it from 2011',1],['No local news reports it',1],['Lots of capital letters and "!!"',1],['The water looks very realistic',0,'Edited or reused images can look very realistic.']]}
 ],
 y8:[
- {type:'text', label:'Homework help answer, copied from a chatbot', text:'Octopuses are fascinating creatures. According to a 2019 study by the Oxford Institute of Marine Facts, octopuses have five hearts, which allows them to survive in deep water. In conclusion, octopuses are truly remarkable animals.',
-  answer:2, why:'This is AI-generated and wrong: octopuses have three hearts, and the "institute" cannot be found. Chatbots can invent sources that sound official.',
-  clues:[['A source you cannot find anywhere',1],['A fact that other sources disagree with (octopuses have 3 hearts)',1],['Confident tone with no links',1],['Perfect spelling and grammar',0,'Good spelling does not mean it is true, or that a person wrote it.']]},
+ {type:'text', label:'Homework help answer, copied from a chatbot', text:'Octopuses are fascinating creatures. According to a 2019 study by the Oxford Institute of Marine Facts, octopuses have three hearts. Because all five of their hearts pump at once, they can survive in deep water. In conclusion, octopuses are truly remarkable animals.',
+  answer:2, why:'AI-generated and wrong: it says three hearts, then "all five of their hearts" in the very next sentence, and the "institute" cannot be found. Chatbots can contradict themselves and invent sources that sound official.',
+  clues:[['It says three hearts, then five',1],['A source you cannot find anywhere',1],['Confident tone with no links',1],['Perfect spelling and grammar',0,'Good spelling does not mean it is true, or that a person wrote it.']]},
  {type:'post', who:'5 reviews · SoundMax headphones', ini:'★', age:'All reviews posted on the same day', when:'12 Mar', text:'"Best headphones ever!!! Amazing sound, fast delivery, 5 stars!" — the same sentence appears in 5 reviews from different accounts.', stats:'Average rating 5.0',
   answer:1, why:'Identical wording from many accounts on one day is a classic sign of fake reviews.',
   clues:[['Same wording in several reviews',1],['All posted on the same day',1],['Every review is 5 stars',1],['The product is headphones',0,'The type of product is not a clue.']]},
@@ -877,9 +877,9 @@ CHECK.y7.push(
  {type:'post', who:'Millbrook Academy', ini:'MA', age:'School page since 2015', when:'Mon', text:'Reminder: Year 7 parents\' evening is on Thursday from 5pm to 7pm. Please book your slots through the school app as usual.', stats:'38 likes',
   answer:0, why:'Genuine. It comes from the school\'s long-standing page, matches what the school app says, and does not ask for any personal information.',
   clues:[['It is the school\'s long-standing page',1],['It sends you to the usual school app',1],['It asks for no personal information',1],['It only has 38 likes',0,'A small number of likes does not make something fake.']]},
- {type:'post', who:'AmazingFacts4U', ini:'AF', age:'Account created 2 months ago', when:'5h', text:'Did you know? Goldfish only have a 3-second memory! That\'s why they never get bored swimming round the bowl.', stats:'12k likes · 8k shares',
-  answer:1, why:'This is a myth. Experiments show goldfish can remember things for months. Fact accounts often share catchy claims without checking.',
-  clues:[['No source or link for the claim',1],['A science website says otherwise',1],['It sounds too neat to be true',1],['Thousands of people shared it',0,'Lots of shares only means lots of people believed it.']]},
+ {type:'post', who:'AmazingFacts4U', ini:'AF', age:'Account created 2 months ago', when:'5h', text:'Did you know? Goldfish only have a 3-second memory! That\'s why they never get bored swimming round the bowl. (Top reply: "My goldfish swims to the front of the tank every morning when it\'s feeding time.")', stats:'12k likes · 8k shares',
+  answer:1, why:'This is a myth. The reply gives it away: a fish that knows when feeding time is every morning must remember things for much longer than 3 seconds. Fact accounts often share catchy claims without checking.',
+  clues:[['The reply describes a goldfish remembering feeding time',1],['No source or link for the claim',1],['It sounds too neat to be true',1],['Thousands of people shared it',0,'Lots of shares only means lots of people believed it.']]},
  {type:'image', img:'snow', caption:'"Heavy snow in Millbrook TODAY!" (posted on 14 July)', details:[['Date posted','14 July'],['Weather service','Millbrook: sunny, 24°C today'],['First found online','2018, on a site about another country']],
   answer:3, why:'The photo is real, but it is from 2018 and somewhere else. Snow in July with a 24°C forecast is a big clue.',
   clues:[['A weather forecast says it is 24°C',1],['A reverse image search finds it from 2018',1],['It does not make sense for July',1],['The snow looks very real',0,'It IS a real photo. It is just being used wrongly.']]},
@@ -888,15 +888,15 @@ CHECK.y7.push(
   clues:[['It asks for your password',1],['The account was made yesterday',1],['Free coins is too good to be true',1],['It mentions a popular game',0,'Scammers use popular games on purpose.']]}
 );
 CHECK.y8.push(
- {type:'text', label:'Book summary handed in for homework', text:'In "The Lighthouse Keeper\'s Daughter", Mara discovers her father\'s secret in Chapter 14, when she finds the hidden map under the stairs. This moment changes everything and shows the importance of family.',
-  answer:2, why:'AI-generated. The book only has 12 chapters and has no hidden map: the AI made up details that sound right. Always check AI summaries against the real text.',
-  clues:[['Details that are not in the actual book',1],['A chapter number the book does not have',1],['Vague phrases like "changes everything"',1],['It names the main character correctly',0,'AI often gets easy details right and invents the rest.']]},
+ {type:'text', label:'Book summary handed in for homework (the class copy of the book has 12 chapters)', text:'In "The Lighthouse Keeper\'s Daughter", Mara discovers her father\'s secret in Chapter 14, when she finds the hidden map under the stairs. This moment changes everything and shows the importance of family.',
+  answer:2, why:'AI-generated. The book only has 12 chapters, so "Chapter 14" cannot be right: the AI made up details that sound right. Always check AI summaries against the real text.',
+  clues:[['A chapter number the book does not have (it has 12)',1],['Details you would need to check in the actual book',1],['Vague phrases like "changes everything"',1],['It names the main character correctly',0,'AI often gets easy details right and invents the rest.']]},
  {type:'article', outlet:'Riverbend Gazette', head:'Teen raises £2,000 for hospice with sponsored swim', by:'By Priya Nandra · 18 March', text:'Fourteen-year-old Sam Ortiz swam 200 lengths at Riverbend Leisure Centre. The hospice\'s fundraising manager thanked Sam, and the fundraising page is linked in the article.',
   answer:0, why:'Genuine. Named reporter, date, a quote from the organisation, and a link to the fundraising page you can check.',
   clues:[['A named reporter and date',1],['A quote from the hospice itself',1],['A link to the fundraising page',1],['It is a feel-good story',0,'Happy stories can be real or fake. Check the evidence.']]},
- {ph:'photo', type:'post', who:'DailyWisdomQuotes', ini:'DW', age:'Account created 1 year ago', when:'3d', text:'"The only failure is never trying." — Dr Helen Marsh, Nobel Prize winner. (shown over a sunset photo)', stats:'25k likes',
-  answer:1, why:'Made up: no Nobel Prize winner called Dr Helen Marsh exists. Fake quotes are often given an important-sounding name to make them seem true.',
-  clues:[['The person cannot be found on the Nobel Prize list',1],['The same quote appears with different names elsewhere',1],['No source for where it was said',1],['It has a nice sunset photo',0,'A pretty picture tells you nothing about whether the quote is real.']]},
+ {ph:'photo', type:'post', who:'DailyWisdomQuotes', ini:'DW', age:'Account created 1 year ago', when:'3d', text:'"The only failure is never trying." — Dr Helen Marsh, famous scientist. (Shown over a sunset photo. Top reply: "I saw this exact picture last week, but it said the quote was by a football coach.")', stats:'25k likes',
+  answer:1, why:'Made up. The reply shows the same quote being shared with a different person\'s name, and nothing says where or when it was said. Fake quotes are often given an important-sounding name to make them seem true.',
+  clues:[['The same quote has been shared with a different name',1],['No source for where or when it was said',1],['An important-sounding title to make it seem true',1],['It has a nice sunset photo',0,'A pretty picture tells you nothing about whether the quote is real.']]},
  {type:'chart', chart:{title:'Our cafe is BOOMING! (Jan–Mar)', bars:[['Jan',40],['Feb',45],['Mar',52]], base:0, top:60}, text:'Posted by a cafe advertising for investors.',
   reveal:{title:'Full year: Jan–Dec', bars:[['J',40],['F',45],['M',52],['A',48],['M',42],['J',38],['J',33],['A',30],['S',29],['O',27],['N',26],['D',25]], base:0, top:60},
   answer:3, why:'Cherry-picked. The months shown are real, but the full year shows sales falling. Choosing only the good part makes the trend look like the opposite.',
@@ -906,7 +906,7 @@ CHECK.y8.push(
   clues:[['You never entered a survey',1],['It asks for your address and date of birth',1],['The sender is a random website',1],['It says "Congratulations"',0,'Polite or exciting wording proves nothing.']]}
 );
 CHECK.y9.push(
- {ph:'video', type:'post', who:'ClipsDaily', ini:'CD', age:'Account created last week', when:'6h', text:'VIDEO: TV presenter Jordan Vale says "school should be optional" in a shocking interview! (30-second clip, only shared by this account)', stats:'40k views',
+ {ph:'video', type:'post', who:'ClipsDaily', ini:'CD', age:'Account created last week', when:'6h', text:'VIDEO: TV presenter Jordan Vale says "school should be optional" in a shocking interview! (30-second clip, only shared by this account. The presenter\'s lips don\'t quite move in time with the words.)', stats:'40k views',
   answer:2, why:'Likely a deepfake. The lip movements do not match the words, no news outlet has the interview, and it comes from a brand-new account.',
   clues:[['Lip movements do not match the words',1],['No news outlet has the full interview',1],['Shared only by a new account',1],['It has lots of views',0,'Views measure attention, not truth.']]},
  {type:'article', outlet:'The Daily Spoof', head:'Government to replace homework with compulsory naps', by:'Satire · 1 April', text:'In a bold move, ministers announced that from September all homework will be replaced with a 45-minute nap. (Shared by a friend with the caption "FINALLY!! It\'s official!")',
@@ -951,9 +951,9 @@ CHECK.y7.push(
  {ph:'photo', type:'post', who:'WowPics', ini:'WP', age:'Account created 3 weeks ago', when:'2h', text:'This cat in Millbrook is 3 metres long!!! (photo shows a giant cat next to a bus; the writing on the bus is jumbled letters)', stats:'31k likes',
   answer:2, why:'AI-generated. No cat is 3 metres long, and AI image tools often make jumbled writing because they copy the look of letters without understanding them.',
   clues:[['The size is impossible',1],['The writing on the bus is jumbled letters',1],['No other photos or news of it exist',1],['Lots of people liked it',0,'Likes do not check facts.']]},
- {type:'post', who:'ShareForGood', ini:'SG', age:'Account created 1 week ago', when:'1d', text:'For every share this post gets, a big toy company will donate £1 to a children\'s hospital! Let\'s get to 1 million shares!', stats:'560k shares',
-  answer:1, why:'A hoax. Companies cannot count shares like this and do not donate this way. These posts are used to collect followers, then the account is sold or used for scams.',
-  clues:[['The company has not announced it on its own website',1],['Companies cannot count every share',1],['A new account with a huge number of shares',1],['It is for a good cause',0,'Hoaxes often use good causes to get shared.']]},
+ {type:'post', who:'ShareForGood', ini:'SG', age:'Account created 1 week ago', when:'1d', text:'For every share this post gets, a big toy company will donate £1 to a children\'s hospital! Let\'s get to 1 million shares! (The toy company\'s own page says nothing about it.)', stats:'560k shares',
+  answer:1, why:'A hoax. Nobody can count every share of a post, and the toy company has said nothing about it. These posts are used to collect followers, then the account is sold or used for scams.',
+  clues:[['The toy company\'s own page says nothing about it',1],['Nobody could count every share',1],['A new account with a huge number of shares',1],['It is for a good cause',0,'Hoaxes often use good causes to get shared.']]},
  {type:'post', who:'Millbrook Council', ini:'MC', age:'Council page since 2011', when:'3h', text:'The national weather forecaster has issued a yellow warning for strong winds tomorrow from 9am. Check their website for updates and secure loose bins and garden furniture.', stats:'95 likes',
   answer:0, why:'Genuine. The council\'s official page is passing on a warning and pointing you to the forecaster\'s own website to check.',
   clues:[['It points to the forecaster\'s own website',1],['It comes from the council\'s long-running page',1],['The advice is calm and sensible',1],['It is about bad weather',0,'The topic is not a clue.']]},
@@ -963,9 +963,9 @@ CHECK.y7.push(
  {ph:'screen', type:'text', label:'Pop-up on a website', text:'WARNING! Your phone has 13 viruses! Tap CLEAN NOW to remove them before your photos are deleted. (A countdown timer is shown.)',
   answer:1, why:'A scam pop-up. A website cannot scan your phone for viruses. The countdown is there to panic you into tapping.',
   clues:[['A website cannot see viruses on your phone',1],['A countdown timer to rush you',1],['It threatens to delete your photos',1],['It uses the word WARNING',0,'Anyone can type "warning".']]},
- {type:'text', label:'Answer from a homework chatbot', text:'"The capital city of Australia is Sydney. It is the largest city in the country and home to the famous Opera House."',
-  answer:2, why:'AI-generated and wrong. The capital is Canberra. Chatbots can mix up related facts and still sound sure of themselves.',
-  clues:[['An atlas or encyclopedia says Canberra',1],['It confuses "biggest city" with "capital"',1],['It sounds very confident',1,'Confidence is a clue to check, because AI sounds sure even when wrong.'],['It mentions a real building',0,'Mixing in true details makes mistakes harder to spot.']]},
+ {type:'text', label:'Answer from a homework chatbot', text:'Question: How many minutes are there in 3 hours?\nChatbot: "Great question! There are 60 minutes in an hour, so 3 hours is 160 minutes."',
+  answer:2, why:'AI-generated and wrong: 3 × 60 is 180, not 160. Chatbots can get simple sums wrong and still sound sure of themselves, so check anything you can work out yourself.',
+  clues:[['You can work it out: 3 × 60 = 180',1],['Its answer does not follow from its own first step',1],['It sounds very confident',1,'Confidence is a clue to check, because AI sounds sure even when wrong.'],['It gets one fact right (60 minutes in an hour)',0,'Mixing in true details makes mistakes harder to spot.']]},
  {type:'email', from:'Millbrook Academy <office@millbrookacademy.sch.uk>', subject:'Dinner money reminder', text:'Your child\'s dinner money balance is low. Please top up through the school payments app as usual. If you have any questions, call the school office.',
   answer:0, why:'Genuine. It comes from the school\'s own address, has no link, and tells you to use the app you already use.',
   clues:[['It comes from the school\'s own address',1],['It has no link to click',1],['It tells you to use the usual app',1],['It is about money',0,'Real emails can be about money. Check how they ask you to pay.']]},
@@ -1002,8 +1002,8 @@ CHECK.y8.push(
   answer:3, why:'Misleading. "Experts agree" really means the person selling the product. Check who the experts are and whether they gain from you believing them.',
   clues:[['The "expert" is the person selling it',1],['No independent sources',1],['He makes money if you buy it',1],['He has lots of followers',0,'Followers are not expertise.']]},
  {type:'post', who:'PetitionsUK_Real', ini:'PR', age:'Account created 3 days ago', when:'12h', text:'BREAKING: The Prime Minister has signed our petition to make every Friday a school holiday! Starts next week!',
-  answer:1, why:'Fake. Signing a petition does not change the law, no official source says this, and it comes from a brand-new account.',
-  clues:[['No official government announcement',1],['A brand-new account',1],['It would need a law change, not a petition',1],['It says BREAKING',0,'Anyone can write "breaking".']]},
+  answer:1, why:'Fake. No official source says this, it comes from a brand-new account, and a four-day school week starting next week is far too good to be true.',
+  clues:[['No official government announcement',1],['A brand-new account',1],['It is far too good to be true',1],['It says BREAKING',0,'Anyone can write "breaking".']]},
  {type:'chart', chart:{title:'Gamers get HIGHER test scores!', bars:[['Non-gamers',58],['Gamers',62]], base:55, top:65}, text:'Shared by a games shop. Average test score out of 100.',
   reveal:{title:'Same data, axis from 0', bars:[['Non-gamers',58],['Gamers',62]], base:0, top:100},
   answer:3, why:'The axis starts at 55, so a 4-point difference looks huge. From 0, the bars are almost the same. Also, the shop wants to sell games.',
@@ -1029,8 +1029,8 @@ CHECK.y9.push(
   answer:3, why:'Real number, misleading claim. Crime fell everywhere during lockdown, so this does not show the plan worked.',
   clues:[['Last year was unusual (a lockdown)',1],['Crime fell everywhere, not just here',1],['A campaign group wants credit',1],['It uses a percentage',0,'Percentages are fine. The comparison is the problem.']]},
  {type:'email', from:'Millbrook Council <refunds@millbrook-council-refunds.com>', subject:'You are owed a £243.50 council tax refund', text:'Our records show you overpaid. Click below and enter your bank details to receive your refund within 24 hours.',
-  answer:1, why:'A phishing scam. The real council uses its own .gov.uk website, and refunds never need you to type bank details into an email link.',
-  clues:[['The address is not the council\'s .gov.uk website',1],['It asks for bank details through a link',1],['An exact amount to seem official',1],['It uses the council\'s name',0,'Anyone can use a name. Check the address.']]},
+  answer:1, why:'A phishing scam. The sender\'s address is a made-up website, not the council\'s own, and a refund never needs you to type bank details into an email link.',
+  clues:[['The sender address is a strange website, not the council\'s own',1],['It asks for bank details through a link',1],['An exact amount to seem official',1],['It uses the council\'s name',0,'Anyone can use a name. Check the address.']]},
  {type:'post', who:'StreamTunes new releases', ini:'ST', age:'Music streaming page', when:'today', text:'New song from The Velvet Owls! — The band posted: "This is NOT us. We never recorded this song." The voice sounds like their singer.',
   answer:2, why:'AI-generated music copying a band\'s voice. The band itself says it is not theirs. Check the artist\'s own official channels.',
   clues:[['The band says it is not theirs',1],['It is not on the band\'s official pages',1],['The voice sounds like the singer',0,'AI can copy voices, so sounding right proves nothing.'],['It is on a music site',0,'Fakes get uploaded to real sites.']]},
@@ -2135,9 +2135,9 @@ CHECK.y7.push(
  {ph:'photo', type:'post', who:'CuteAnimalWorld', ini:'CA', age:'Account created 2 weeks ago', when:'1h', text:'Scientists have discovered a RABBIT-CAT! (photo: a fluffy animal with rabbit ears and cat whiskers; its paws blur into the grass and the fence behind it bends in a strange wavy line)', stats:'48k likes',
   answer:2, why:'AI-generated. There is no such animal, and AI images often blur edges together and bend straight lines like fences.',
   clues:[['Paws that blur into the grass',1],['A straight fence that bends strangely',1],['No science website reports it',1],['It is very cute',0,'Cute pictures can be real or fake.']]},
- {ph:'video', type:'post', who:'FactBlast Kids (video channel)', ini:'FB', age:'Channel posts 10 videos every day', when:'today', text:'"10 Facts About Volcanoes!" The voice is flat and robotic, says "lay-va" instead of lava, and one fact says volcanoes are found on the Moon\'s oceans.',
-  answer:2, why:'AI-generated video. A robotic voice that mispronounces words, a huge number of uploads, and made-up "facts" are signs of a channel run by AI.',
-  clues:[['A flat, robotic voice that mispronounces words',1],['10 new videos every single day',1],['A fact that is clearly wrong',1],['It is about science',0,'The topic is not a clue.']]},
+ {ph:'video', type:'post', who:'FactBlast Kids (video channel)', ini:'FB', age:'Channel posts 10 videos every day', when:'today', text:'"10 Facts About Volcanoes!" The voice is flat and robotic, says "lay-va" instead of lava, and one fact says that lava is ice-cold.',
+  answer:2, why:'AI-generated video. A robotic voice that mispronounces words, a huge number of uploads, and a "fact" that is plainly wrong (lava is extremely hot) are signs of a channel run by AI.',
+  clues:[['A flat, robotic voice that mispronounces words',1],['10 new videos every single day',1],['A fact that is clearly wrong (lava is hot, not cold)',1],['It is about science',0,'The topic is not a clue.']]},
  {type:'text', label:'Toothpaste advert', text:'"Loved by 90% of users!" Small print: 10 people were asked, and all of them were given the toothpaste for free.',
   answer:3, why:'Real survey, misleading claim. 10 people is tiny, and people given something free are more likely to say nice things.',
   clues:[['Only 10 people were asked',1],['They all got it for free',1],['The important part is in the small print',1],['It uses a percentage',0,'Percentages are fine. Check what they are based on.']]}
@@ -4247,7 +4247,7 @@ const phBlock = it => it.ph ? `<div class="fig ph" style="margin-bottom:0.625rem
 function itemHTML(it){
   if (it.type === 'post') return `<div class="post">${phBlock(it)}<div class="who"><div class="av" aria-hidden="true">${esc(it.ini)}</div><div><strong>${esc(it.who)}</strong><div class="meta">${esc(it.age)} · ${esc(it.when)}</div></div></div><p>${esc(it.text)}</p><div class="meta">${esc(it.stats)}</div></div>`;
   if (it.type === 'article') return `<div class="post">${phBlock(it)}<div class="meta">${esc(it.outlet)}</div><h3 style="margin:.3em 0">${esc(it.head)}</h3><div class="meta">${esc(it.by)}</div><p>${esc(it.text)}</p></div>`;
-  if (it.type === 'text') return `<div class="post">${phBlock(it)}<div class="meta">${esc(it.label)}</div><p>${esc(it.text)}</p></div>`;
+  if (it.type === 'text') return `<div class="post">${phBlock(it)}<div class="meta">${esc(it.label)}</div><p style="white-space:pre-line">${esc(it.text)}</p></div>`;
   if (it.type === 'chart') return `<div class="post"><div class="fig" style="color:var(--ink)">${it.chart ? chartSVG(it.chart) : barSVG(false)}</div><p>${esc(it.text)}</p></div>`;
   if (it.type === 'email') return `<div class="post"><div class="kv"><span class="muted">From</span><span class="mono" style="font-size:0.875rem">${esc(it.from)}</span><span class="muted">Subject</span><strong>${esc(it.subject)}</strong></div><hr style="border:0;border-top:0.0625rem solid var(--soft);margin:0.625rem 0"><p>${esc(it.text)}</p></div>`;
   if (it.type === 'image') return `<div class="post"><div class="fig ph">${SVG[it.img]}<span class="phtag">Placeholder image</span></div><p><strong>${esc(it.caption)}</strong></p><div class="kv">${it.details.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`;
