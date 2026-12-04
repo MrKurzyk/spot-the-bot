@@ -238,7 +238,7 @@ const C = (label, re) => ({label, re});
 const TASKS = {
 y7:[
  {id:'y7-hello', title:'Say hello', kind:'out',
-  brief:'Ask the AI for a program that prints three lines: Hello, then Welcome to Computing, then Let\'s start coding!',
+  brief:'Ask the AI for a Python program that prints three lines: Hello, then Welcome to Computing, then Let\'s start coding!',
   criteria:[C('Says it should print (output)','print|show|display|say|output'),C('Says what the words are','hello|welcome'),C('Says how many lines','three|3|lines')],
   correct:`print("Hello")
 print("Welcome to Computing")
@@ -250,7 +250,7 @@ print("Let's start coding!")`,
   tests:[{inputs:[],contains:['Hello','Welcome to Computing',"Let's start coding!"],label:'prints all three lines'}],
   hint:'Every bit of text needs a speech mark at the start AND the end. Check line 2.'},
  {id:'y7-name', title:'Name badge', kind:'out',
-  brief:'Ask the AI for a program that asks for a name, then prints Hello followed by that name.',
+  brief:'Ask the AI for a Python program that asks for a name, then prints Hello followed by that name.',
   criteria:[C('Says to ask for a name (input)','input|ask|enter|type'),C('Says to print hello','hello|print|say'),C('Says to use the name they typed','name')],
   correct:`name = input("What is your name? ")
 print("Hello", name)`,
@@ -260,7 +260,7 @@ print("Hello", "name")`,
   tests:[{inputs:['Sam'],contains:['Hello Sam'],label:'Sam → Hello Sam'},{inputs:['Priya'],contains:['Hello Priya'],label:'Priya → Hello Priya'}],
   hint:'Speech marks mean "print exactly these letters". A variable has no speech marks.'},
  {id:'y7-add', title:'Add two numbers', kind:'out',
-  brief:'Ask the AI for a program that asks for two numbers and prints their total.',
+  brief:'Ask the AI for a Python program that asks for two numbers and prints their total.',
   criteria:[C('Says to ask for two numbers','two|2|numbers|input|ask'),C('Says to add them','add|total|sum|plus|\\+'),C('Says to print the answer','print|show|display|answer')],
   correct:`a = int(input("First number: "))
 b = int(input("Second number: "))
@@ -272,7 +272,7 @@ print(a + b)`,
   tests:[{inputs:['3','4'],contains:['7'],label:'3 and 4 → 7'},{inputs:['10','5'],contains:['15'],label:'10 and 5 → 15'}],
   hint:'input() always gives text. Text + text joins it together. What turns text into a whole number?'},
  {id:'y7-hot', title:'Is it hot?', kind:'out',
-  brief:'Ask the AI for a program that asks for the temperature and prints It\'s hot! if it is more than 25, otherwise It\'s not hot.',
+  brief:'Ask the AI for a Python program that asks for the temperature and prints It\'s hot! if it is more than 25, otherwise It\'s not hot.',
   criteria:[C('Says to ask for the temperature','input|ask|enter|temperature'),C('Gives the rule (more than 25)','25|more than|greater|over|bigger|above|higher|hotter'),C('Says both messages','(?=[\\s\\S]*hot)(?=[\\s\\S]*(not hot|cold|otherwise|else))')],
   correct:`temp = int(input("What is the temperature? "))
 if temp > 25:
@@ -290,7 +290,7 @@ else:
 ],
 y8:[
  {id:'y8-count', title:'Countdown', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that counts down 5, 4, 3, 2, 1 using a loop, then prints Blast off!',
+  brief:'Ask the AI for a Python program that counts down 5, 4, 3, 2, 1 using a loop, then prints Blast off!',
   criteria:[C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says the numbers (5 down to 1)','5|five|1|one|down'),C('Says to print Blast off!','blast')],
   correct:`for i in range(5, 0, -1):
     print(i)
@@ -303,7 +303,7 @@ print("Blast off!")`,
   tests:[{inputs:[],exact:'5\n4\n3\n2\n1\nBlast off!',label:'prints 5, 4, 3, 2, 1 then Blast off!'}],
   hint:'range stops BEFORE the second number. To include 1, where must it stop?'},
  {id:'y8-repeat', title:'Repeat a message', kind:'out',
-  brief:'Ask the AI for a program that asks how many times, then prints Hello! that many times.',
+  brief:'Ask the AI for a Python program that asks how many times, then prints Hello! that many times.',
   criteria:[C('Says to ask how many times','input|ask|how many'),C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says what to print','hello|print')],
   correct:`times = int(input("How many times? "))
 for i in range(times):
@@ -315,7 +315,7 @@ for i in range(times - 1):
   tests:[{inputs:['3'],exact:'Hello!\nHello!\nHello!',label:'3 → Hello! three times'},{inputs:['1'],exact:'Hello!',label:'1 → Hello! once'}],
   hint:'range(times) already repeats exactly "times" times. Why take 1 away?'},
  {id:'y8-total', title:'Add up three scores', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that uses a loop to ask for 3 scores, adds them up, and prints the total.',
+  brief:'Ask the AI for a Python program that uses a loop to ask for 3 scores, adds them up, and prints the total.',
   criteria:[C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says 3 scores','3|three|scores'),C('Says to add them up','add|total|sum')],
   correct:`total = 0
 for i in range(3):
@@ -334,7 +334,7 @@ print("Total:", total)`,
 ],
 y9:[
  {id:'y9-double', title:'Double it', kind:'fn', fn:'double',
-  brief:'Ask the AI for a function double(n) that returns the number n multiplied by 2.',
+  brief:'Ask the AI for a Python function double(n) that returns the number n multiplied by 2.',
   criteria:[C('Names the function','doubl|function'),C('Says what it does (times 2)','2|two|times|multipl|doubl'),C('Says it returns the answer','return')],
   correct:`def double(n):
     return n * 2`,
@@ -344,7 +344,7 @@ y9:[
   tests:[{call:'double(2)',expect:'4'},{call:'double(5)',expect:'10'},{call:'double(0)',expect:'0'},{call:'double(-3)',expect:'-6'}],
   hint:'double(2) worked, but try double(5). Is + the right operator?'},
  {id:'y9-pass', title:'Pass or fail', kind:'fn', fn:'result',
-  brief:'Ask the AI for a function result(mark) that returns "Pass" if the mark is 40 or more, otherwise "Fail".',
+  brief:'Ask the AI for a Python function result(mark) that returns "Pass" if the mark is 40 or more, otherwise "Fail".',
   criteria:[C('Names the function or input','result|function|mark'),C('Gives the rule (40 or more)','40|forty'),C('Says both answers','pass|fail')],
   correct:`def result(mark):
     if mark >= 40:
@@ -360,7 +360,7 @@ y9:[
   tests:[{call:'result(75)',expect:"'Pass'"},{call:'result(40)',expect:"'Pass'"},{call:'result(39)',expect:"'Fail'"},{call:'result(0)',expect:"'Fail'"}],
   hint:'Test the boundary: exactly 40. "40 or more" includes 40.'},
  {id:'y9-sum', title:'Total of a list', kind:'fn', fn:'total',
-  brief:'Ask the AI for a function total(nums) that adds up every number in a list and returns the total.',
+  brief:'Ask the AI for a Python function total(nums) that adds up every number in a list and returns the total.',
   criteria:[C('Names the function or input','total|function|list|nums'),C('Says to add every number','add|sum|every|each'),C('Says it returns the total','return')],
   correct:`def total(nums):
     result = 0
@@ -378,7 +378,7 @@ y9:[
 ],
 gcse:[
  {id:'g-binary', title:'Binary search', kind:'fn', fn:'binary_search',
-  brief:'Ask the AI for binary_search(items, target) on a sorted list, returning the index of target or -1.',
+  brief:'Ask the AI for a Python function binary_search(items, target) on a sorted list, returning the index of target or -1.',
   criteria:[C('Says the list is sorted','sort'),C('Mentions low/high/mid or halving','low|high|mid|half'),C('Says what to return','index|-1|return')],
   correct:`def binary_search(items, target):
     low = 0
@@ -408,7 +408,7 @@ gcse:[
   tests:[{call:'binary_search([1, 3, 5, 7, 9], 9)',expect:'4'},{call:'binary_search([1, 3, 5, 7, 9], 1)',expect:'0'},{call:'binary_search([1, 3, 5, 7, 9], 4)',expect:'-1'},{call:'binary_search([2], 2)',expect:'0'}],
   hint:'Trace the loop when low and high are equal. Should it still check that item?'},
  {id:'g-bubble', title:'Bubble sort', kind:'fn', fn:'bubble_sort',
-  brief:'Ask the AI for bubble_sort(items) that returns a new list in ascending order using bubble sort.',
+  brief:'Ask the AI for a Python function bubble_sort(items) that returns a new list in ascending order using bubble sort.',
   criteria:[C('Says ascending order','ascend|smallest|increasing'),C('Mentions comparing and swapping neighbours','swap|adjacent|neighbour|compare|pass'),C('Says it returns a list','return|list')],
   correct:`def bubble_sort(items):
     items = items[:]
@@ -428,7 +428,7 @@ gcse:[
   tests:[{call:'bubble_sort([3, 1, 2])',expect:'[1, 2, 3]'},{call:'bubble_sort([])',expect:'[]'},{call:'bubble_sort([5, 5, 1])',expect:'[1, 5, 5]'},{call:'bubble_sort([1])',expect:'[1]'}],
   hint:'Which comparison decides when two neighbours swap?'},
  {id:'g-sales', title:'Total from a 2D list', kind:'fn', fn:'total_for',
-  brief:'Ask the AI for total_for(sales, name): sales is a 2D list like [["Ali", 5], ["Bea", 3]]. Return the total for that name (0 if none).',
+  brief:'Ask the AI for a Python function total_for(sales, name): sales is a 2D list like [["Ali", 5], ["Bea", 3]]. Return the total for that name (0 if none).',
   criteria:[C('Describes the 2D list','2d|list|row|\\['),C('Says to add matching rows','add|total|sum|match'),C('Says what happens with no match','0|zero|none|missing')],
   correct:`def total_for(sales, name):
     total = 0
@@ -528,7 +528,7 @@ gcse:[
 /* ---------------- more challenges ---------------- */
 TASKS.y7.push(
  {id:'y7-food', title:'Favourite food', kind:'out',
-  brief:'Ask the AI for a program that asks for your favourite food, then prints I like (the food) too!',
+  brief:'Ask the AI for a Python program that asks for your favourite food, then prints I like (the food) too!',
   criteria:[C('Says to ask for a food (input)','input|ask|enter|type'),C('Says what to print','print|show|say|like'),C('Says to use the food they typed','food|answer|what they type')],
   correct:`food = input("What is your favourite food? ")
 print("I like " + food + " too!")`,
@@ -538,7 +538,7 @@ print("I like" + food + "too!")`,
   tests:[{inputs:['pizza'],contains:['I like pizza too!'],label:'pizza → I like pizza too!'},{inputs:['curry'],contains:['I like curry too!'],label:'curry → I like curry too!'}],
   hint:'When you join text with +, Python adds no spaces. Where do the spaces need to go?'},
  {id:'y7-age', title:'Age next year', kind:'out',
-  brief:'Ask the AI for a program that asks how old you are and prints how old you will be next year.',
+  brief:'Ask the AI for a Python program that asks how old you are and prints how old you will be next year.',
   criteria:[C('Says to ask for an age','input|ask|age|old'),C('Says to add 1','add|plus|\\+|next year|one more'),C('Says to print the answer','print|show|tell')],
   correct:`age = int(input("How old are you? "))
 print("Next year you will be", age + 1)`,
@@ -548,7 +548,7 @@ print("Next year you will be", age + 1)`,
   tests:[{inputs:['12'],contains:['Next year you will be 13'],label:'12 → 13'},{inputs:['15'],contains:['Next year you will be 16'],label:'15 → 16'}],
   hint:'input() gives text. You cannot add the number 1 to text. What turns text into a whole number?'},
  {id:'y7-secret', title:'Secret password', kind:'out',
-  brief:'Ask the AI for a program that asks for a password. If it is exactly letmein, print Access granted, otherwise print Access denied.',
+  brief:'Ask the AI for a Python program that asks for a password. If it is exactly letmein, print Access granted, otherwise print Access denied.',
   criteria:[C('Says to ask for a password','input|ask|password'),C('Gives the password (letmein)','letmein'),C('Says both messages','(?=[\\s\\S]*granted)(?=[\\s\\S]*(denied|otherwise|else))')],
   correct:`password = input("Password: ")
 if password == "letmein":
@@ -564,7 +564,7 @@ else:
   tests:[{inputs:['letmein'],contains:['Access granted'],label:'letmein → granted'},{inputs:['hello'],contains:['Access denied'],label:'hello → denied'}],
   hint:'Python treats capital and small letters as different. Compare the password in the code with the one in the task.'},
  {id:'y7-money', title:'Pocket money', kind:'out',
-  brief:'Ask the AI for a program that asks how much pocket money you get each week (in pounds) and prints how much that is in a year (52 weeks).',
+  brief:'Ask the AI for a Python program that asks how much pocket money you get each week (in pounds) and prints how much that is in a year (52 weeks).',
   criteria:[C('Says to ask for the weekly amount','input|ask|week|money'),C('Says how many weeks (52)','52|year'),C('Says to print the total','print|show|total')],
   correct:`money = int(input("Pocket money per week: "))
 print(money * 52)`,
@@ -576,7 +576,7 @@ print(money * 12)`,
 );
 TASKS.y8.push(
  {id:'y8-table10', title:'Times table to 10', kind:'out',
-  brief:'Ask the AI for a program that asks for a number and uses a loop to print that number times 1, times 2, up to times 10 (just the answers).',
+  brief:'Ask the AI for a Python program that asks for a number and uses a loop to print that number times 1, times 2, up to times 10 (just the answers).',
   criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a loop','loop|repeat|for each|for every|for loop|for \\w+ in|go through|range'),C('Says how far (up to 10)','10|ten')],
   correct:`n = int(input("Which number? "))
 for i in range(1, 11):
@@ -588,7 +588,7 @@ for i in range(1, 10):
   tests:[{inputs:['2'],exact:'2\n4\n6\n8\n10\n12\n14\n16\n18\n20',label:'2 → 2, 4, … 20'},{inputs:['5'],contains:['50'],label:'5 → ends with 50'}],
   hint:'range(1, 10) stops before 10. Which stop value gives you times 10?'},
  {id:'y8-letters', title:'Count the letters', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that asks for a word and uses a loop to count how many letters it has, then prints the count.',
+  brief:'Ask the AI for a Python program that asks for a word and uses a loop to count how many letters it has, then prints the count.',
   criteria:[C('Says to ask for a word','input|ask|word'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each|repeat'),C('Says to count','count|how many|number of')],
   correct:`word = input("Type a word: ")
 count = 0
@@ -605,7 +605,7 @@ print(count)`,
   tests:[{inputs:['cat'],exact:'3',label:'cat → 3'},{inputs:['a'],exact:'1',label:'a → 1'}],
   hint:'Before the loop has looked at any letters, what should the count be?'},
  {id:'y8-guess', title:'Guess the number', kind:'out',
-  brief:'Ask the AI for a guessing game: the secret number is 7. Keep asking for a guess and print Try again until the guess is right, then print Correct!',
+  brief:'Ask the AI for a Python guessing game: the secret number is 7. Keep asking for a guess and print Try again until the guess is right, then print Correct!',
   criteria:[C('Gives the secret number (7)','7|seven|secret'),C('Says to keep asking until right','until|keep|while|loop|repeat'),C('Says both messages','try again|correct')],
   correct:`secret = 7
 guess = int(input("Guess: "))
@@ -623,7 +623,7 @@ print("Correct!")`,
   tests:[{inputs:['3','7'],exact:'Try again\nCorrect!',label:'3 then 7 → Try again, Correct!'},{inputs:['1','2','7'],exact:'Try again\nTry again\nCorrect!',label:'1, 2, 7 → Try again twice'}],
   hint:'The loop should keep going while the guess is NOT the secret. Which sign means "not equal"?'},
  {id:'y8-shop', title:'Shopping total', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that has a list of prices [2, 5, 3], uses a loop to add them up, and prints Total: and the answer.',
+  brief:'Ask the AI for a Python program that has a list of prices [2, 5, 3], uses a loop to add them up, and prints Total: and the answer.',
   criteria:[C('Mentions the list of prices','list|prices|\\['),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each'),C('Says to add them up','add|total|sum')],
   correct:`prices = [2, 5, 3]
 total = 0
@@ -640,7 +640,7 @@ print("Total:", total)`,
   tests:[{inputs:[],exact:'Total: 10',label:'prints Total: 10'}],
   hint:'Your trace shows what gets added each time. Should it be 1, or the price?'},
  {id:'y8-while', title:'Countdown with while', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that asks for a number, then uses a while loop to count down to 1, printing each number.',
+  brief:'Ask the AI for a Python program that asks for a number, then uses a while loop to count down to 1, printing each number.',
   criteria:[C('Says to ask for a number','input|ask|number'),C('Says to use a while loop','while|loop|repeat'),C('Says to stop at 1','1|one|stop')],
   correct:`n = int(input("Start from: "))
 while n > 0:
@@ -657,7 +657,7 @@ while n >= 0:
 );
 TASKS.y9.push(
  {id:'y9-area', title:'Area of a rectangle', kind:'fn', fn:'area',
-  brief:'Ask the AI for a function area(width, height) that returns the area of a rectangle.',
+  brief:'Ask the AI for a Python function area(width, height) that returns the area of a rectangle.',
   criteria:[C('Names the function or inputs','area|width|height'),C('Says how to work it out','multipl|times|\\*'),C('Says it returns the answer','return')],
   correct:`def area(width, height):
     return width * height`,
@@ -667,7 +667,7 @@ TASKS.y9.push(
   tests:[{call:'area(3, 4)',expect:'12'},{call:'area(5, 5)',expect:'25'},{call:'area(2, 7)',expect:'14'}],
   hint:'A square gives the right answer by luck. Try a rectangle with different sides.'},
  {id:'y9-teen', title:'Is it a teenager?', kind:'fn', fn:'is_teen',
-  brief:'Ask the AI for a function is_teen(age) that returns True if age is 13 to 19 (including 13 and 19), otherwise False.',
+  brief:'Ask the AI for a Python function is_teen(age) that returns True if age is 13 to 19 (including 13 and 19), otherwise False.',
   criteria:[C('Gives both ages (13 and 19)','13|19'),C('Says the ends are included','includ|inclusive|or equal|>=|<=|at least|at most|or more|or less|or over|or under|or older|or younger'),C('Says it returns True/False','true|false|return')],
   correct:`def is_teen(age):
     return 13 <= age <= 19`,
@@ -677,7 +677,7 @@ TASKS.y9.push(
   tests:[{call:'is_teen(15)',expect:'True'},{call:'is_teen(13)',expect:'True'},{call:'is_teen(19)',expect:'True'},{call:'is_teen(12)',expect:'False'},{call:'is_teen(20)',expect:'False'}],
   hint:'Test both boundaries: 13 and 19. "Including" means they should be True.'},
  {id:'y9-larger', title:'The larger number', kind:'fn', fn:'larger',
-  brief:'Ask the AI for a function larger(a, b) that returns whichever number is bigger.',
+  brief:'Ask the AI for a Python function larger(a, b) that returns whichever number is bigger.',
   criteria:[C('Names the function or inputs','larger|a|b'),C('Says to compare them','compar|bigger|larger|greater|>'),C('Says it returns the bigger one','return')],
   correct:`def larger(a, b):
     if a > b:
@@ -693,7 +693,7 @@ TASKS.y9.push(
   tests:[{call:'larger(3, 9)',expect:'9'},{call:'larger(9, 3)',expect:'9'},{call:'larger(4, 4)',expect:'4'}],
   hint:'Which number does the code return when a is smaller?'},
  {id:'y9-letter', title:'Count one letter', kind:'fn', fn:'count_letter',
-  brief:'Ask the AI for a function count_letter(word, letter) that returns how many times the letter appears in the word.',
+  brief:'Ask the AI for a Python function count_letter(word, letter) that returns how many times the letter appears in the word.',
   criteria:[C('Names the inputs','word|letter'),C('Says to check each letter (loop)','loop|each|for each|for every|for loop|for \\w+ in|go through|every'),C('Says it returns a count','count|how many|return')],
   correct:`def count_letter(word, letter):
     count = 0
@@ -712,7 +712,7 @@ TASKS.y9.push(
   tests:[{call:"count_letter('banana', 'a')",expect:'3'},{call:"count_letter('hello', 'z')",expect:'0'},{call:"count_letter('', 'a')",expect:'0'}],
   hint:'Look at the indentation. Is the count only increased when the letter matches?'},
  {id:'y9-temp', title:'Celsius to Fahrenheit', kind:'fn', fn:'to_f',
-  brief:'Ask the AI for a function to_f(c) that converts Celsius to Fahrenheit using c × 9 ÷ 5 + 32.',
+  brief:'Ask the AI for a Python function to_f(c) that converts Celsius to Fahrenheit using c × 9 ÷ 5 + 32.',
   criteria:[C('Names the function or input','to_f|celsius|c'),C('Gives the formula','9|5|32'),C('Says it returns the answer','return')],
   correct:`def to_f(c):
     return c * 9 / 5 + 32`,
@@ -724,7 +724,7 @@ TASKS.y9.push(
 );
 TASKS.gcse.push(
  {id:'g-insert', title:'Insertion sort', kind:'fn', fn:'insertion_sort',
-  brief:'Ask the AI for insertion_sort(items) that returns a new list sorted in ascending order using insertion sort.',
+  brief:'Ask the AI for a Python function insertion_sort(items) that returns a new list sorted in ascending order using insertion sort.',
   criteria:[C('Says ascending order','ascend|smallest|increasing'),C('Mentions inserting into the sorted part','insert|shift|key|sorted part'),C('Says it returns a list','return|list')],
   correct:`def insertion_sort(items):
     items = items[:]
@@ -750,7 +750,7 @@ TASKS.gcse.push(
   tests:[{call:'insertion_sort([3, 1, 2])',expect:'[1, 2, 3]'},{call:'insertion_sort([2, 1])',expect:'[1, 2]'},{call:'insertion_sort([])',expect:'[]'},{call:'insertion_sort([1, 2, 3])',expect:'[1, 2, 3]'}],
   hint:'Can the item at index 0 ever be shifted? Check the while condition.'},
  {id:'g-merge', title:'Merge two sorted lists', kind:'fn', fn:'merge',
-  brief:'Ask the AI for merge(a, b) that combines two sorted lists into one sorted list (the merge step of merge sort).',
+  brief:'Ask the AI for a Python function merge(a, b) that combines two sorted lists into one sorted list (the merge step of merge sort).',
   criteria:[C('Says both lists are sorted','sort'),C('Mentions comparing the front items','compar|front|smallest|pointer|index'),C('Mentions leftover items','left|remain|rest|leftover')],
   correct:`def merge(a, b):
     result = []
@@ -782,7 +782,7 @@ TASKS.gcse.push(
   tests:[{call:'merge([1, 4], [2, 3])',expect:'[1, 2, 3, 4]'},{call:'merge([1, 2], [3, 4])',expect:'[1, 2, 3, 4]'},{call:'merge([], [5])',expect:'[5]'}],
   hint:'When one list runs out, what happens to the items left in the OTHER list?'},
  {id:'g-strength', title:'Password strength', kind:'fn', fn:'strength',
-  brief:'Ask the AI for strength(pw) that scores a password: +1 for 8 or more characters, +1 for containing a digit, +1 for containing a capital letter.',
+  brief:'Ask the AI for a Python function strength(pw) that scores a password: +1 for 8 or more characters, +1 for containing a digit, +1 for containing a capital letter.',
   criteria:[C('Gives the length rule (8+)','8|eight|length'),C('Mentions digits and capitals','digit|number|capital|upper'),C('Says it returns a score','score|return|point')],
   correct:`def strength(pw):
     score = 0
@@ -820,7 +820,7 @@ TASKS.gcse.push(
   tests:[{call:"strength('Passw0rd')",expect:'3'},{call:"strength('password')",expect:'1'},{call:"strength('abc')",expect:'0'},{call:"strength('ABC123')",expect:'2'}],
   hint:'Which string method checks for a CAPITAL letter?'},
  {id:'g-grid', title:'Count in a 2D grid', kind:'fn', fn:'count_in_grid',
-  brief:'Ask the AI for count_in_grid(grid, target) that returns how many times target appears anywhere in a 2D list.',
+  brief:'Ask the AI for a Python function count_in_grid(grid, target) that returns how many times target appears anywhere in a 2D list.',
   criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Mentions nested loops','nested|loop|each row|for each|for every|for loop|for \\w+ in|go through'),C('Says it returns a count','count|how many|return')],
   correct:`def count_in_grid(grid, target):
     count = 0
@@ -840,7 +840,7 @@ TASKS.gcse.push(
   tests:[{call:'count_in_grid([[1, 2], [2, 3]], 2)',expect:'2'},{call:'count_in_grid([[1, 1], [2, 2]], 2)',expect:'2'},{call:'count_in_grid([[5]], 5)',expect:'1'},{call:'count_in_grid([], 1)',expect:'0'}],
   hint:'The inner loop should go through the current row. Which list is it looping over?'},
  {id:'g-top', title:'Top scorer', kind:'fn', fn:'top_scorer',
-  brief:'Ask the AI for top_scorer(names, scores): two lists in the same order. Return the name with the highest score.',
+  brief:'Ask the AI for a Python function top_scorer(names, scores): two lists in the same order. Return the name with the highest score.',
   criteria:[C('Describes the two lists','names|scores|parallel|two lists'),C('Says to find the highest','highest|max|biggest|top'),C('Says to return the name','name|return')],
   correct:`def top_scorer(names, scores):
     best = 0
@@ -1098,7 +1098,7 @@ CHECK.gcse.push(
 /* ---------------- Code with AI: tasks 9 to 20 per year ---------------- */
 TASKS.y7.push(
  {id:'y7-shout', title:'Shout it', kind:'out',
-  brief:'Ask the AI for a program that asks for a word and prints it in CAPITAL letters.',
+  brief:'Ask the AI for a Python program that asks for a word and prints it in CAPITAL letters.',
   criteria:[C('Says to ask for a word','input|ask|word'),C('Says capital letters','capital|upper|caps|shout'),C('Says to print it','print|show')],
   correct:`word = input("Type a word: ")
 print(word.upper())`,
@@ -1110,7 +1110,7 @@ print(word)`},
   tests:[{inputs:['Hello'],exact:'HELLO',label:'Hello → HELLO'},{inputs:['cat'],exact:'CAT',label:'cat → CAT'}],
   hint:'upper() makes capitals. What does lower() do?'},
  {id:'y7-square', title:'Area of a square', kind:'out',
-  brief:'Ask the AI for a program that asks for the side length of a square and prints its area (side × side).',
+  brief:'Ask the AI for a Python program that asks for the side length of a square and prints its area (side × side).',
   criteria:[C('Says to ask for the side','input|ask|side|length'),C('Says how to work out the area','area|times|multipl|\\*|×'),C('Says to print it','print|show')],
   correct:`side = int(input("Side length: "))
 print(side * side)`,
@@ -1122,7 +1122,7 @@ print(side + side)`},
   tests:[{inputs:['3'],exact:'9',label:'3 → 9'},{inputs:['5'],exact:'25',label:'5 → 25'}],
   hint:'side × 4 is the perimeter, the distance round the edge. Area is side × side.'},
  {id:'y7-morning', title:'Good morning', kind:'out',
-  brief:'Ask the AI for a program that asks for the hour (0 to 23). If it is less than 12, print Good morning, otherwise print Good afternoon.',
+  brief:'Ask the AI for a Python program that asks for the hour (0 to 23). If it is less than 12, print Good morning, otherwise print Good afternoon.',
   criteria:[C('Says to ask for the hour','input|ask|hour|time'),C('Gives the rule (less than 12)','12|twelve|less|before|under|earlier'),C('Says both messages','(?=[\\s\\S]*morning)(?=[\\s\\S]*(afternoon|evening|otherwise|else))')],
   correct:`hour = int(input("What hour is it? "))
 if hour < 12:
@@ -1143,7 +1143,7 @@ else:
   tests:[{inputs:['9'],contains:['Good morning'],label:'9 → morning'},{inputs:['15'],contains:['Good afternoon'],label:'15 → afternoon'},{inputs:['12'],contains:['Good afternoon'],label:'12 → afternoon'}],
   hint:'Which hours are morning? Is the sign the right way round?'},
  {id:'y7-cost', title:'Total cost', kind:'out',
-  brief:'Ask the AI for a program that asks for the price of one item and how many you want, then prints the total cost.',
+  brief:'Ask the AI for a Python program that asks for the price of one item and how many you want, then prints the total cost.',
   criteria:[C('Says to ask for price and how many','price|how many|quantity|number of'),C('Says to multiply','multipl|times|\\*|×|total'),C('Says to print it','print|show')],
   correct:`price = int(input("Price of one item: "))
 quantity = int(input("How many? "))
@@ -1158,7 +1158,7 @@ print(price)`},
   tests:[{inputs:['4','3'],exact:'12',label:'4 and 3 → 12'},{inputs:['2','5'],exact:'10',label:'2 and 5 → 10'}],
   hint:'4 items at £3 each is not 4 + 3. Which operator do you need?'},
  {id:'y7-film', title:'Film rating', kind:'out',
-  brief:'Ask the AI for a program that asks your age. If you are 15 or older print You can watch it, otherwise print Too young.',
+  brief:'Ask the AI for a Python program that asks your age. If you are 15 or older print You can watch it, otherwise print Too young.',
   criteria:[C('Says to ask for an age','input|ask|age|old'),C('Gives the rule (15 or older)','15|fifteen'),C('Says both messages','(?=[\\s\\S]*watch)(?=[\\s\\S]*(young|otherwise|else))')],
   correct:`age = int(input("How old are you? "))
 if age >= 15:
@@ -1179,7 +1179,7 @@ else:
   tests:[{inputs:['15'],contains:['You can watch it'],label:'15 → can watch (boundary)'},{inputs:['20'],contains:['You can watch it'],label:'20 → can watch'},{inputs:['11'],contains:['Too young'],label:'11 → too young'}],
   hint:'"15 or older" includes 15. Does > include 15?'},
  {id:'y7-initial', title:'First letter', kind:'out',
-  brief:'Ask the AI for a program that asks for your name and prints just the first letter of it.',
+  brief:'Ask the AI for a Python program that asks for your name and prints just the first letter of it.',
   criteria:[C('Says to ask for a name','input|ask|name'),C('Says first letter','first|letter|initial|\\[0\\]'),C('Says to print it','print|show')],
   correct:`name = input("What is your name? ")
 print(name[0])`,
@@ -1191,7 +1191,7 @@ print(name)`},
   tests:[{inputs:['Sam'],exact:'S',label:'Sam → S'},{inputs:['Priya'],exact:'P',label:'Priya → P'}],
   hint:'Python starts counting positions at 0, not 1.'},
  {id:'y7-minutes', title:'Hours to minutes', kind:'out',
-  brief:'Ask the AI for a program that asks for a number of hours and prints how many minutes that is.',
+  brief:'Ask the AI for a Python program that asks for a number of hours and prints how many minutes that is.',
   criteria:[C('Says to ask for hours','input|ask|hour'),C('Says 60 minutes in an hour','60|sixty'),C('Says to print it','print|show')],
   correct:`hours = int(input("How many hours? "))
 print(hours * 60)`,
@@ -1203,7 +1203,7 @@ print(hours * 3600)`},
   tests:[{inputs:['2'],exact:'120',label:'2 → 120'},{inputs:['3'],exact:'180',label:'3 → 180'}],
   hint:'How many minutes are in one hour?'},
  {id:'y7-even', title:'Odd or even', kind:'out',
-  brief:'Ask the AI for a program that asks for a number and prints Even if it divides by 2 exactly, otherwise Odd. (Hint: % gives the remainder.)',
+  brief:'Ask the AI for a Python program that asks for a number and prints Even if it divides by 2 exactly, otherwise Odd. (Hint: % gives the remainder.)',
   criteria:[C('Says to ask for a number','input|ask|number'),C('Says how to tell (remainder / divide by 2)','%|remainder|divid|2|two'),C('Says both messages','(?=[\\s\\S]*even)(?=[\\s\\S]*(odd|otherwise|else))')],
   correct:`number = int(input("Type a number: "))
 if number % 2 == 0:
@@ -1224,7 +1224,7 @@ else:
   tests:[{inputs:['4'],exact:'Even',label:'4 → Even'},{inputs:['7'],exact:'Odd',label:'7 → Odd'}],
   hint:'An even number has a remainder of 0 when you divide by 2. What does the code check for?'},
  {id:'y7-bigger', title:'Bigger number', kind:'out',
-  brief:'Ask the AI for a program that asks for two numbers and prints the bigger one.',
+  brief:'Ask the AI for a Python program that asks for two numbers and prints the bigger one.',
   criteria:[C('Says to ask for two numbers','two|2|numbers'),C('Says to compare them','bigger|larger|greater|compare|>'),C('Says to print the bigger one','print|show')],
   correct:`a = int(input("First number: "))
 b = int(input("Second number: "))
@@ -1245,7 +1245,7 @@ print(a)`},
   tests:[{inputs:['3','8'],exact:'8',label:'3 and 8 → 8'},{inputs:['9','2'],exact:'9',label:'9 and 2 → 9'}],
   hint:'When a is smaller than b, which number does the code print?'},
  {id:'y7-change', title:'Change from £10', kind:'out',
-  brief:'Ask the AI for a program that asks how much something costs (in whole pounds) and prints the change from a £10 note.',
+  brief:'Ask the AI for a Python program that asks how much something costs (in whole pounds) and prints the change from a £10 note.',
   criteria:[C('Says to ask for the cost','input|ask|cost|price'),C('Says the note is £10','10|ten'),C('Says to work out the change','change|take away|subtract|minus|-')],
   correct:`cost = int(input("How much does it cost? "))
 print(10 - cost)`,
@@ -1257,7 +1257,7 @@ print(20 - cost)`},
   tests:[{inputs:['3'],exact:'7',label:'3 → 7'},{inputs:['10'],exact:'0',label:'10 → 0'}],
   hint:'Change is the note take away the cost. Which way round is the subtraction?'},
  {id:'y7-quiz', title:'Quiz question', kind:'out',
-  brief:'Ask the AI for a program that asks "What is 2 + 2?" and prints Correct! if the answer is 4, otherwise Wrong.',
+  brief:'Ask the AI for a Python program that asks "What is 2 + 2?" and prints Correct! if the answer is 4, otherwise Wrong.',
   criteria:[C('Gives the question','2 \\+ 2|2\\+2|two plus two|question'),C('Says the right answer (4)','4|four'),C('Says both messages','(?=[\\s\\S]*correct)(?=[\\s\\S]*(wrong|otherwise|else))')],
   correct:`answer = input("What is 2 + 2? ")
 if answer == "4":
@@ -1278,7 +1278,7 @@ else:
   tests:[{inputs:['4'],exact:'Correct!',label:'4 → Correct!'},{inputs:['5'],exact:'Wrong',label:'5 → Wrong'}],
   hint:'input() gives text, like "4". Is the text "4" the same as the number 4?'},
  {id:'y7-speed', title:'Speed', kind:'out',
-  brief:'Ask the AI for a program that asks for a distance in metres and a time in seconds, then prints the speed (distance ÷ time).',
+  brief:'Ask the AI for a Python program that asks for a distance in metres and a time in seconds, then prints the speed (distance ÷ time).',
   criteria:[C('Says to ask for distance and time','distance|time|input'),C('Gives the formula (distance ÷ time)','divid|÷|/|per'),C('Says to print it','print|show|speed')],
   correct:`distance = int(input("Distance in metres: "))
 time = int(input("Time in seconds: "))
@@ -1295,7 +1295,7 @@ print(distance * time)`},
 );
 TASKS.y8.push(
  {id:'y8-evens', title:'Even numbers', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that uses a loop to print the even numbers from 2 to 10.',
+  brief:'Ask the AI for a Python program that uses a loop to print the even numbers from 2 to 10.',
   criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says the range (2 to 10)','2|10|ten'),C('Says even numbers','even|step|2s|twos')],
   correct:`for n in range(2, 11, 2):
     print(n)`,
@@ -1308,7 +1308,7 @@ TASKS.y8.push(
   tests:[{inputs:[],exact:'2\n4\n6\n8\n10',label:'prints 2, 4, 6, 8, 10'}],
   hint:'range stops BEFORE its second number. Which stop value includes 10?'},
  {id:'y8-sumto', title:'Add up to a number', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that asks for a number n and adds up all the whole numbers from 1 to n, then prints the total.',
+  brief:'Ask the AI for a Python program that asks for a number n and adds up all the whole numbers from 1 to n, then prints the total.',
   criteria:[C('Says to ask for a number','input|ask|number'),C('Says from 1 to n (including n)','1 to|one to|up to|includ'),C('Says to add them up','add|total|sum')],
   correct:`n = int(input("Up to: "))
 total = 0
@@ -1330,7 +1330,7 @@ print(total)`},
   tests:[{inputs:['4'],exact:'10',label:'4 → 1+2+3+4 = 10'},{inputs:['1'],exact:'1',label:'1 → 1'}],
   hint:'Your trace shows the last number added. Did it include n?'},
  {id:'y8-biggest', title:'Biggest in a list', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that has a list of scores [4, 9, 2, 7] and uses a loop to find and print the biggest one.',
+  brief:'Ask the AI for a Python program that has a list of scores [4, 9, 2, 7] and uses a loop to find and print the biggest one.',
   criteria:[C('Mentions the list','list|scores|\\['),C('Says to find the biggest','biggest|largest|highest|max'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each')],
   correct:`scores = [4, 9, 2, 7]
 biggest = scores[0]
@@ -1354,7 +1354,7 @@ print(biggest)`},
   tests:[{inputs:[],exact:'9',label:'prints 9'}],
   hint:'Your trace shows when biggest changes. Should it change when s is smaller, or bigger?'},
  {id:'y8-average3', title:'Average of three', kind:'out',
-  brief:'Ask the AI for a program that uses a loop to ask for 3 numbers, then prints their average (total ÷ 3).',
+  brief:'Ask the AI for a Python program that uses a loop to ask for 3 numbers, then prints their average (total ÷ 3).',
   criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says 3 numbers','3|three'),C('Says average (÷ 3)','average|mean|divid|÷|/')],
   correct:`total = 0
 for i in range(3):
@@ -1372,7 +1372,7 @@ print(total)`},
   tests:[{inputs:['3','6','9'],exact:'6.0',label:'3, 6, 9 → 6.0'},{inputs:['1','1','1'],exact:'1.0',label:'1, 1, 1 → 1.0'}],
   hint:'How many numbers are there? That is what you divide by.'},
  {id:'y8-backwards', title:'Word backwards', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that asks for a word and uses a loop to build it backwards, then prints it.',
+  brief:'Ask the AI for a Python program that asks for a word and uses a loop to build it backwards, then prints it.',
   criteria:[C('Says to ask for a word','input|ask|word'),C('Says backwards / reverse','backward|revers'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each')],
   correct:`word = input("Type a word: ")
 backwards = ""
@@ -1394,7 +1394,7 @@ print(backwards)`},
   tests:[{inputs:['cat'],exact:'tac',label:'cat → tac'},{inputs:['abc'],exact:'cba',label:'abc → cba'}],
   hint:'Your trace shows where each new letter goes. Should it go on the front or the end?'},
  {id:'y8-vowels', title:'Count the vowels', kind:'out',
-  brief:'Ask the AI for a program that asks for a word and uses a loop to count the vowels (a, e, i, o, u), then prints the count.',
+  brief:'Ask the AI for a Python program that asks for a word and uses a loop to count the vowels (a, e, i, o, u), then prints the count.',
   criteria:[C('Says to ask for a word','input|ask|word'),C('Lists the vowels','vowel|aeiou|a, e'),C('Says to count','count|how many')],
   correct:`word = input("Type a word: ")
 count = 0
@@ -1417,7 +1417,7 @@ print(count)`},
   tests:[{inputs:['banana'],exact:'3',label:'banana → 3'},{inputs:['sun'],exact:'1',label:'sun → 1'},{inputs:['rhythm'],exact:'0',label:'rhythm → 0'}],
   hint:'banana works, but sun does not. Which vowel is missing from the list?'},
  {id:'y8-triangle', title:'Star triangle', kind:'out',
-  brief:'Ask the AI for a program that asks for a number n and prints a triangle of stars: 1 star, then 2, up to n.',
+  brief:'Ask the AI for a Python program that asks for a number n and prints a triangle of stars: 1 star, then 2, up to n.',
   criteria:[C('Says to ask for a number','input|ask|number|how many'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Describes the triangle (1 up to n)','triangle|1 star|one star|up to|grow')],
   correct:`n = int(input("How many rows? "))
 for i in range(1, n + 1):
@@ -1432,7 +1432,7 @@ for i in range(n):
   tests:[{inputs:['3'],exact:'*\n**\n***',label:'3 → *, **, ***'},{inputs:['1'],exact:'*',label:'1 → *'}],
   hint:'range(n) starts at 0. What does "*" * 0 print?'},
  {id:'y8-list', title:'Shopping list', kind:'out',
-  brief:'Ask the AI for a program that uses a loop to ask for 3 items, adds each one to a list, then prints the list.',
+  brief:'Ask the AI for a Python program that uses a loop to ask for 3 items, adds each one to a list, then prints the list.',
   criteria:[C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|range|repeat'),C('Says to add to a list','list|append|add'),C('Says 3 items','3|three')],
   correct:`items = []
 for i in range(3):
@@ -1449,7 +1449,7 @@ print(item)`},
   tests:[{inputs:['milk','eggs','jam'],exact:"['milk', 'eggs', 'jam']",label:"→ ['milk', 'eggs', 'jam']"},{inputs:['a','b','c'],exact:"['a', 'b', 'c']",label:"→ ['a', 'b', 'c']"}],
   hint:'append adds to the end of a list. What does items = [...] do each time round the loop?'},
  {id:'y8-untilzero', title:'Add until zero', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that keeps asking for numbers and adds them up until you type 0, then prints the total.',
+  brief:'Ask the AI for a Python program that keeps asking for numbers and adds them up until you type 0, then prints the total.',
   criteria:[C('Says to keep asking (while loop)','while|keep|until|repeat'),C('Says 0 stops it','0|zero|stop'),C('Says to add them up','add|total|sum')],
   correct:`total = 0
 n = int(input("Number (0 to stop): "))
@@ -1473,7 +1473,7 @@ print(total)`},
   tests:[{inputs:['5','3','0'],exact:'8',label:'5, 3, 0 → 8'},{inputs:['0'],exact:'0',label:'0 → 0'},{inputs:['10','0'],exact:'10',label:'10, 0 → 10'}],
   hint:'Your trace shows what gets added each time. Should it be 1, or n?'},
  {id:'y8-warm', title:'Warm days', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program with a list of temperatures [12, 15, 18, 9, 21] that counts how many are MORE than 15 and prints the count.',
+  brief:'Ask the AI for a Python program with a list of temperatures [12, 15, 18, 9, 21] that counts how many are MORE than 15 and prints the count.',
   criteria:[C('Mentions the list','list|temperatures|\\['),C('Gives the rule (more than 15)','15|fifteen'),C('Says to count','count|how many')],
   correct:`temps = [12, 15, 18, 9, 21]
 count = 0
@@ -1498,7 +1498,7 @@ print(count)`},
   tests:[{inputs:[],exact:'2',label:'prints 2'}],
   hint:'Is 15 MORE than 15? Check the sign.'},
  {id:'y8-fizz', title:'Fizz', kind:'out',
-  brief:'Ask the AI for a program that loops from 1 to 15, printing Fizz for multiples of 3 and the number otherwise.',
+  brief:'Ask the AI for a Python program that loops from 1 to 15, printing Fizz for multiples of 3 and the number otherwise.',
   criteria:[C('Says 1 to 15','1|15|fifteen'),C('Says multiples of 3','3|three|multiple|%'),C('Says to print Fizz','fizz')],
   correct:`for i in range(1, 16):
     if i % 3 == 0:
@@ -1519,7 +1519,7 @@ print(count)`},
   tests:[{inputs:[],exact:'1\n2\nFizz\n4\n5\nFizz\n7\n8\nFizz\n10\n11\nFizz\n13\n14\nFizz',label:'1, 2, Fizz, 4 … Fizz'}],
   hint:'A multiple of 3 has remainder 0 when divided by 3. What remainder does the code check for?'},
  {id:'y8-doubling', title:'Keep doubling', kind:'out', fn:'<module>',
-  brief:'Ask the AI for a program that starts at 1 and keeps doubling while the number is less than 100, then prints the final number.',
+  brief:'Ask the AI for a Python program that starts at 1 and keeps doubling while the number is less than 100, then prints the final number.',
   criteria:[C('Says to start at 1','1|one|start'),C('Says the limit (100)','100|hundred'),C('Says to double','doubl|times 2|\\* 2|×|multipl|x ?2')],
   correct:`n = 1
 while n < 100:
@@ -1540,7 +1540,7 @@ print(n)`},
 );
 TASKS.y9.push(
  {id:'y9-square', title:'Square a number', kind:'fn', fn:'square',
-  brief:'Ask the AI for a function square(n) that returns n multiplied by itself.',
+  brief:'Ask the AI for a Python function square(n) that returns n multiplied by itself.',
   criteria:[C('Names the function','square|function'),C('Says n times n','itself|n \\* n|times|squared'),C('Says it returns the answer','return')],
   correct:`def square(n):
     return n * n`,
@@ -1552,7 +1552,7 @@ TASKS.y9.push(
   tests:[{call:'square(2)',expect:'4'},{call:'square(3)',expect:'9'},{call:'square(0)',expect:'0'},{call:'square(-4)',expect:'16'}],
   hint:'square(2) is right by luck, because 2 × 2 = 2 + 2. Try 3.'},
  {id:'y9-biggest3', title:'Biggest of three', kind:'fn', fn:'biggest',
-  brief:'Ask the AI for a function biggest(a, b, c) that returns the largest of three numbers, without using max().',
+  brief:'Ask the AI for a Python function biggest(a, b, c) that returns the largest of three numbers, without using max().',
   criteria:[C('Names the inputs','biggest|a, b|three'),C('Says to compare them','compar|largest|biggest|>'),C('Says no max()','max|without|own')],
   correct:`def biggest(a, b, c):
     if a >= b and a >= c:
@@ -1577,7 +1577,7 @@ TASKS.y9.push(
   tests:[{call:'biggest(5, 1, 3)',expect:'5'},{call:'biggest(1, 5, 3)',expect:'5'},{call:'biggest(1, 3, 5)',expect:'5'},{call:'biggest(2, 2, 2)',expect:'2'}],
   hint:'Try the biggest number in last place. In the elif, which number should b be compared with?'},
  {id:'y9-vowel', title:'Is it a vowel?', kind:'fn', fn:'is_vowel',
-  brief:'Ask the AI for a function is_vowel(ch) that returns True if a single letter is a vowel, capitals included.',
+  brief:'Ask the AI for a Python function is_vowel(ch) that returns True if a single letter is a vowel, capitals included.',
   criteria:[C('Names the function','is_vowel|vowel|function'),C('Mentions capitals','capital|upper|case|lower'),C('Says it returns True/False','true|false|return')],
   correct:`def is_vowel(ch):
     return ch.lower() in "aeiou"`,
@@ -1589,7 +1589,7 @@ TASKS.y9.push(
   tests:[{call:"is_vowel('a')",expect:'True'},{call:"is_vowel('E')",expect:'True'},{call:"is_vowel('b')",expect:'False'}],
   hint:'Test a capital letter. What makes "E" count?'},
  {id:'y9-mean', title:'Mean of a list', kind:'fn', fn:'mean',
-  brief:'Ask the AI for a function mean(nums) that returns the mean (average) of a list of numbers.',
+  brief:'Ask the AI for a Python function mean(nums) that returns the mean (average) of a list of numbers.',
   criteria:[C('Names the function','mean|average|function'),C('Says total ÷ how many','divid|÷|/|sum|total|len|how many'),C('Says it returns the answer','return')],
   correct:`def mean(nums):
     return sum(nums) / len(nums)`,
@@ -1601,7 +1601,7 @@ TASKS.y9.push(
   tests:[{call:'mean([2, 4])',expect:'3.0'},{call:'mean([5])',expect:'5.0'},{call:'mean([1, 2, 3])',expect:'2.0'}],
   hint:'What should you divide the total by? Why take 1 away?'},
  {id:'y9-percent', title:'Percentage', kind:'fn', fn:'percent',
-  brief:'Ask the AI for a function percent(score, total) that returns the score as a percentage of the total.',
+  brief:'Ask the AI for a Python function percent(score, total) that returns the score as a percentage of the total.',
   criteria:[C('Names the inputs','score|total|percent'),C('Says score ÷ total × 100','100|divid|÷|/'),C('Says it returns the answer','return')],
   correct:`def percent(score, total):
     return score / total * 100`,
@@ -1613,7 +1613,7 @@ TASKS.y9.push(
   tests:[{call:'percent(5, 10)',expect:'50.0'},{call:'percent(10, 10)',expect:'100.0'},{call:'percent(3, 4)',expect:'75.0'}],
   hint:'Full marks works by luck. Which number goes on top of the fraction?'},
  {id:'y9-initials', title:'Initials', kind:'fn', fn:'initials',
-  brief:'Ask the AI for a function initials(first, last) that returns the first letter of each name joined together, like "SL".',
+  brief:'Ask the AI for a Python function initials(first, last) that returns the first letter of each name joined together, like "SL".',
   criteria:[C('Names the inputs','first|last|initials'),C('Says first letter of each','first letter|\\[0\\]|initial'),C('Says it returns the answer','return')],
   correct:`def initials(first, last):
     return first[0] + last[0]`,
@@ -1625,7 +1625,7 @@ TASKS.y9.push(
   tests:[{call:"initials('Sam', 'Lee')",expect:"'SL'"},{call:"initials('Ada', 'Ali')",expect:"'AA'"},{call:"initials('Bo', 'Cy')",expect:"'BC'"}],
   hint:'Ada Ali works by luck. Which name should the second letter come from?'},
  {id:'y9-evens', title:'Count the evens', kind:'fn', fn:'count_even',
-  brief:'Ask the AI for a function count_even(nums) that returns how many even numbers are in a list.',
+  brief:'Ask the AI for a Python function count_even(nums) that returns how many even numbers are in a list.',
   criteria:[C('Names the function or input','count_even|nums|list'),C('Says how to spot even (% 2)','%|remainder|even|divid'),C('Says it returns a count','count|how many|return')],
   correct:`def count_even(nums):
     count = 0
@@ -1648,7 +1648,7 @@ TASKS.y9.push(
   tests:[{call:'count_even([1, 2, 3, 4])',expect:'2'},{call:'count_even([2, 4, 6])',expect:'3'},{call:'count_even([1, 3])',expect:'0'},{call:'count_even([])',expect:'0'}],
   hint:'[1, 2, 3, 4] has as many odds as evens, so it works by luck. Try [2, 4, 6].'},
  {id:'y9-last', title:'Last item', kind:'fn', fn:'last_item',
-  brief:'Ask the AI for a function last_item(items) that returns the last item in a list.',
+  brief:'Ask the AI for a Python function last_item(items) that returns the last item in a list.',
   criteria:[C('Names the function','last_item|last|function'),C('Says the last position','last|-1|len|end'),C('Says it returns the item','return')],
   correct:`def last_item(items):
     return items[len(items) - 1]`,
@@ -1660,7 +1660,7 @@ TASKS.y9.push(
   tests:[{call:'last_item([1, 2, 3])',expect:'3'},{call:"last_item(['a'])",expect:"'a'"},{call:'last_item([7, 8])',expect:'8'}],
   hint:'A list of 3 items has positions 0, 1 and 2. Is there a position 3?'},
  {id:'y9-contains', title:'Is it in the list?', kind:'fn', fn:'contains',
-  brief:'Ask the AI for a function contains(items, target) that uses a loop to return True if target is in the list, otherwise False.',
+  brief:'Ask the AI for a Python function contains(items, target) that uses a loop to return True if target is in the list, otherwise False.',
   criteria:[C('Names the inputs','items|target|contains'),C('Says to use a loop','loop|for each|for every|for loop|for \\w+ in|go through|each|check every'),C('Says True/False','true|false|return')],
   correct:`def contains(items, target):
     for item in items:
@@ -1680,7 +1680,7 @@ TASKS.y9.push(
   tests:[{call:'contains([1, 2, 3], 3)',expect:'True'},{call:'contains([1, 2], 1)',expect:'True'},{call:'contains([], 1)',expect:'False'},{call:'contains([4, 5], 9)',expect:'False'}],
   hint:'Look for a return that ends the loop too early.'},
  {id:'y9-sale', title:'Sale price', kind:'fn', fn:'sale_price',
-  brief:'Ask the AI for a function sale_price(price, percent_off) that returns the price after the discount.',
+  brief:'Ask the AI for a Python function sale_price(price, percent_off) that returns the price after the discount.',
   criteria:[C('Names the inputs','price|percent|discount'),C('Says to take the discount off','off|subtract|minus|take away|-'),C('Says it returns the new price','return')],
   correct:`def sale_price(price, percent_off):
     return price - price * percent_off / 100`,
@@ -1692,7 +1692,7 @@ TASKS.y9.push(
   tests:[{call:'sale_price(100, 10)',expect:'90.0'},{call:'sale_price(50, 50)',expect:'25.0'},{call:'sale_price(80, 0)',expect:'80.0'}],
   hint:'Half price works by luck. The code works out the discount, but does it take it off the price?'},
  {id:'y9-age', title:'Valid age', kind:'fn', fn:'valid_age',
-  brief:'Ask the AI for a function valid_age(age) that returns True if age is from 0 to 120 (including both), otherwise False.',
+  brief:'Ask the AI for a Python function valid_age(age) that returns True if age is from 0 to 120 (including both), otherwise False.',
   criteria:[C('Gives both limits (0 and 120)','0|120'),C('Says both ends are included','includ|inclusive|or equal|>=|<=|at least|at most|or more|or less|or over|or under|or older|or younger'),C('Says True/False','true|false|return')],
   correct:`def valid_age(age):
     return 0 <= age <= 120`,
@@ -1704,7 +1704,7 @@ TASKS.y9.push(
   tests:[{call:'valid_age(30)',expect:'True'},{call:'valid_age(0)',expect:'True'},{call:'valid_age(120)',expect:'True'},{call:'valid_age(121)',expect:'False'},{call:'valid_age(-1)',expect:'False'}],
   hint:'Test the lowest valid age. Is a newborn (0) allowed?'},
  {id:'y9-cheer', title:'Cheer', kind:'fn', fn:'cheer',
-  brief:'Ask the AI for a function cheer(word, times) that returns the word with ! after it, repeated that many times, like "go!go!".',
+  brief:'Ask the AI for a Python function cheer(word, times) that returns the word with ! after it, repeated that many times, like "go!go!".',
   criteria:[C('Names the inputs','word|times|cheer'),C('Says ! after each word','!|exclamation'),C('Says repeated','repeat|times|\\*')],
   correct:`def cheer(word, times):
     return (word + "!") * times`,
@@ -1718,7 +1718,7 @@ TASKS.y9.push(
 );
 TASKS.gcse.push(
  {id:'g-findall', title:'Find all positions', kind:'fn', fn:'find_all',
-  brief:'Ask the AI for find_all(items, target) that returns a list of every index where target appears.',
+  brief:'Ask the AI for a Python function find_all(items, target) that returns a list of every index where target appears.',
   criteria:[C('Names the inputs','items|target'),C('Says EVERY position','every|all|each'),C('Says it returns a list','list|return')],
   correct:`def find_all(items, target):
     result = []
@@ -1741,7 +1741,7 @@ TASKS.gcse.push(
   tests:[{call:'find_all([1, 2, 1], 1)',expect:'[0, 2]'},{call:'find_all([3], 3)',expect:'[0]'},{call:'find_all([], 1)',expect:'[]'},{call:'find_all([2], 1)',expect:'[]'}],
   hint:'What happens after the first match is found?'},
  {id:'g-selection', title:'Selection sort', kind:'fn', fn:'selection_sort',
-  brief:'Ask the AI for selection_sort(items) that returns a new list in ascending order using selection sort.',
+  brief:'Ask the AI for a Python function selection_sort(items) that returns a new list in ascending order using selection sort.',
   criteria:[C('Says ascending order','ascend|smallest|increasing'),C('Mentions finding the smallest and swapping','smallest|minimum|select|swap'),C('Says it returns a list','return|list')],
   correct:`def selection_sort(items):
     items = items[:]
@@ -1774,7 +1774,7 @@ TASKS.gcse.push(
   tests:[{call:'selection_sort([3, 1, 2])',expect:'[1, 2, 3]'},{call:'selection_sort([2, 1])',expect:'[1, 2]'},{call:'selection_sort([])',expect:'[]'},{call:'selection_sort([1, 2, 3])',expect:'[1, 2, 3]'}],
   hint:'Does the inner loop ever look at the last item?'},
  {id:'g-mark', title:'Validate a mark', kind:'fn', fn:'valid_mark',
-  brief:'Ask the AI for valid_mark(text) that returns True only if text is a whole number from 0 to 100 inclusive.',
+  brief:'Ask the AI for a Python function valid_mark(text) that returns True only if text is a whole number from 0 to 100 inclusive.',
   criteria:[C('Says it must be digits','digit|number|isdigit|whole'),C('Gives the range (0 to 100 inclusive)','0|100|inclusive'),C('Says True/False','true|false|return')],
   correct:`def valid_mark(text):
     if not text.isdigit():
@@ -1793,7 +1793,7 @@ TASKS.gcse.push(
   tests:[{call:"valid_mark('50')",expect:'True'},{call:"valid_mark('100')",expect:'True'},{call:"valid_mark('0')",expect:'True'},{call:"valid_mark('101')",expect:'False'},{call:"valid_mark('abc')",expect:'False'}],
   hint:'Test both boundaries, 0 and 100. "Inclusive" means they are valid.'},
  {id:'g-tobinary', title:'Denary to binary', kind:'fn', fn:'to_binary',
-  brief:'Ask the AI for to_binary(n) that returns an 8-bit binary string for a number from 0 to 255, like "00000101" for 5.',
+  brief:'Ask the AI for a Python function to_binary(n) that returns an 8-bit binary string for a number from 0 to 255, like "00000101" for 5.',
   criteria:[C('Says 8 bits','8|eight|bit'),C('Mentions dividing by 2 / remainders','2|remainder|divid|%'),C('Says it returns a string','string|return')],
   correct:`def to_binary(n):
     bits = ""
@@ -1817,7 +1817,7 @@ TASKS.gcse.push(
   tests:[{call:'to_binary(5)',expect:"'00000101'"},{call:'to_binary(0)',expect:"'00000000'"},{call:'to_binary(255)',expect:"'11111111'"},{call:'to_binary(128)',expect:"'10000000'"}],
   hint:'255 works by luck because all its bits are 1. Which end should each new bit go on?'},
  {id:'g-todenary', title:'Binary to denary', kind:'fn', fn:'to_denary',
-  brief:'Ask the AI for to_denary(bits) that converts a binary string like "101" to its denary value.',
+  brief:'Ask the AI for a Python function to_denary(bits) that converts a binary string like "101" to its denary value.',
   criteria:[C('Says the input is a binary string','binary|string|bits'),C('Mentions place values / doubling','place|doubl|2|power'),C('Says it returns a number','return|number|denary')],
   correct:`def to_denary(bits):
     total = 0
@@ -1838,7 +1838,7 @@ TASKS.gcse.push(
   tests:[{call:"to_denary('101')",expect:'5'},{call:"to_denary('0')",expect:'0'},{call:"to_denary('1111')",expect:'15'},{call:"to_denary('10000000')",expect:'128'}],
   hint:'Each new bit shifts the earlier ones up a place value. Which part of the code should double?'},
  {id:'g-caesar', title:'Caesar cipher', kind:'fn', fn:'encrypt',
-  brief:'Ask the AI for encrypt(word, key) that shifts each lowercase letter key places along the alphabet, wrapping z round to a.',
+  brief:'Ask the AI for a Python function encrypt(word, key) that shifts each lowercase letter key places along the alphabet, wrapping z round to a.',
   criteria:[C('Names the inputs','word|key|shift'),C('Mentions wrapping round','wrap|round|26|%|modulo'),C('Says lowercase letters','lower|letter|alphabet')],
   correct:`def encrypt(word, key):
     result = ""
@@ -1862,7 +1862,7 @@ TASKS.gcse.push(
   tests:[{call:"encrypt('abc', 1)",expect:"'bcd'"},{call:"encrypt('xyz', 3)",expect:"'abc'"},{call:"encrypt('hello', 0)",expect:"'hello'"}],
   hint:'What happens to z when you add 1? What makes it wrap back to a?'},
  {id:'g-rows', title:'Row totals', kind:'fn', fn:'row_totals',
-  brief:'Ask the AI for row_totals(grid) that returns a list of the total of each row in a 2D list.',
+  brief:'Ask the AI for a Python function row_totals(grid) that returns a list of the total of each row in a 2D list.',
   criteria:[C('Describes the 2D list','2d|grid|rows?|nested'),C('Says a total for EACH row','each row|every row|per row|each'),C('Says it returns a list','list|return')],
   correct:`def row_totals(grid):
     totals = []
@@ -1890,7 +1890,7 @@ TASKS.gcse.push(
   tests:[{call:'row_totals([[1, 2], [3, 4]])',expect:'[3, 7]'},{call:'row_totals([[5]])',expect:'[5]'},{call:'row_totals([])',expect:'[]'},{call:'row_totals([[1], [1], [1]])',expect:'[1, 1, 1]'}],
   hint:'Where should total go back to 0? Before every row, or only once?'},
  {id:'g-oldest', title:'Oldest person', kind:'fn', fn:'oldest',
-  brief:'Ask the AI for oldest(people), where people is a list of [name, age] records. Return the name of the oldest person.',
+  brief:'Ask the AI for a Python function oldest(people), where people is a list of [name, age] records. Return the name of the oldest person.',
   criteria:[C('Describes the records','record|\\[name|name, age|2d|list'),C('Says to find the oldest','oldest|highest|biggest|max'),C('Says to return the name','name|return')],
   correct:`def oldest(people):
     best = people[0]
@@ -1914,7 +1914,7 @@ TASKS.gcse.push(
   tests:[{call:"oldest([['Ali', 12], ['Bea', 15], ['Cal', 11]])",expect:"'Bea'"},{call:"oldest([['Dan', 20]])",expect:"'Dan'"},{call:"oldest([['A', 3], ['B', 9]])",expect:"'B'"}],
   hint:'After the loop, which variable holds the oldest person: best, or person?'},
  {id:'g-login', title:'Three tries', kind:'fn', fn:'login',
-  brief:'Ask the AI for login(attempts, password): attempts is a list of guesses. Return True if the password is guessed within the first 3 tries, otherwise False.',
+  brief:'Ask the AI for a Python function login(attempts, password): attempts is a list of guesses. Return True if the password is guessed within the first 3 tries, otherwise False.',
   criteria:[C('Names the inputs','attempts|password|guess'),C('Says the limit (3 tries)','3|three'),C('Says True/False','true|false|return')],
   correct:`def login(attempts, password):
     tries = 0
@@ -1940,7 +1940,7 @@ TASKS.gcse.push(
   tests:[{call:"login(['x', 'y', 'pw'], 'pw')",expect:'True'},{call:"login(['a', 'b', 'c', 'pw'], 'pw')",expect:'False'},{call:"login(['pw'], 'pw')",expect:'True'},{call:"login([], 'pw')",expect:'False'}],
   hint:'Test the 4th try. When should the function give up?'},
  {id:'g-words', title:'Count words', kind:'fn', fn:'count_words',
-  brief:'Ask the AI for count_words(sentence) that returns how many words are in a sentence (words are separated by spaces).',
+  brief:'Ask the AI for a Python function count_words(sentence) that returns how many words are in a sentence (words are separated by spaces).',
   criteria:[C('Names the function or input','count_words|sentence'),C('Says words are separated by spaces','space|split|separat'),C('Says it returns a count','count|how many|return')],
   correct:`def count_words(sentence):
     return len(sentence.split())`,
@@ -1952,7 +1952,7 @@ TASKS.gcse.push(
   tests:[{call:"count_words('the cat sat')",expect:'3'},{call:"count_words('hi')",expect:'1'},{call:"count_words('')",expect:'0'}],
   hint:'Counting spaces is one less than the number of words. What splits a sentence into words?'},
  {id:'g-code', title:'Validate a code', kind:'fn', fn:'valid_code',
-  brief:'Ask the AI for valid_code(code) that returns True if code is exactly 5 characters: 2 letters followed by 3 digits, like "AB123".',
+  brief:'Ask the AI for a Python function valid_code(code) that returns True if code is exactly 5 characters: 2 letters followed by 3 digits, like "AB123".',
   criteria:[C('Gives the length (5)','5|five|length'),C('Says 2 letters then 3 digits','letter|digit|isalpha|isdigit'),C('Says True/False','true|false|return')],
   correct:`def valid_code(code):
     if len(code) != 5:
@@ -1968,7 +1968,7 @@ TASKS.gcse.push(
   tests:[{call:"valid_code('AB123')",expect:'True'},{call:"valid_code('A1234')",expect:'False'},{call:"valid_code('AB12')",expect:'False'},{call:"valid_code('ABCDE')",expect:'False'}],
   hint:'Which characters does code[:3] include? Should the third one be a letter?'},
  {id:'g-balance', title:'Bank balance', kind:'fn', fn:'final_balance',
-  brief:'Ask the AI for final_balance(start, changes): apply each change in the list, but skip any withdrawal that would take the balance below 0. Return the final balance.',
+  brief:'Ask the AI for a Python function final_balance(start, changes): apply each change in the list, but skip any withdrawal that would take the balance below 0. Return the final balance.',
   criteria:[C('Names the inputs','start|changes|transactions'),C('Says not below 0 (0 is allowed)','below 0|negative|0|zero|overdrawn'),C('Says it returns the balance','return|balance')],
   correct:`def final_balance(start, changes):
     balance = start
@@ -2415,7 +2415,7 @@ function stPrompt(task, st){
   <ul class="checks" id="ck"></ul><div id="pmsg" aria-live="polite"></div>
   <div class="row"><button class="pri" id="ask">Ask the AI</button></div>`;
   const pr = $('#pr'), ck = $('#ck');
-  const upd = () => { st.prompt = pr.value; save(); ck.innerHTML = `<li class="${asksPython(pr.value) ? 'y' : ''}">Says to use Python</li>` + task.criteria.map(c => `<li class="${new RegExp(c.re, 'i').test(pr.value) ? 'y' : ''}">${esc(c.label)}</li>`).join(''); };
+  const upd = () => { st.prompt = pr.value; save(); ck.innerHTML = `<li class="${asksPython(pr.value) ? 'y' : ''}">Says to use the correct language</li>` + task.criteria.map(c => `<li class="${new RegExp(c.re, 'i').test(pr.value) ? 'y' : ''}">${esc(c.label)}</li>`).join(''); };
   pr.addEventListener('input', upd); upd();
   $('#ask').onclick = async () => {
     const t = pr.value.trim(), msg = $('#pmsg');
@@ -4169,7 +4169,7 @@ function stReflect(task, st){
 /* ---------------- exam (GCSE, AI off) ---------------- */
 let examTimer;
 function examBank(){
-  const desc = t => t.brief.replace(/^Ask the AI for (a function )?/, '');
+  const desc = t => t.brief.replace(/^Ask the AI for (a Python function |a Python )?/, '');
   const debug = TASKS.gcse.map(t => ({id:'d-' + t.id, kind:'Debug', title:t.title, ask:`This function should work like this: ${desc(t)} It has a mistake. Find and fix it.`, starter:t.flawed, tests:t.tests, marks:t.tests.length}));
   const write = TASKS.gcse.map(t => ({id:'w-' + t.id, kind:'Write', title:t.title, ask:`Write the function: ${desc(t)}`, starter:t.correct.split('\n')[0] + '\n    # write your code here\n    pass', tests:t.tests, marks:t.tests.length}));
   const fixed = EXAM.map(q => ({...q, kind:q.title.replace(/^\d+\. /, ''), title:{e1:'Highest temperature', e2:'Count over a limit', e3:'Safe divide'}[q.id] || q.title}));
