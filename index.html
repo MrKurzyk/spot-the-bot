@@ -2272,7 +2272,7 @@ function renderChrome(){
 function render(){
   renderChrome();
   let v = view();
-  if (v === 'exam' && S.year !== 'gcse') v = 'check';
+  if (v === 'exam' && S.year !== 'gcse') { v = 'check'; try { history.replaceState(null, '', location.pathname + location.search + '#check'); } catch(e) {} renderChrome(); }
   clearInterval(examTimer);
   $('#app').onclick = null; $('#app').onchange = null;
   try {
@@ -2403,7 +2403,7 @@ function stSpot(task, st){
   const draw = () => {
     const reveal = !sp.found && sp.tries.length >= 3;
     const done = sp.found || reveal;
-    const bugMsg = bugs.length > 1 ? 'Lines ' + bugs.map(b => b + 1).join(' and ') + ' are' : 'Line ' + (bugs[0] + 1) + ' is';
+    const nums = bugs.map(b => b + 1), bugMsg = nums.length > 1 ? 'Lines ' + nums.slice(0, -1).join(', ') + ' and ' + nums.at(-1) + ' are' : 'Line ' + nums[0] + ' is';
     el.innerHTML = `<p class="big">Is there a mistake? If so, which line?</p><p class="muted">Sometimes the bot gets it right. Click the line you think is wrong, or say there is no mistake.</p>
     <ol class="lines" aria-label="The bot's code, one button per line">${lines.map((l, i) => {
       const tried = sp.tries.includes(i), isBug = bugs.includes(i), cls = done && isBug ? 'hit' : tried && !isBug ? 'miss' : '';
@@ -2427,10 +2427,11 @@ function stSpot(task, st){
 async function stTrace(task, st){
   const el = $('#stage'), tr = task.trace;
   el.innerHTML = `<p class="big">Trace the AI's code ${tr.call ? `for <code>${esc(tr.call)}</code>` : tr.inputs.length ? `when the inputs are <code>${esc(tr.inputs.join(', '))}</code>` : 'as it runs'}.</p>${aiBlock(st)}<div id="tt"><p class="note">Working out the trace…</p></div>`;
-  let rows;
-  try { rows = await Py.trace(st.ai, task.fn, tr.call || '', tr.vars, tr.inputs || []); } catch(e) { $('#tt').innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; return; }
-  st.trace ||= rows.map(r => r.map(() => '')); save();
-  const tt = $('#tt');
+  let rows; const tt = el.querySelector('#tt');
+  try { rows = await Py.trace(st.ai, task.fn, tr.call || '', tr.vars, tr.inputs || []); } catch(e) { if (tt.isConnected) tt.innerHTML = `<p class="note warn">${esc(runErr(e))}</p>`; return; }
+  if (!tt.isConnected) return; // the pupil moved on while Python was running
+  if (!Array.isArray(st.trace) || st.trace.length !== rows.length || st.trace.some((r, i) => !Array.isArray(r) || r.length !== rows[i].length)) st.trace = rows.map(r => r.map(() => ''));
+  save();
   tt.innerHTML = `<p class="muted">Fill in each variable's value every time something changes. Strings go in quotes, like 'a'. The first row is done for you.</p>
    <div class="scroll"><table><thead><tr><th>Step</th>${tr.vars.map(v => `<th class="mono">${esc(v)}</th>`).join('')}</tr></thead><tbody>
    ${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map((v, j) => `<td id="c${i}-${j}"><input class="mono" aria-label="Step ${i + 1} ${esc(tr.vars[j])}" data-i="${i}" data-j="${j}" value="${esc(i === 0 ? v : st.trace[i][j])}" ${i === 0 ? 'readonly' : ''}></td>`).join('')}</tr>`).join('')}
@@ -3412,7 +3413,13 @@ function renderPrivacy(){
     <tr><td>AI responses in Code with AI</td><td>Pre-written examples built into the page. No AI service is contacted and prompts are never sent anywhere. Prompts are still screened on-device for emails, phone numbers, postcodes and personal phrases, to build safe habits.</td></tr>
    </tbody></table></div>
    <p class="muted">For a school deployment, record Spot the Bot in your DPIA and ROPA. Host the HTML file on a school-controlled domain. Prototype: review with your DPO before use with pupils.</p></section></div>`;
-  $('#wipe').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true, botRight:'sometimes'}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
+  let armed = null;
+  $('#wipe').onclick = () => {
+    const b = $('#wipe');
+    if (!armed) { b.textContent = 'Are you sure? Click again to delete'; b.classList.add('pri'); $('#wm').textContent = 'This deletes all progress in every section.'; armed = setTimeout(() => { armed = null; b.textContent = 'Delete everything saved on this device'; b.classList.remove('pri'); $('#wm').textContent = ''; }, 6000); return; }
+    clearTimeout(armed); armed = null; b.textContent = 'Delete everything saved on this device'; b.classList.remove('pri');
+    for (const o of [EXOUT, EXIN]) for (const k of Object.keys(o)) delete o[k];
+    try { localStorage.removeItem(KEY); } catch(e) {} S = {year:'y7', tasks:{}, checks:{}, exam:{}, cur:{}, ci:{}, settings:{flawed:true, examMins:30, shuffle:true, botRight:'sometimes'}, order:{}}; $('#wm').textContent = 'Deleted.'; renderChrome(); };
 }
 function renderTeacher(){
   const T = S.settings;
@@ -3437,13 +3444,14 @@ function renderTeacher(){
     <strong>Exam practice</strong><span>GCSE only. Four random questions per paper from a bank of 43 debug and write questions, marked by hidden tests, AI off.</span></div>
     <p class="muted" style="margin-top:0.75rem">This page is not in the menu (add #teacher to the address). "Copy my work" in Code with AI gives an anonymous summary for your usual homework system.</p></section></div>`;
   const link = () => {
-    const q = new URLSearchParams(); const y = $('#yr').value;
-    q.set('bot', $('#br').value); q.set('shuffle', $('#sh').checked ? '1' : '0'); q.set('exam', String(Math.min(120, Math.max(5, +$('#em').value || 30))));
+    const q = new URLSearchParams(); const y = $('#pg').value === 'exam' ? 'gcse' : $('#yr').value; // Exam practice is GCSE only
+    q.set('bot', $('#br').value); q.set('shuffle', $('#sh').checked ? '1' : '0'); q.set('exam', String(Math.min(120, Math.max(5, Math.round(+$('#em').value) || 30))));
     if (y) q.set('year', y);
     return '#' + $('#pg').value + '?' + q.toString();
   };
-  const upd = () => { const t = link(); $('#tail').textContent = t; $('#lk').value = location.href.split('#')[0].split('?')[0] + t; $('#sm').textContent = ''; };
+  const upd = () => { if ($('#pg').value === 'exam') $('#yr').value = 'gcse'; const t = link(); $('#tail').textContent = t; $('#lk').value = location.href.split('#')[0].split('?')[0] + t; $('#sm').textContent = ''; };
   ['yr','pg','br','sh','em'].forEach(id => { $('#' + id).addEventListener('change', upd); $('#' + id).addEventListener('input', upd); });
+  $('#em').addEventListener('change', e => { e.target.value = Math.min(120, Math.max(5, Math.round(+e.target.value) || 30)); upd(); });
   upd();
   $('#lk').onfocus = e => e.target.select();
   $('#cp').onclick = async () => {
